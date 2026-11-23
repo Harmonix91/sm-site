@@ -92,6 +92,23 @@
   .smb__stack:focus-visible{outline:2px solid var(--orange);outline-offset:12px}
   .smb__badge{position:absolute;left:-14px;bottom:-14px;z-index:5;background:var(--orange);color:#fff;font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:9px 12px}
   @media(prefers-reduced-motion:reduce){.smb__sheet{transition:none}}
+  .smb__btn{border:0;cursor:pointer;font-family:inherit}
+  .smb__btn:focus-visible,.smb__form input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .smb__form{margin-top:36px;max-width:560px;display:grid;gap:16px}
+  .smb__form[hidden],.smb__thanks[hidden],.smb__open[hidden]{display:none}
+  .smb__row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .smb__form label{display:grid;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:rgba(255,255,255,.6)}
+  .smb__form label em{font-style:normal;text-transform:none;letter-spacing:0;color:rgba(255,255,255,.4)}
+  .smb__form input{height:50px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:0;background:rgba(255,255,255,.04);color:#fff;font:400 15px 'Poppins',sans-serif}
+  .smb__form input[aria-invalid="true"]{border-color:var(--orange)}
+  .smb__form .smb__btn{margin-top:8px;justify-self:start}
+  .smb__form .smb__btn[disabled]{opacity:.6;cursor:wait}
+  .smb__hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .smb__msg{font-size:14px;color:rgba(255,255,255,.82);min-height:1em}
+  .smb__msg a{color:#fff}
+  .smb__thanks{margin-top:36px;max-width:520px;border-left:3px solid var(--orange);padding-left:22px;outline:none}
+  .smb__thanks-h{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+  .smb__thanks p{font-size:16px;font-weight:300;line-height:1.6;color:rgba(255,255,255,.85)}
 
   /* ===== TEAM ===== */
   .team-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;max-width:1400px;margin-bottom:24px}
@@ -222,6 +239,7 @@
     .smb{--s:.3;--step-x:44px;--step-y:-44px}
     .smb__inner{grid-template-columns:1fr;gap:56px}
     .smb__stack{order:-1}
+    .smb__row{grid-template-columns:1fr}
     .team-grid{grid-template-columns:1fr;gap:18px}
     .team-photo{aspect-ratio:1/1}
     .team-sub{margin-bottom:44px}
@@ -315,9 +333,26 @@
         <li><b>02</b>Identify, Attract, Assess: our process in full</li>
         <li><b>03</b>Timelines, fees and what happens next</li>
       </ul>
-      <a class="smb__btn reveal" style="--d:.4s" href="mailto:info@sonderandmetric.com?subject=Brochure%20request&amp;body=Hi%20Josh%2C%0A%0APlease%20could%20you%20send%20me%20the%20Sonder%20%26%20Metric%20brochure%3F%0A%0AName%3A%0ACompany%3A%0ARole%3A%0A">Request our brochure &rarr;</a>
+      <button type="button" class="smb__btn smb__open reveal" style="--d:.4s" aria-controls="smb-form" aria-expanded="false">Request our brochure &rarr;</button>
+      <form class="smb__form" id="smb-form" hidden novalidate>
+        <div class="smb__row">
+          <label>Name<input name="name" autocomplete="name" maxlength="120" required></label>
+          <label>Work email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        </div>
+        <div class="smb__row">
+          <label>Company<input name="company" autocomplete="organization" maxlength="160" required></label>
+          <label><span class="smb__lbl">Role <em>(optional)</em></span><input name="role" autocomplete="organization-title" maxlength="160"></label>
+        </div>
+        <input class="smb__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="smb__btn">Send me the brochure &rarr;</button>
+        <p class="smb__msg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="smb__thanks" hidden tabindex="-1">
+        <div class="smb__thanks-h">Thank you.</div>
+        <p>Josh will email the brochure to you personally, usually within one working day.</p>
+      </div>
     </div>
-    <a class="smb__stack reveal" style="--d:.2s" href="mailto:info@sonderandmetric.com?subject=Brochure%20request" aria-label="Preview of the Sonder &amp; Metric brochure. Request a copy">
+    <a class="smb__stack reveal" style="--d:.2s" href="#smb-form" aria-label="Preview of the Sonder &amp; Metric brochure. Request a copy">
       <!-- back → front -->
 
       <!-- 12 How a search runs -->
@@ -641,6 +676,42 @@
     burger.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));
     menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
     window.addEventListener('resize',()=>{if(window.innerWidth>880&&menu.classList.contains('open'))setMenu(false)});
+  })();
+
+  // ===== BROCHURE REQUEST: saves to Supabase (brochure_requests), Josh sends the PDF =====
+  (function(){
+    const root=document.getElementById('brochure');if(!root)return;
+    const SB_URL='https://hmjebqoeqffqljfyasys.supabase.co/rest/v1/brochure_requests';
+    const SB_KEY='sb_publishable_4Ygs0LUE0k3zCend3umi0w_3qw_VUhr';
+    const openBtn=root.querySelector('.smb__open'),form=root.querySelector('.smb__form'),
+          thanks=root.querySelector('.smb__thanks'),msg=form.querySelector('.smb__msg'),
+          submit=form.querySelector('button[type=submit]');
+    function open(e){if(e)e.preventDefault();
+      if(!thanks.hidden){thanks.focus();return}
+      form.hidden=false;openBtn.hidden=true;openBtn.setAttribute('aria-expanded','true');
+      form.querySelector('input').focus({preventScroll:true});
+      form.scrollIntoView({behavior:'smooth',block:'center'})}
+    openBtn.addEventListener('click',open);
+    root.querySelector('.smb__stack').addEventListener('click',open);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();msg.textContent='';
+      const f=new FormData(form);
+      if(f.get('website')){thanks.hidden=false;form.hidden=true;return}
+      const data={name:(f.get('name')||'').trim(),email:(f.get('email')||'').trim(),
+        company:(f.get('company')||'').trim(),role:(f.get('role')||'').trim()||null,source:'homepage'};
+      let bad=null;
+      form.querySelectorAll('input[required]').forEach(i=>{const ok=i.value.trim()&&i.checkValidity();i.setAttribute('aria-invalid',ok?'false':'true');if(!ok&&!bad)bad=i});
+      if(bad){msg.textContent='Please add your name, a valid work email and your company.';bad.focus();return}
+      submit.disabled=true;submit.textContent='Sending…';
+      try{
+        const r=await fetch(SB_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
+        if(!r.ok)throw new Error(r.status);
+        form.hidden=true;thanks.hidden=false;thanks.focus();
+      }catch(err){
+        submit.disabled=false;submit.innerHTML='Send me the brochure &rarr;';
+        msg.innerHTML='Something went wrong. Please email <a href="mailto:info@sonderandmetric.com?subject=Brochure%20request">info@sonderandmetric.com</a> and we\'ll send it over.';
+      }
+    });
   })();
 
   // ===== HERO: HOURGLASS (nested outlines, sand falling, flip on empty) =====
