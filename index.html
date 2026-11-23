@@ -70,22 +70,28 @@
   .hero-sub{font-size:clamp(16px,1.35vw,20px);font-weight:300;color:rgba(255,255,255,.78);max-width:560px;line-height:1.65}
   .hero-tick{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:500}
 
-  /* ===== BELIEF (original live-site pattern) ===== */
-  .belief-h{font-size:clamp(38px,6vw,96px);font-weight:500;letter-spacing:-.034em;line-height:1.05;margin-bottom:104px}
-  .belief-flow{display:grid;grid-template-columns:1.4fr 1fr;gap:80px;align-items:start;max-width:1400px}
-  .belief-body{position:relative;margin-left:40px;padding-left:64px}
-  .belief-body::before{content:'\201C';position:absolute;left:-8px;top:-52px;font-family:'Poppins',sans-serif;font-size:200px;font-weight:600;color:var(--orange);opacity:.28;line-height:1;pointer-events:none}
-  .belief-p{font-size:clamp(15px,1.15vw,18px);font-weight:300;color:rgba(255,255,255,.85);line-height:1.85;margin-bottom:22px}
-  .belief-p:last-of-type{font-weight:400;color:#fff;font-size:clamp(16px,1.22vw,19px);margin-bottom:0}
-  .belief-sig{margin-top:44px;font-size:13px;font-weight:400;font-style:italic;color:rgba(255,255,255,.55);letter-spacing:.02em}
-  .belief-stats{display:flex;flex-direction:column;gap:20px;align-items:center}
-  .stat-card{background:#fff;border-top:4px solid var(--orange);padding:32px;box-shadow:0 8px 24px rgba(15,74,94,.12);display:flex;align-items:center;gap:28px;width:100%;max-width:480px}
-  .stat-num{font-size:clamp(52px,6vw,76px);font-weight:600;color:var(--teal);line-height:.95;letter-spacing:-.03em;flex-shrink:0;white-space:nowrap}
-  .stat-counter{display:inline-block;font-variant-numeric:tabular-nums;text-align:left}
-  .stat-counter[data-target="100"]{min-width:3.7ch}
-  .stat-counter[data-target="6"]{min-width:1ch}
-  .stat-unit{font-size:.42em;font-weight:400;margin-left:.16em;color:var(--teal)}
-  .stat-desc{font-size:clamp(15px,1.05vw,17px);font-weight:400;color:#1C2E38;line-height:1.6}
+  /* ===== BROCHURE PANEL: stacked pages + request ===== */
+  .smb{--s:.36;--step-x:62px;--step-y:-58px;overflow:hidden}
+  .smb__inner{max-width:1400px;display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+  .smb__title{font-size:clamp(34px,4.4vw,64px);font-weight:500;letter-spacing:-.03em;line-height:1.05}
+  .smb__title span{color:var(--orange)}
+  .smb__copy{margin-top:26px;max-width:520px;font-size:clamp(15px,1.2vw,18px);font-weight:300;color:rgba(255,255,255,.82);line-height:1.7}
+  .smb__list{list-style:none;margin-top:30px;max-width:520px;border-top:1px solid rgba(255,255,255,.16)}
+  .smb__list li{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:15px;color:rgba(255,255,255,.9)}
+  .smb__list b{font-weight:500;color:rgba(255,255,255,.45);min-width:28px;font-size:12px;letter-spacing:.14em;padding-top:2px}
+  .smb__btn{margin-top:40px;display:inline-flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--orange);padding:20px 36px;text-decoration:none;transition:background .2s}
+  .smb__btn:hover{background:#c25f1f}
+  .smb__stack{position:relative;display:block;justify-self:center;width:calc(794px*var(--s) + 3*var(--step-x));height:calc(1123px*var(--s) + 3*-1*var(--step-y))}
+  .smb__sheet{position:absolute;left:0;bottom:0;width:calc(794px*var(--s));height:calc(1123px*var(--s));overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.35);transform:translate(calc(var(--i)*var(--step-x)),calc(var(--i)*var(--step-y))) rotate(calc(var(--i)*1deg));transform-origin:bottom left;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .smb__sheet>.pg{width:794px;height:1123px;transform:scale(var(--s));transform-origin:top left;position:relative;overflow:hidden;pointer-events:none;font-family:'Poppins',sans-serif;line-height:normal}
+  .smb__sheet:nth-child(1){--i:3;z-index:1}
+  .smb__sheet:nth-child(2){--i:2;z-index:2}
+  .smb__sheet:nth-child(3){--i:1;z-index:3}
+  .smb__sheet:nth-child(4){--i:0;z-index:4}
+  .smb__stack:hover .smb__sheet,.smb__stack:focus-visible .smb__sheet{transform:translate(calc(var(--i)*var(--step-x)*1.28),calc(var(--i)*var(--step-y)*1.22)) rotate(calc(var(--i)*2.2deg))}
+  .smb__stack:focus-visible{outline:2px solid var(--orange);outline-offset:12px}
+  .smb__badge{position:absolute;left:-14px;bottom:-14px;z-index:5;background:var(--orange);color:#fff;font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:9px 12px}
+  @media(prefers-reduced-motion:reduce){.smb__sheet{transition:none}}
 
   /* ===== TEAM ===== */
   .team-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;max-width:1400px;margin-bottom:24px}
@@ -213,12 +219,9 @@
     .hero-h{font-size:clamp(30px,8.6vw,60px)}
     .hero-h .line{white-space:normal}
     .hero-h .line:last-child{min-height:2.1em}
-    .belief-flow{grid-template-columns:1fr;gap:44px}
-    .belief-body{margin-left:0;padding-left:36px}
-    .belief-body::before{font-size:120px;top:-32px;left:-4px}
-    .belief-h{margin-bottom:72px}
-    .belief-stats{align-items:stretch}
-    .stat-card{max-width:100%}
+    .smb{--s:.3;--step-x:44px;--step-y:-44px}
+    .smb__inner{grid-template-columns:1fr;gap:56px}
+    .smb__stack{order:-1}
     .team-grid{grid-template-columns:1fr;gap:18px}
     .team-photo{aspect-ratio:1/1}
     .team-sub{margin-bottom:44px}
@@ -236,6 +239,7 @@
     .g-ms{font-size:9px;letter-spacing:.04em;white-space:normal;line-height:1.2;align-items:flex-start}
     section{padding:90px 6%}
   }
+  @media(max-width:420px){.smb{--s:.26;--step-x:32px;--step-y:-36px}}
 </style>
 </head>
 <body>
@@ -300,26 +304,100 @@
   </div>
 </section>
 
-<section>
-  <div class="pre reveal">Where we come in</div>
-  <h2 class="belief-h reveal" style="--d:.1s">When the hire can't wait.</h2>
-  <div class="belief-flow">
-    <div class="belief-body reveal" style="--d:.2s">
-      <p class="belief-p">Someone key has resigned. A new asset is coming online and needs a team around it. The plan depends on a hire who has to be in seat this quarter. Or a search has dragged on for months and the business is out of patience. That's when we get the call.</p>
-      <p class="belief-p">We put senior time behind every search from day one. The market is mapped in the first fortnight, the right people are approached directly, including those who aren't looking, and you see assessed candidates while most processes are still writing the advert.</p>
-      <p class="belief-p">Energy and infrastructure is where we specialise. We know who the people are at every level, and how to get them to the table.</p>
-      <div class="belief-sig">&mdash; Josh Foulkes, Founder</div>
+<section class="smb" id="brochure" aria-labelledby="smb-title">
+  <div class="smb__inner">
+    <div>
+      <div class="pre reveal">The Sonder &amp; Metric overview</div>
+      <h2 class="smb__title reveal" style="--d:.1s" id="smb-title">How we run a search, <span>in fourteen pages.</span></h2>
+      <p class="smb__copy reveal" style="--d:.2s">Who we are, the appointments we take on, where we think senior hires go wrong, and exactly how a search runs from briefing to day 100.</p>
+      <ul class="smb__list reveal" style="--d:.3s">
+        <li><b>01</b>The searches we do, and who we do them for</li>
+        <li><b>02</b>Identify, Attract, Assess: our process in full</li>
+        <li><b>03</b>Timelines, fees and what happens next</li>
+      </ul>
+      <a class="smb__btn reveal" style="--d:.4s" href="mailto:info@sonderandmetric.com?subject=Brochure%20request&amp;body=Hi%20Josh%2C%0A%0APlease%20could%20you%20send%20me%20the%20Sonder%20%26%20Metric%20brochure%3F%0A%0AName%3A%0ACompany%3A%0ARole%3A%0A">Request our brochure &rarr;</a>
     </div>
-    <div class="belief-stats">
-      <div class="stat-card reveal" style="--d:.35s">
-        <div class="stat-num"><span class="stat-counter" data-target="100" data-suffix="%">0%</span></div>
-        <div class="stat-desc">Retention at twelve months across every mandate we've executed.</div>
-      </div>
-      <div class="stat-card reveal" style="--d:.5s">
-        <div class="stat-num"><span class="stat-counter" data-target="6">0</span><span class="stat-unit">weeks</span></div>
-        <div class="stat-desc">From brief to accepted offer on an urgent search.</div>
-      </div>
-    </div>
+    <a class="smb__stack reveal" style="--d:.2s" href="mailto:info@sonderandmetric.com?subject=Brochure%20request" aria-label="Preview of the Sonder &amp; Metric brochure. Request a copy">
+      <!-- back → front -->
+
+      <!-- 12 How a search runs -->
+      <div class="smb__sheet" aria-hidden="true"><div class="pg" style="background:#F6F8F9;color:#12303E">
+        <div style="position:absolute;left:60px;top:68px;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#0E5060">How a search runs</div>
+        <div style="position:absolute;left:55px;top:125px;width:674px;font-weight:500;font-size:72px;line-height:.96;letter-spacing:-.045em;color:#0E5060">Evidence you can see, <span style="color:#E87325">every week.</span></div>
+        <p style="position:absolute;left:60px;top:324px;width:640px;margin:0;font-size:19px;line-height:1.42">Four to six weeks from briefing to a presented longlist. The person who scopes your search runs it, with a weekly steering call and every finding in a live data room.</p>
+        <div style="position:absolute;left:60px;width:674px;top:466px;display:grid;gap:0">
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:40px;align-items:end;border-bottom:1px solid #12303E;font-weight:300;font-size:27px;color:#0E5060;padding-bottom:7px"><div style="font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase">Week</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Briefing</div><div style="grid-column:2/3;height:19px;background:#0E5060"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Story &amp; candidate pack</div><div style="grid-column:2/4;height:19px;background:#E87325"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Research &amp; mapping</div><div style="grid-column:2/5;height:19px;background:#0E5060"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Engagement</div><div style="grid-column:3/6;height:19px;background:#E87325"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Capability assessment</div><div style="grid-column:4/8;height:19px;background:#12303E"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Longlist presented</div><div style="grid-column:7/8;height:19px;background:#12303E"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #D9E7EB"><div style="font-weight:500;font-size:14px">Interviews &amp; foundation</div><div style="grid-column:7/10;height:19px;background:#12303E"></div></div>
+          <div style="display:grid;grid-template-columns:197px repeat(8,1fr);height:47px;align-items:center;border-bottom:1px solid #9FB7C0"><div style="font-weight:500;font-size:14px">Offer &amp; first 100 days</div><div style="grid-column:9/10;height:19px;background:#E87325"></div></div>
+        </div>
+        <div style="position:absolute;left:60px;right:60px;bottom:40px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#0E5060"><span>Sonder &amp; Metric</span><span>12</span></div>
+      </div></div>
+
+      <!-- 06 Thesis -->
+      <div class="smb__sheet" aria-hidden="true"><div class="pg" style="background:#12303E;color:#fff">
+        <div style="position:absolute;left:60px;top:68px;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E87325">Our thesis</div>
+        <div style="position:absolute;left:60px;top:94px;width:674px;font-weight:500;font-size:54px;line-height:1;letter-spacing:-.04em">Where senior appointments go <span style="color:#E87325">wrong.</span></div>
+        <p style="position:absolute;left:60px;top:268px;width:640px;margin:0;font-size:19px;line-height:1.4;color:#D9E7EB">In one of two ways. One is far more expensive than the other.</p>
+        <div style="position:absolute;left:60px;right:60px;top:326px;display:grid;grid-template-columns:1fr 1.25fr;gap:18px">
+          <div style="border:1px solid rgba(255,255,255,.25);padding:24px;height:268px"><div style="font-weight:500;font-size:11px;letter-spacing:.2em;color:#9FB7C0">01</div><div style="margin-top:10px;font-weight:500;font-size:27px;line-height:1.1;letter-spacing:-.025em">No appointment.</div><p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#D9E7EB">Try as it may, the business can't find someone whose appointment it's comfortable underwriting. The role stays open and the plan waits.</p></div>
+          <div style="background:#E87325;color:#12303E;padding:24px 26px;height:268px"><div style="font-weight:500;font-size:11px;letter-spacing:.2em">02</div><div style="margin-top:10px;font-weight:500;font-size:33px;line-height:1.05;letter-spacing:-.03em">The wrong appointment.</div><p style="margin:12px 0 0;font-size:14px;line-height:1.5">A hire is made, but it's the wrong one. It typically shows up 12 to 18 months in, and by then it is expensive to unwind.</p></div>
+        </div>
+        <div style="position:absolute;left:60px;right:60px;top:634px;border-top:3px solid #E87325;padding-top:18px"><div style="font-weight:500;font-size:30px;line-height:1.15;letter-spacing:-.025em">Our job is to make sure neither happens.</div></div>
+        <div style="position:absolute;left:60px;right:60px;top:804px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-weight:500;font-size:34px;letter-spacing:-.04em">
+          <div style="border-top:1px solid rgba(255,255,255,.25);padding-top:14px">Identify<span style="color:#E87325">.</span></div>
+          <div style="border-top:1px solid rgba(255,255,255,.25);padding-top:14px">Attract<span style="color:#E87325">.</span></div>
+          <div style="border-top:1px solid rgba(255,255,255,.25);padding-top:14px">Assess<span style="color:#E87325">.</span></div>
+        </div>
+        <div style="position:absolute;left:60px;right:60px;bottom:40px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9FB7C0"><span>Sonder &amp; Metric</span><span>06</span></div>
+      </div></div>
+
+      <!-- 04 The searches we do -->
+      <div class="smb__sheet" aria-hidden="true"><div class="pg" style="background:#F6F8F9;color:#12303E">
+        <div style="position:absolute;left:60px;top:68px;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#0E5060">The searches we do</div>
+        <div style="position:absolute;left:60px;top:94px;width:674px;font-weight:500;font-size:54px;line-height:.97;letter-spacing:-.045em;color:#0E5060">Some hires carry more weight than <span style="color:#E87325">others.</span></div>
+        <p style="position:absolute;left:60px;top:262px;width:640px;margin:0;font-size:17px;line-height:1.45">We take on the appointments that matter most to a business: critical roles, where the people who can do them are scarce, already employed, and need a good reason to move.</p>
+        <div style="position:absolute;left:60px;right:60px;top:374px;border-top:3px solid #E87325;padding-top:15px;display:flex;gap:32px">
+          <div style="font-weight:300;font-size:66px;line-height:1;letter-spacing:-.045em;color:#0E5060;white-space:nowrap">£100k–£300k</div>
+          <div style="padding-top:10px;font-size:14px;line-height:1.45"><div style="font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#0E5060;margin-bottom:4px">The roles</div>Typical base salary. C-suite, director and head-of level, across the leadership team.</div>
+        </div>
+        <div style="position:absolute;left:249px;top:603px;width:280px;height:80px;background:#0E5060;color:#fff;text-align:center;padding-top:14px"><div style="font-weight:500;font-size:18px">Executive</div><div style="margin-top:4px;font-size:12px;color:#D9E7EB">CEO · MD · COO · CFO · CCO</div></div>
+        <div style="position:absolute;left:54px;right:70px;top:723px;display:grid;grid-template-columns:repeat(7,1fr);gap:9px">
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Development</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Commercial</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Finance</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Operations</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Projects</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Asset<br>Management</div>
+          <div style="height:64px;background:#fff;border:1px solid #D9E7EB;border-top:3px solid #E87325;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;text-align:center">Risk &amp;<br>Regulatory</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:262px;background:#12303E;color:#fff;padding:32px 60px">
+          <div style="font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E87325">Who we work for</div>
+          <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-weight:500;font-size:19px;line-height:1.15">
+            <div style="border-top:3px solid #E87325;padding-top:12px">Fund-backed platforms</div>
+            <div style="border-top:3px solid #E87325;padding-top:12px">Privately owned businesses</div>
+            <div style="border-top:3px solid #E87325;padding-top:12px">Corporates</div>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- 01 Cover (front) -->
+      <div class="smb__sheet" aria-hidden="true"><div class="pg" style="background:#12303E;color:#fff">
+        <div style="position:absolute;right:-150px;top:190px;font-weight:300;font-size:690px;line-height:1;letter-spacing:-.05em;color:#0E5060">&amp;</div>
+        <div style="position:absolute;left:60px;top:60px;font-size:27px;line-height:.92;letter-spacing:-.03em;white-space:nowrap"><div style="font-weight:700">Sonder</div><div style="font-weight:300">&amp; Metric</div></div>
+        <div style="position:absolute;right:60px;top:66px;text-align:right;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.8"><div style="color:#D9E7EB">Executive Search</div><div style="color:#9FB7C0">Energy · Utilities · Infrastructure</div></div>
+        <div style="position:absolute;left:60px;bottom:200px;width:650px;font-weight:500;font-size:78px;line-height:.98;letter-spacing:-.04em">Leadership Appointments, <span style="color:#E87325">Underwritten.</span></div>
+        <div style="position:absolute;left:60px;bottom:84px;width:480px;border-top:2px solid #E87325;padding-top:16px;font-size:15px;line-height:1.5;color:#D9E7EB"><div style="color:#fff;font-weight:500">Executive search across energy, utilities and infrastructure.</div><div>Found, attracted and assessed properly.</div></div>
+        <div style="position:absolute;right:60px;bottom:84px;text-align:right;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.8;color:#9FB7C0"><div>UK &amp; Europe</div><div>sonderandmetric.com</div></div>
+      </div></div>
+
+      <span class="smb__badge" aria-hidden="true">14 pages &middot; PDF</span>
+    </a>
   </div>
 </section>
 
@@ -564,20 +642,6 @@
     menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
     window.addEventListener('resize',()=>{if(window.innerWidth>880&&menu.classList.contains('open'))setMenu(false)});
   })();
-
-  // counters (live-site pattern)
-  function animateCounter(el){
-    const target=parseInt(el.getAttribute('data-target'),10);
-    const suffix=el.getAttribute('data-suffix')||'';
-    const duration=1600,startTime=performance.now();
-    function update(now){
-      const p=Math.min((now-startTime)/duration,1);
-      const eased=1-Math.pow(1-p,3);
-      el.textContent=Math.round(target*eased)+suffix;
-      if(p<1)requestAnimationFrame(update);else el.textContent=target+suffix}
-    requestAnimationFrame(update)}
-  const co=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>animateCounter(e.target),250);co.unobserve(e.target)}})},{threshold:.5});
-  document.querySelectorAll('.stat-counter').forEach(el=>co.observe(el));
 
   // ===== HERO: HOURGLASS (nested outlines, sand falling, flip on empty) =====
   (function(){
