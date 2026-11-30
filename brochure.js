@@ -32,6 +32,9 @@
     if(bad){msg.textContent='Please add your name, a valid work email and your company.';bad.focus();return}
     submit.disabled=true;submit.textContent='Sending…';
 
+    function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(false)},ms)})])}
+
+    // Email alert to Josh: runs in the background (the visitor stays on the page, so it completes)
     var notify=fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({
         _subject:'New brochure request: '+data.name+', '+data.company,
@@ -40,13 +43,18 @@
         'Next step':'Reply to this email with the brochure PDF attached.'
       })}).then(function(r){return r.ok}).catch(function(){return false});
 
-    var save=fetch(SB_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify(data)}).then(function(r){return r.ok}).catch(function(){return false});
+    // Record in Supabase: fast, so the visitor sees the thank-you straight away once it's saved
+    var save=withTimeout(fetch(SB_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify(data)}).then(function(r){return r.ok}).catch(function(){return false}),8000);
 
-    Promise.all([notify,save]).then(function(res){
-      if(res[0]||res[1]){done();return}
-      submit.disabled=false;submit.innerHTML='Send me the brochure &rarr;';
-      msg.innerHTML='Something went wrong. Please email <a href="mailto:info@sonderandmetric.com?subject=Brochure%20request">info@sonderandmetric.com</a> and we’ll send it over.';
+    save.then(function(saved){
+      if(saved){done();return}
+      // Supabase unavailable: fall back to waiting for the email alert
+      return withTimeout(notify,15000).then(function(sent){
+        if(sent){done();return}
+        submit.disabled=false;submit.innerHTML='Send me the brochure &rarr;';
+        msg.innerHTML='Something went wrong. Please email <a href="mailto:info@sonderandmetric.com?subject=Brochure%20request">info@sonderandmetric.com</a> and we’ll send it over.';
+      });
     });
   });
 })();
