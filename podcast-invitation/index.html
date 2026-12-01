@@ -67,7 +67,7 @@
     gap: 32px;
     margin-bottom: 8px;
   }
-  .lockup-mark { height: clamp(80px, 12vw, 132px); width: auto; flex-shrink: 0; }
+  .si-logo { width: min(100%, 560px); height: auto; display: block; margin: 0 auto; }
   .lockup-text { text-align: left; }
   .lockup-title {
     font-size: clamp(40px, 7.5vw, 84px);
@@ -327,16 +327,7 @@
 <!-- HERO -->
 <div class="hero">
   <a href="../" class="back-link">← Back to Sonder &amp; Metric</a>
-  <div class="lockup">
-    <svg class="lockup-mark" viewBox="0 0 50 80" role="img" aria-label="Solving Infrastructure">
-      <rect x="5" y="42" width="9" height="36" fill="#F6F4EF"></rect>
-      <rect x="22" y="22" width="9" height="56" fill="#F6F4EF"></rect>
-      <rect x="39" y="4" width="9" height="74" fill="#DB6F2A"></rect>
-    </svg>
-    <div class="lockup-text">
-      <div class="lockup-title">Solving Infrastructure</div>
-    </div>
-  </div>
+  <h1 class="lockup"><svg class="si-logo" viewBox="0 0 470 196" role="img" aria-label="Solving Infrastructure Podcast"><defs><filter id="siGlowInv" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text x="243" y="62" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif" font-weight="600" font-size="60" letter-spacing="-1">Solving</text><path d="M6 128 L16 122 L32 160 L54 92 L462 92" fill="none" stroke="#F28A2E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#siGlowInv)"/><text x="62" y="152" fill="#fff" font-family="Poppins,sans-serif" font-weight="400" font-size="57" textLength="398" lengthAdjust="spacingAndGlyphs" letter-spacing="-.5">Infrastructure</text><text x="458" y="188" text-anchor="end" fill="#F28A2E" font-family="Poppins,sans-serif" font-weight="500" font-size="15" letter-spacing="6">PODCAST</text></svg></h1>
   <div class="powered-by">Powered by <span>Sonder &amp; Metric</span></div>
   <div class="hero-divider"></div>
 </div>
