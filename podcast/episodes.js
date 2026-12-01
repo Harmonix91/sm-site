@@ -28,7 +28,6 @@ window.SI_EPISODES = [
 
 window.SI_LINKS = {
   youtube: "https://www.youtube.com/@sonderandmetric",
-  /* Add these when the show is live on them. Empty ones stay hidden. */
-  spotify: "",
-  apple: ""
+  spotify: "https://open.spotify.com/show/5tyGDSGXTRaoj4IEuFEXCg",
+  apple: "https://podcasts.apple.com/us/podcast/solving-infrastructure/id6833699023"
 };
