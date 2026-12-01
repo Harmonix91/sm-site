@@ -74,12 +74,9 @@
   .hero{padding:72px 6% 0;position:relative;overflow:hidden}
   .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end}
   .hero-copy{padding-bottom:96px}
-  .lockup{display:flex;align-items:center;gap:22px;margin-bottom:34px}
-  .lockup svg{height:64px;width:auto;flex:none}
-  .lockup-k{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.6);line-height:1.7}
-  .lockup-k b{color:var(--orange);font-weight:600}
-  .hero h1{font-size:clamp(42px,6vw,96px);font-weight:600;letter-spacing:-.045em;line-height:1}
-  .hero h1 .o{color:var(--orange)}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:30px}
+  .kicker b{color:var(--orange);font-weight:600}
+  .si-logo{width:min(100%,620px);height:auto;display:block;margin-left:-6px}
   .hero-sub{margin-top:30px;font-size:clamp(16px,1.35vw,20px);font-weight:300;color:rgba(255,255,255,.8);line-height:1.65;max-width:600px}
   .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
   .hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.16);max-width:600px}
@@ -185,7 +182,6 @@
     .nav-r .nav-link,.nav-r .nav-cta{display:none}
     .nav-burger{display:flex}
     .hero{padding:48px 5% 0}
-    .lockup svg{height:48px}
     .player-sec,.eps,.about,.quote,.host{padding:72px 5%}
     .ep-grid{grid-template-columns:1fr;gap:20px}
     .play{width:64px;height:64px;margin:-32px 0 0 -32px}
@@ -226,15 +222,8 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <div class="lockup reveal">
-        <svg viewBox="0 0 50 80" aria-hidden="true">
-          <rect x="5" y="42" width="9" height="36" fill="#F6F4EF"/>
-          <rect x="22" y="22" width="9" height="56" fill="#F6F4EF"/>
-          <rect x="39" y="4" width="9" height="74" fill="#DB6F2A"/>
-        </svg>
-        <div class="lockup-k">The podcast<br>by <b>Sonder &amp; Metric</b></div>
-      </div>
-      <h1 class="reveal" style="--d:.1s">Solving<br><span class="o">Infrastructure.</span></h1>
+      <div class="kicker reveal">The podcast by <b>Sonder &amp; Metric</b></div>
+      <h1 class="reveal" style="--d:.1s"><svg class="si-logo" viewBox="0 0 470 196" role="img" aria-label="Solving Infrastructure Podcast"><defs><filter id="siGlowPod" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text x="243" y="62" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif" font-weight="600" font-size="60" letter-spacing="-1">Solving</text><path d="M6 128 L16 122 L32 160 L54 92 L462 92" fill="none" stroke="#F28A2E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#siGlowPod)"/><text x="62" y="152" fill="#fff" font-family="Poppins,sans-serif" font-weight="400" font-size="57" textLength="398" lengthAdjust="spacingAndGlyphs" letter-spacing="-.5">Infrastructure</text><text x="458" y="188" text-anchor="end" fill="#F28A2E" font-family="Poppins,sans-serif" font-weight="500" font-size="15" letter-spacing="6">PODCAST</text></svg></h1>
       <p class="hero-sub reveal" style="--d:.2s">Conversations with the people working on the hardest parts of the infrastructure puzzle, from the investors backing it to the operators running it. What they're solving, how the work actually goes, and the leadership behind it.</p>
       <div class="hero-btns reveal" style="--d:.3s">
         <a href="#player" class="btn pri" id="heroPlay">
@@ -250,7 +239,7 @@
       </div>
     </div>
     <div class="hero-art reveal" style="--d:.2s">
-      <img src="../Josh%20podcast%20for%20website%20%20(1).png" width="1500" height="1500" fetchpriority="high" alt="Josh Foulkes, host of Solving Infrastructure, at the microphone">
+      <img src="josh-host.webp" onerror="this.onerror=null;this.src='../Josh%20podcast%20for%20website%20%20(1).png'" width="1000" height="1000" fetchpriority="high" alt="Josh Foulkes, host of Solving Infrastructure, at the microphone">
     </div>
   </div>
 </header>
@@ -307,8 +296,8 @@
       </ul>
     </div>
     <div class="about-photos">
-      <div class="ph reveal" style="--d:.1s"><img src="../images/pod%201.png" width="1920" height="1080" loading="lazy" alt="Josh Foulkes in conversation with a guest in the studio"></div>
-      <div class="ph reveal" style="--d:.2s"><img src="../images/pod%203.png" width="1920" height="1080" loading="lazy" alt="A recording of the podcast in the studio"></div>
+      <div class="ph reveal" style="--d:.1s"><img src="studio-1.jpg" onerror="this.onerror=null;this.src='../images/pod%201.png'" width="1600" height="874" loading="lazy" alt="Josh Foulkes in conversation with a guest in the studio"></div>
+      <div class="ph reveal" style="--d:.2s"><img src="studio-2.jpg" onerror="this.onerror=null;this.src='../images/pod%203.png'" width="1600" height="831" loading="lazy" alt="A recording of the podcast in the studio"></div>
     </div>
   </div>
 </section>
