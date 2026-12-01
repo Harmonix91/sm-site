@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solving Infrastructure | The Sonder &amp; Metric Podcast</title>
+<meta name="description" content="Solving Infrastructure: weekly conversations with the investors, executives and operators working on the hardest parts of the infrastructure puzzle. Hosted by Josh Foulkes.">
+<link rel="canonical" href="https://sonderandmetric.com/podcast/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sonderandmetric.com/podcast/">
+<meta property="og:title" content="Solving Infrastructure | The Sonder &amp; Metric Podcast">
+<meta property="og:description" content="Weekly conversations with the people working on the hardest parts of the infrastructure puzzle, from investors through to operators.">
+<meta property="og:image" content="https://sonderandmetric.com/images/pod%201.png">
+<meta name="theme-color" content="#0F4A5E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --teal:#0F4A5E; --teal-deep:#093744; --teal-ink:#062b35;
+    --orange:#DB6F2A; --orange-dark:#c25f1f;
+    --ink:#1C2E38; --muted:#5C6B72; --line:#E4E0D8;
+    --paper:#FFFFFF; --paper-alt:#F6F4EF;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--teal);color:#fff;font-family:'Poppins',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body.menu-open{overflow:hidden}
+  img{max-width:100%;display:block}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.25,1,.5,1),transform .9s cubic-bezier(.25,1,.5,1);transition-delay:var(--d,0s)}
+  .revealed{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+  /* ===== NAV (matches /our-team/) ===== */
+  nav{display:flex;align-items:center;padding:0 5%;background:var(--teal);position:sticky;top:0;z-index:100;height:72px;gap:32px;transition:transform .4s cubic-bezier(.25,1,.5,1),background .3s ease}
+  nav.scrolled{background:rgba(15,74,94,.82);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px)}
+  nav.hidden{transform:translateY(-100%)}
+  .logo{font-size:22px;font-weight:600;letter-spacing:.02em;color:#fff;text-decoration:none;flex-shrink:0}
+  .nav-spacer{flex:1}
+  .nav-r{display:flex;align-items:center;gap:26px}
+  .nav-link{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:500;text-decoration:none;position:relative;white-space:nowrap;transition:color .2s}
+  .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--orange);transition:width .25s}
+  .nav-link:hover,.nav-link.active{color:#fff}
+  .nav-link:hover::after,.nav-link.active::after{width:100%}
+  .nav-cta{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);background:#fff;padding:12px 24px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .nav-burger{display:none;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;padding:8px;margin:-8px;background:none;border:none}
+  .nav-burger span{display:block;width:24px;height:2px;background:rgba(255,255,255,.78);transition:transform .3s cubic-bezier(.25,1,.5,1),opacity .2s;transform-origin:center}
+  .nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-burger.open span:nth-child(2){opacity:0}
+  .nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mobile-menu{position:fixed;top:72px;left:0;right:0;bottom:0;background:var(--teal);z-index:99;display:flex;flex-direction:column;padding:32px 5% 64px;transform:translateX(100%);visibility:hidden;transition:transform .35s cubic-bezier(.25,1,.5,1),visibility 0s linear .35s}
+  .mobile-menu.open{transform:translateX(0);visibility:visible;transition:transform .35s cubic-bezier(.25,1,.5,1),visibility 0s linear 0s}
+  .mobile-link{font-size:22px;font-weight:500;color:rgba(255,255,255,.92);text-decoration:none;padding:24px 0;border-bottom:1px solid rgba(255,255,255,.12);display:block}
+  .mobile-link:hover,.mobile-link.active{color:var(--orange)}
+  .mobile-cta{margin-top:36px;align-self:flex-start;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--orange);padding:16px 28px;text-decoration:none}
+  @media(min-width:769px){.mobile-menu{display:none}}
+
+  /* ===== SHARED ===== */
+  .wrap{max-width:1400px;margin:0 auto}
+  .pre{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--orange);margin-bottom:22px}
+  .h2{font-size:clamp(28px,3.4vw,48px);font-weight:500;letter-spacing:-.025em;line-height:1.1}
+  .btn{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;text-decoration:none;padding:17px 28px;transition:background .2s,color .2s,border-color .2s;border:1px solid transparent}
+  .btn.pri{background:var(--orange);color:#fff}
+  .btn.pri:hover{background:var(--orange-dark)}
+  .btn.sec{color:#fff;border-color:rgba(255,255,255,.4)}
+  .btn.sec:hover{border-color:#fff}
+  .btn.dark{color:var(--teal);border-color:var(--teal)}
+  .btn.dark:hover{background:var(--teal);color:#fff}
+  .btn svg{width:16px;height:16px;flex:none}
+
+  /* ===== HERO ===== */
+  .hero{padding:72px 6% 0;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end}
+  .hero-copy{padding-bottom:96px}
+  .lockup{display:flex;align-items:center;gap:22px;margin-bottom:34px}
+  .lockup svg{height:64px;width:auto;flex:none}
+  .lockup-k{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.6);line-height:1.7}
+  .lockup-k b{color:var(--orange);font-weight:600}
+  .hero h1{font-size:clamp(42px,6vw,96px);font-weight:600;letter-spacing:-.045em;line-height:1}
+  .hero h1 .o{color:var(--orange)}
+  .hero-sub{margin-top:30px;font-size:clamp(16px,1.35vw,20px);font-weight:300;color:rgba(255,255,255,.8);line-height:1.65;max-width:600px}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+  .hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.16);max-width:600px}
+  .hero-meta div{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:500}
+  .hero-meta b{display:block;font-size:20px;letter-spacing:-.01em;text-transform:none;color:#fff;font-weight:600;margin-bottom:2px}
+  .hero-art{position:relative;align-self:end;justify-self:center;width:min(100%,520px)}
+  .hero-art::before{content:'';position:absolute;left:8%;right:8%;bottom:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 55%,rgba(219,111,42,.55),rgba(219,111,42,.08) 62%,transparent 70%)}
+  .hero-art img{position:relative;width:100%;height:auto}
+
+  /* ===== PLAYER ===== */
+  .player-sec{background:var(--teal-deep);padding:96px 6%}
+  .player-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:56px;align-items:center}
+  .player{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:4px solid var(--orange)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .facade{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000;display:block}
+  .facade img{width:100%;height:100%;object-fit:cover;opacity:.88;transition:opacity .25s,transform .6s cubic-bezier(.25,1,.5,1)}
+  .facade:hover img{opacity:1;transform:scale(1.02)}
+  .play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .2s,background .2s}
+  .play svg{width:30px;height:30px;margin-left:5px;fill:#fff}
+  .facade:hover .play{transform:scale(1.06);background:var(--orange-dark)}
+  .facade:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+  .np-tag{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+  .np-tag i{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(219,111,42,.25)}
+  .np-guest{font-size:clamp(24px,2.4vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+  .np-role{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:500;margin-top:8px}
+  .np-title{margin-top:18px;font-size:clamp(17px,1.4vw,21px);font-weight:300;color:rgba(255,255,255,.85);line-height:1.5}
+  .np-actions{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+
+  /* ===== EPISODE GRIDS ===== */
+  .eps{padding:110px 6%}
+  .eps-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+  .eps-top p{font-size:clamp(15px,1.15vw,17px);font-weight:300;color:rgba(255,255,255,.75);line-height:1.7;max-width:520px}
+  .ep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+  .ep{background:var(--teal-deep);display:flex;flex-direction:column;text-align:left;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.25,1,.5,1),box-shadow .25s}
+  .ep:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.3)}
+  .ep:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+  .ep.playing{box-shadow:0 0 0 2px var(--orange),0 16px 36px rgba(0,0,0,.3)}
+  .ep-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--teal-ink)}
+  .ep-thumb img{width:100%;height:100%;object-fit:cover}
+  .ep-len{position:absolute;right:10px;bottom:10px;background:rgba(6,43,53,.88);font-size:11px;font-weight:600;letter-spacing:.06em;padding:4px 8px}
+  .ep-mini{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(219,111,42,.92);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s}
+  .ep-mini svg{width:18px;height:18px;margin-left:3px;fill:#fff}
+  .ep:hover .ep-mini,.ep:focus-visible .ep-mini{opacity:1;transform:none}
+  .ep-body{padding:22px 22px 26px;border-top:3px solid var(--orange);flex:1;display:flex;flex-direction:column}
+  .ep-no{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:10px}
+  .ep-guest{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .ep-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:6px;font-weight:500;line-height:1.5}
+  .ep-title{font-size:15px;font-weight:300;color:rgba(255,255,255,.82);line-height:1.6;margin-top:12px}
+  .eps.archive{background:var(--teal-deep)}
+  .eps.archive .ep{background:var(--teal)}
+  .eps.archive .ep-body{border-top-color:rgba(255,255,255,.18)}
+
+  /* ===== ABOUT (light) ===== */
+  .about{background:var(--paper);color:var(--ink);padding:120px 6%}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .about .h2{color:var(--ink);margin-bottom:26px}
+  .about p{font-size:clamp(15px,1.15vw,17px);color:var(--muted);line-height:1.75;margin-bottom:16px}
+  .about p strong{color:var(--ink);font-weight:600}
+  .about-photos{display:grid;gap:18px}
+  .about-photos .ph{aspect-ratio:2/1;overflow:hidden;background:var(--teal-ink)}
+  .about-photos .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+  .about-photos .ph:first-child{border-top:4px solid var(--orange)}
+  .themes{list-style:none;margin-top:30px;border-top:1px solid var(--line)}
+  .themes li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);line-height:1.55}
+  .themes b{font-size:12px;font-weight:600;color:var(--orange);letter-spacing:.08em;min-width:24px;padding-top:2px}
+
+  /* ===== QUOTE ===== */
+  .quote{padding:110px 6%;text-align:center}
+  .quote-mark{font-size:72px;line-height:.5;color:var(--orange);font-weight:700;display:block;margin-bottom:18px}
+  .quote blockquote{font-size:clamp(24px,3vw,42px);font-weight:500;letter-spacing:-.02em;line-height:1.25;max-width:980px;margin:0 auto}
+  .quote-attr{margin-top:28px;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--orange)}
+
+  /* ===== HOST + GUEST CTA (light) ===== */
+  .host{background:var(--paper-alt);color:var(--ink);padding:110px 6%;border-top:4px solid var(--orange)}
+  .host-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px}
+  .host .h2{color:var(--ink);margin-bottom:22px;font-size:clamp(26px,2.8vw,40px)}
+  .host p{font-size:clamp(15px,1.1vw,16px);color:var(--muted);line-height:1.75;margin-bottom:16px}
+  .host p em{font-style:italic;color:var(--ink)}
+  .host .btn-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .guest-card{background:var(--teal);color:#fff;padding:48px 44px;align-self:start}
+  .guest-card .h2{color:#fff}
+  .guest-card p{color:rgba(255,255,255,.8)}
+  .guest-card ul{list-style:none;margin:22px 0 4px}
+  .guest-card li{position:relative;padding-left:26px;padding-bottom:12px;font-size:15px;color:#fff;line-height:1.55}
+  .guest-card li::before{content:'';position:absolute;left:0;top:8px;width:9px;height:9px;background:var(--orange);border-radius:2px}
+
+  /* ===== FOOTER (matches /our-team/) ===== */
+  footer{background:var(--teal);padding:28px 7%}
+  .foot-min{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .foot-brand-link{font-size:20px;font-weight:600;letter-spacing:.02em;color:#fff;text-decoration:none}
+  .foot-right{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .foot-link{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:500;text-decoration:none;transition:color .2s}
+  .foot-link:hover{color:var(--orange)}
+  .foot-contact{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.92);font-weight:500;text-decoration:none;padding-bottom:4px;border-bottom:1px solid rgba(219,111,42,.55)}
+  .foot-contact:hover{color:var(--orange);border-bottom-color:var(--orange)}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:1024px){
+    .hero-grid{grid-template-columns:1fr;gap:0}
+    .hero-copy{padding-bottom:40px}
+    .hero-art{width:min(80%,420px)}
+    .player-grid{grid-template-columns:1fr;gap:32px}
+    .ep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .about-grid,.host-grid{grid-template-columns:1fr;gap:48px}
+  }
+  @media(max-width:768px){
+    .nav-r .nav-link,.nav-r .nav-cta{display:none}
+    .nav-burger{display:flex}
+    .hero{padding:48px 5% 0}
+    .lockup svg{height:48px}
+    .player-sec,.eps,.about,.quote,.host{padding:72px 5%}
+    .ep-grid{grid-template-columns:1fr;gap:20px}
+    .play{width:64px;height:64px;margin:-32px 0 0 -32px}
+    .play svg{width:24px;height:24px}
+    .guest-card{padding:36px 26px}
+    .btn{width:100%;justify-content:center}
+    .hero-btns,.np-actions,.host .btn-row{flex-direction:column}
+    footer{padding:22px 5%}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="../" class="logo">Sonder &amp; Metric</a>
+  <div class="nav-spacer"></div>
+  <div class="nav-r">
+    <a href="../#who" class="nav-link">What we do</a>
+    <a href="../#process" class="nav-link">How we work</a>
+    <a href="../case-studies/" class="nav-link">Case Studies</a>
+    <a href="../our-team/" class="nav-link">Our Team</a>
+    <a href="./" class="nav-link active" aria-current="page">Podcast</a>
+    <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="nav-cta">Start a search</a>
+  </div>
+  <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="../#who" class="mobile-link">What we do</a>
+  <a href="../#process" class="mobile-link">How we work</a>
+  <a href="../case-studies/" class="mobile-link">Case Studies</a>
+  <a href="../our-team/" class="mobile-link">Our Team</a>
+  <a href="./" class="mobile-link active">Podcast</a>
+  <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="mobile-cta">Start a search &rarr;</a>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="lockup reveal">
+        <svg viewBox="0 0 50 80" aria-hidden="true">
+          <rect x="5" y="42" width="9" height="36" fill="#F6F4EF"/>
+          <rect x="22" y="22" width="9" height="56" fill="#F6F4EF"/>
+          <rect x="39" y="4" width="9" height="74" fill="#DB6F2A"/>
+        </svg>
+        <div class="lockup-k">The podcast<br>by <b>Sonder &amp; Metric</b></div>
+      </div>
+      <h1 class="reveal" style="--d:.1s">Solving<br><span class="o">Infrastructure.</span></h1>
+      <p class="hero-sub reveal" style="--d:.2s">Conversations with the people working on the hardest parts of the infrastructure puzzle, from the investors backing it to the operators running it. What they're solving, how the work actually goes, and the leadership behind it.</p>
+      <div class="hero-btns reveal" style="--d:.3s">
+        <a href="#player" class="btn pri" id="heroPlay">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Watch the latest episode
+        </a>
+        <a href="https://www.youtube.com/@sonderandmetric?sub_confirmation=1" class="btn sec" target="_blank" rel="noopener">Subscribe on YouTube</a>
+      </div>
+      <div class="hero-meta reveal" style="--d:.4s">
+        <div><b>Weekly</b>New episodes</div>
+        <div><b>40&ndash;50 min</b>Per conversation</div>
+        <div><b>Investors to operators</b>Across the value chain</div>
+      </div>
+    </div>
+    <div class="hero-art reveal" style="--d:.2s">
+      <img src="../Josh%20podcast%20for%20website%20%20(1).png" width="1500" height="1500" fetchpriority="high" alt="Josh Foulkes, host of Solving Infrastructure, at the microphone">
+    </div>
+  </div>
+</header>
+
+<!-- PLAYER -->
+<section class="player-sec" id="player" aria-label="Now playing">
+  <div class="wrap player-grid">
+    <div class="player reveal" id="playerBox">
+      <button class="facade" id="facade" type="button" aria-label="Play episode">
+        <img id="facadeImg" src="https://i.ytimg.com/vi/2djllRrPyvM/maxresdefault.jpg" alt="">
+        <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
+    </div>
+    <div class="reveal" style="--d:.15s" aria-live="polite">
+      <div class="np-tag"><i></i><span id="npTag">Latest episode &middot; S1 Ep2</span></div>
+      <div class="np-guest" id="npGuest">David Wildash</div>
+      <div class="np-role" id="npRole" hidden></div>
+      <p class="np-title" id="npTitle">From Writing the Grid Rules to Playing by Them</p>
+      <div class="np-actions">
+        <a class="btn sec" id="npYt" href="https://www.youtube.com/watch?v=2djllRrPyvM" target="_blank" rel="noopener">Watch on YouTube &nearr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEASON 1 -->
+<section class="eps" id="episodes" aria-labelledby="eps-h">
+  <div class="wrap">
+    <div class="eps-top">
+      <div>
+        <div class="pre reveal">Season one</div>
+        <h2 class="h2 reveal" style="--d:.1s" id="eps-h">Episodes</h2>
+      </div>
+      <p class="reveal" style="--d:.2s">Every episode opens with the same question: <strong style="color:#fff;font-weight:500">what part of the infrastructure puzzle are you working towards solving?</strong> Select an episode to play it here.</p>
+    </div>
+    <div class="ep-grid" id="gridS1">
+      <noscript><p>Watch every episode on <a href="https://www.youtube.com/@sonderandmetric" style="color:#DB6F2A">our YouTube channel</a>.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" aria-labelledby="about-h">
+  <div class="wrap about-grid">
+    <div>
+      <div class="pre reveal">About the show</div>
+      <h2 class="h2 reveal" style="--d:.1s" id="about-h">The future of infrastructure is a complex puzzle.</h2>
+      <p class="reveal" style="--d:.15s">Grids, heat, storage, generation, water, transport, the platforms that run them and the capital behind them. Every piece has its own economics, its own engineering and its own politics, and all of it has to fit together for any of it to work.</p>
+      <p class="reveal" style="--d:.2s">The puzzle is too big for anyone to take on whole, so people take on parts of it. This show is a conversation with those people, about the part they are working on and how the work actually goes.</p>
+      <ul class="themes reveal" style="--d:.25s">
+        <li><b>01</b><span><strong>The same problem from different seats.</strong> How a piece of the puzzle looks to the person funding it, building it and running it.</span></li>
+        <li><b>02</b><span><strong>What the job sounds like in practice.</strong> For anyone working toward one of these seats.</span></li>
+        <li><b>03</b><span><strong>Where the model runs out.</strong> Judgement, behaviour and the decisions the spreadsheet doesn't capture.</span></li>
+      </ul>
+    </div>
+    <div class="about-photos">
+      <div class="ph reveal" style="--d:.1s"><img src="../images/pod%201.png" width="1920" height="1080" loading="lazy" alt="Josh Foulkes in conversation with a guest in the studio"></div>
+      <div class="ph reveal" style="--d:.2s"><img src="../images/pod%203.png" width="1920" height="1080" loading="lazy" alt="A recording of the podcast in the studio"></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote">
+  <span class="quote-mark reveal" aria-hidden="true">&ldquo;</span>
+  <blockquote class="reveal" style="--d:.1s">Everyone can describe the plan. Far fewer can tell you what it took to deliver it. Those are the people I want in the room.</blockquote>
+  <div class="quote-attr reveal" style="--d:.2s">Josh Foulkes &middot; Host</div>
+</section>
+
+<!-- ARCHIVE -->
+<section class="eps archive" id="archive" aria-labelledby="arc-h">
+  <div class="wrap">
+    <div class="eps-top">
+      <div>
+        <div class="pre reveal">From the archive</div>
+        <h2 class="h2 reveal" style="--d:.1s" id="arc-h">Real Assets, Real Leaders</h2>
+      </div>
+      <p class="reveal" style="--d:.2s">Before Solving Infrastructure, Josh hosted a short series interviewing leaders across energy and infrastructure about their careers and the platforms they've built.</p>
+    </div>
+    <div class="ep-grid" id="gridArchive"></div>
+  </div>
+</section>
+
+<!-- HOST + GUEST -->
+<section class="host" aria-labelledby="host-h">
+  <div class="wrap host-grid">
+    <div>
+      <div class="pre reveal">Your host</div>
+      <h2 class="h2 reveal" style="--d:.1s" id="host-h">Hosted by Josh Foulkes</h2>
+      <p class="reveal" style="--d:.15s">Josh is the founder of Sonder &amp; Metric. He places the senior leaders who solve infrastructure for a living, from investors and operating partners on the capital side to the CEOs and leadership teams running the platforms and assets on the ground.</p>
+      <p class="reveal" style="--d:.2s">He has had these conversations privately for years. <em>Solving Infrastructure</em> makes them public, so the people building toward that work can learn how it's really done.</p>
+      <div class="btn-row reveal" style="--d:.25s">
+        <a href="../our-team/" class="btn dark">Meet the team &rarr;</a>
+        <a href="https://www.linkedin.com/in/josh-foulkes-46273388/" class="btn dark" target="_blank" rel="noopener">Follow on LinkedIn &nearr;</a>
+      </div>
+    </div>
+    <div class="guest-card reveal" style="--d:.15s">
+      <div class="pre">Be a guest</div>
+      <h2 class="h2">Solving a piece of it?</h2>
+      <p style="margin-top:18px">Seniority matters less than proximity to the problem. If you're the person who has to make a difficult piece of infrastructure work, the conversation is for you.</p>
+      <ul>
+        <li>Investors and operating partners building platforms</li>
+        <li>CEOs and executives, from developers to owner-operators</li>
+        <li>Development, construction, operations and asset management leaders</li>
+      </ul>
+      <div class="btn-row" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:26px">
+        <a href="../podcast-invitation/" class="btn pri">About being a guest &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-min">
+    <a href="../" class="foot-brand-link">Sonder &amp; Metric</a>
+    <div class="foot-right">
+      <a href="https://www.youtube.com/@sonderandmetric" class="foot-link" target="_blank" rel="noopener">YouTube</a>
+      <a href="../privacy-policy/" class="foot-link">Privacy Policy</a>
+      <a href="mailto:info@sonderandmetric.com" class="foot-contact">Contact us &rarr;</a>
+    </div>
+  </div>
+</footer>
+
+<script src="episodes.js"></script>
+<script>
+(function(){
+  var EPS = window.SI_EPISODES || [];
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function label(ep){return ep.season>0 ? 'S'+ep.season+' Ep'+ep.episode : 'Real Assets, Real Leaders'}
+  function thumb(id,hq){return 'https://i.ytimg.com/vi/'+id+'/'+(hq?'maxresdefault':'hqdefault')+'.jpg'}
+
+  // ----- episode cards -----
+  function card(ep){
+    return '<button type="button" class="ep reveal" data-id="'+esc(ep.id)+'" aria-label="Play: '+esc(ep.guest)+', '+esc(ep.title)+'">'+
+      '<span class="ep-thumb"><img loading="lazy" src="'+thumb(ep.id)+'" alt="">'+
+      (ep.length?'<span class="ep-len">'+esc(ep.length)+'</span>':'')+
+      '<span class="ep-mini">'+PLAY+'</span></span>'+
+      '<span class="ep-body"><span class="ep-no">'+esc(label(ep))+'</span>'+
+      '<span class="ep-guest">'+esc(ep.guest)+'</span>'+
+      (ep.role?'<span class="ep-role">'+esc(ep.role)+'</span>':'')+
+      '<span class="ep-title">'+esc(ep.title)+'</span></span></button>';
+  }
+  var current = EPS.filter(function(e){return e.season>0});
+  var archive = EPS.filter(function(e){return !(e.season>0)});
+  var gS1 = document.getElementById('gridS1'), gA = document.getElementById('gridArchive');
+  gS1.innerHTML = current.map(card).join('');
+  gA.innerHTML = archive.map(card).join('');
+  if(!archive.length) document.getElementById('archive').hidden = true;
+
+  // ----- player (click-to-load, privacy-enhanced embed) -----
+  var box = document.getElementById('playerBox');
+  var byId = {}; EPS.forEach(function(e){byId[e.id]=e});
+  var active = (location.hash.match(/^#ep-([\w-]{11})$/)||[])[1];
+  if(!byId[active]) active = EPS[0] && EPS[0].id;
+
+  function setInfo(ep, isLatest){
+    document.getElementById('npTag').textContent = (isLatest?'Latest episode':'Now playing')+' · '+label(ep);
+    document.getElementById('npGuest').textContent = ep.guest;
+    var r = document.getElementById('npRole'); r.textContent = ep.role||''; r.hidden = !ep.role;
+    document.getElementById('npTitle').textContent = ep.title;
+    document.getElementById('npYt').href = 'https://www.youtube.com/watch?v='+ep.id;
+    document.querySelectorAll('.ep').forEach(function(b){b.classList.toggle('playing', b.dataset.id===ep.id)});
+  }
+  function showFacade(ep){
+    box.innerHTML = '<button class="facade" id="facade" type="button" aria-label="Play episode: '+esc(ep.guest)+'">'+
+      '<img src="'+thumb(ep.id,true)+'" alt="" onerror="this.onerror=null;this.src=\''+thumb(ep.id)+'\'">'+
+      '<span class="play">'+PLAY+'</span></button>';
+    document.getElementById('facade').addEventListener('click', function(){ embed(ep) });
+  }
+  function embed(ep){
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ep.id)+'?autoplay=1&rel=0&modestbranding=1" title="'+esc(ep.guest)+': '+esc(ep.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  }
+  if(active){ setInfo(byId[active], active===EPS[0].id); showFacade(byId[active]); }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.ep'); if(!b) return;
+    var ep = byId[b.dataset.id]; if(!ep) return;
+    setInfo(ep, ep.id===EPS[0].id);
+    embed(ep);
+    history.replaceState(null,'','#ep-'+ep.id);
+    document.getElementById('player').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  });
+  document.getElementById('heroPlay').addEventListener('click', function(){
+    var f = document.getElementById('facade'); if(f) setTimeout(function(){ f.click() }, 450);
+  });
+})();
+
+// ----- reveal -----
+(function(){
+  var io = new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('revealed');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px 80px 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+})();
+
+// ----- nav scroll -----
+(function(){
+  var nav=document.querySelector('nav'),last=0,tick=false;
+  window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){var y=window.scrollY,d=y-last;nav.classList.toggle('scrolled',y>20);if(Math.abs(d)>8){if(y>220&&d>0)nav.classList.add('hidden');else if(d<0)nav.classList.remove('hidden');last=y}tick=false})},{passive:true});
+})();
+
+// ----- mobile menu -----
+(function(){
+  var burger=document.getElementById('navBurger'),menu=document.getElementById('mobileMenu');
+  function set(o){menu.classList.toggle('open',o);burger.classList.toggle('open',o);burger.setAttribute('aria-expanded',String(o));menu.setAttribute('aria-hidden',String(!o));document.body.classList.toggle('menu-open',o)}
+  burger.addEventListener('click',function(){set(!menu.classList.contains('open'))});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){set(false)})});
+  window.addEventListener('resize',function(){if(window.innerWidth>768&&menu.classList.contains('open'))set(false)});
+})();
+</script>
+</body>
+</html>
