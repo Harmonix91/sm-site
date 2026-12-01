@@ -7,8 +7,7 @@
   video link, e.g. youtube.com/watch?v=2djllRrPyvM  ->  "2djllRrPyvM".
 
   season: 1, 2 ... for Solving Infrastructure episodes.
-  season: 0 for earlier conversations (before the show was relaunched).
-  role is optional.
+  role (e.g. "CEO, Fidra Energy") is optional.
 */
 window.SI_EPISODES = [
   {
@@ -24,57 +23,6 @@ window.SI_EPISODES = [
     guest: "Simon Reilly",
     title: "He Raised $200M and Wishes He’d Asked for More",
     length: "50:44"
-  },
-
-  /* ---- Earlier conversations ---- */
-  {
-    id: "PvIKwyA5LPg", season: 0,
-    guest: "Emma Tinker",
-    role: "CIO & Co-Founder, Asper Investment Management",
-    title: "Greenfield, Grit, and Growth Equity",
-    length: "51:41"
-  },
-  {
-    id: "8m8wvT9m6qE", season: 0,
-    guest: "Chris Elder",
-    role: "CEO, Fidra Energy",
-    title: "Building the UK’s Largest BESS Project: Thorpe Marsh",
-    length: "45:21"
-  },
-  {
-    id: "HkhyNSuEitU", season: 0,
-    guest: "Ed Pateman-Jones",
-    role: "CEO, SONAURA Energy",
-    title: "Off-site Private Wire Solutions",
-    length: "59:01"
-  },
-  {
-    id: "G72QvLbnjXk", season: 0,
-    guest: "Dan Wells",
-    role: "Partner, Foresight Group",
-    title: "Purpose-Driven Investment",
-    length: "1:00:46"
-  },
-  {
-    id: "n4g6f7sUkyc", season: 0,
-    guest: "Richard Burrell",
-    role: "Executive Chairman, Bring Energy",
-    title: "Risk, Reward and Renewables",
-    length: "52:12"
-  },
-  {
-    id: "weo56ChPRLU", season: 0,
-    guest: "Giles Hanglin",
-    role: "CEO, Apatura",
-    title: "BESS, Data Centres and a 10GW Pipeline",
-    length: "41:47"
-  },
-  {
-    id: "pNJ-zYKtuE0", season: 0,
-    guest: "Mike Cooke",
-    role: "MD, Vital Energi",
-    title: "Untapping Potential to Reach Net Zero",
-    length: "50:02"
   }
 ];
 

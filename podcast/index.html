@@ -112,7 +112,7 @@
   .eps{padding:110px 6%}
   .eps-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
   .eps-top p{font-size:clamp(15px,1.15vw,17px);font-weight:300;color:rgba(255,255,255,.75);line-height:1.7;max-width:520px}
-  .ep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+  .ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
   .ep{background:var(--teal-deep);display:flex;flex-direction:column;text-align:left;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.25,1,.5,1),box-shadow .25s}
   .ep:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.3)}
   .ep:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
@@ -125,12 +125,9 @@
   .ep:hover .ep-mini,.ep:focus-visible .ep-mini{opacity:1;transform:none}
   .ep-body{padding:22px 22px 26px;border-top:3px solid var(--orange);flex:1;display:flex;flex-direction:column}
   .ep-no{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:10px}
-  .ep-guest{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .ep-guest{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
   .ep-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:6px;font-weight:500;line-height:1.5}
   .ep-title{font-size:15px;font-weight:300;color:rgba(255,255,255,.82);line-height:1.6;margin-top:12px}
-  .eps.archive{background:var(--teal-deep)}
-  .eps.archive .ep{background:var(--teal)}
-  .eps.archive .ep-body{border-top-color:rgba(255,255,255,.18)}
 
   /* ===== ABOUT (light) ===== */
   .about{background:var(--paper);color:var(--ink);padding:120px 6%}
@@ -182,7 +179,6 @@
     .hero-copy{padding-bottom:40px}
     .hero-art{width:min(80%,420px)}
     .player-grid{grid-template-columns:1fr;gap:32px}
-    .ep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .about-grid,.host-grid{grid-template-columns:1fr;gap:48px}
   }
   @media(max-width:768px){
@@ -324,20 +320,6 @@
   <div class="quote-attr reveal" style="--d:.2s">Josh Foulkes &middot; Host</div>
 </section>
 
-<!-- ARCHIVE -->
-<section class="eps archive" id="archive" aria-labelledby="arc-h">
-  <div class="wrap">
-    <div class="eps-top">
-      <div>
-        <div class="pre reveal">From the archive</div>
-        <h2 class="h2 reveal" style="--d:.1s" id="arc-h">Real Assets, Real Leaders</h2>
-      </div>
-      <p class="reveal" style="--d:.2s">Before Solving Infrastructure, Josh hosted a short series interviewing leaders across energy and infrastructure about their careers and the platforms they've built.</p>
-    </div>
-    <div class="ep-grid" id="gridArchive"></div>
-  </div>
-</section>
-
 <!-- HOST + GUEST -->
 <section class="host" aria-labelledby="host-h">
   <div class="wrap host-grid">
@@ -384,7 +366,7 @@
   var EPS = window.SI_EPISODES || [];
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function label(ep){return ep.season>0 ? 'S'+ep.season+' Ep'+ep.episode : 'Real Assets, Real Leaders'}
+  function label(ep){return 'S'+ep.season+' Ep'+ep.episode}
   function thumb(id,hq){return 'https://i.ytimg.com/vi/'+id+'/'+(hq?'maxresdefault':'hqdefault')+'.jpg'}
 
   // ----- episode cards -----
@@ -398,12 +380,7 @@
       (ep.role?'<span class="ep-role">'+esc(ep.role)+'</span>':'')+
       '<span class="ep-title">'+esc(ep.title)+'</span></span></button>';
   }
-  var current = EPS.filter(function(e){return e.season>0});
-  var archive = EPS.filter(function(e){return !(e.season>0)});
-  var gS1 = document.getElementById('gridS1'), gA = document.getElementById('gridArchive');
-  gS1.innerHTML = current.map(card).join('');
-  gA.innerHTML = archive.map(card).join('');
-  if(!archive.length) document.getElementById('archive').hidden = true;
+  document.getElementById('gridS1').innerHTML = EPS.map(card).join('');
 
   // ----- player (click-to-load, privacy-enhanced embed) -----
   var box = document.getElementById('playerBox');
