@@ -300,6 +300,7 @@
   .pod-meta{padding:22px 26px 26px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end}
   .pod-tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:8px}
   .pod-guest{font-size:clamp(18px,1.5vw,22px);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+  .pod-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:500;margin-top:4px}
   .pod-title{font-size:14px;font-weight:300;color:rgba(255,255,255,.78);line-height:1.55;margin-top:6px}
   .pod-len{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.5);font-weight:500;white-space:nowrap}
   @media(max-width:880px){
@@ -724,6 +725,7 @@
         <div>
           <div class="pod-tag" id="podTag">Latest episode &middot; S1 Ep2</div>
           <div class="pod-guest" id="podGuest">David Wildash</div>
+          <div class="pod-role" id="podRole">Chief Strategy Officer, Apatura</div>
           <div class="pod-title" id="podTitle">From Writing the Grid Rules to Playing by Them</div>
         </div>
         <div class="pod-len" id="podLen">43:27</div>
@@ -739,6 +741,7 @@
     document.getElementById('podImg').src='https://i.ytimg.com/vi/'+ep.id+'/hqdefault.jpg';
     document.getElementById('podTag').textContent='Latest episode \u00b7 '+'S'+ep.season+' Ep'+ep.episode;
     document.getElementById('podGuest').textContent=ep.guest;
+    var r=document.getElementById('podRole');r.textContent=ep.role||'';r.hidden=!ep.role;
     document.getElementById('podTitle').textContent=ep.title;
     document.getElementById('podLen').textContent=ep.length||'';
     document.getElementById('podLatest').href='podcast/#ep-'+ep.id;
