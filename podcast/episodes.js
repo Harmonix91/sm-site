@@ -14,6 +14,7 @@ window.SI_EPISODES = [
     id: "2djllRrPyvM",
     season: 1, episode: 2,
     guest: "David Wildash",
+    role: "Chief Strategy Officer, Apatura",
     title: "From Writing the Grid Rules to Playing by Them",
     length: "43:27"
   },
@@ -21,6 +22,7 @@ window.SI_EPISODES = [
     id: "8W6evmEgfho",
     season: 1, episode: 1,
     guest: "Simon Reilly",
+    role: "CEO & Co-Founder, Aurora Utilities",
     title: "He Raised $200M and Wishes He’d Asked for More",
     length: "50:44"
   }
