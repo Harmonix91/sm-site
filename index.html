@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sonder &amp; Metric | Specialist Search for Energy &amp; Infrastructure</title>
-<meta name="description" content="Executive search and recruitment for energy and infrastructure. Critical appointments in power and storage, utilities and grid, infrastructure, and facilities and services, from leadership teams to the specialists who keep assets online.">
+<title>Sonder &amp; Metric | Executive Search for PE Value Creation in Energy &amp; Infrastructure</title>
+<meta name="description" content="Executive search for private equity value creation in energy, utilities, infrastructure and industrials. We find and assess the leaders the investment case depends on, from the first 100 days to exit.">
 <link rel="canonical" href="https://sonderandmetric.com/">
-<meta property="og:title" content="Sonder &amp; Metric | Specialist Search for Energy &amp; Infrastructure">
-<meta property="og:description" content="Critical appointments in power and storage, utilities and grid, infrastructure, and facilities and services. Executive search and recruitment for energy and infrastructure.">
+<meta property="og:title" content="Sonder &amp; Metric | Executive Search for PE Value Creation">
+<meta property="og:description" content="Value creation leadership in energy, utilities, infrastructure and industrials. Executive search for investors and the businesses they back.">
 <meta property="og:url" content="https://sonderandmetric.com/">
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
   .hero-eyebrow{font-size:clamp(18px,1.8vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.3;color:#fff;margin-bottom:clamp(48px,5.2vw,100px);white-space:nowrap}
   .hero-eyebrow .o{color:var(--orange)}
   .hero-eyebrow .sep{color:rgba(255,255,255,.45);margin:0 .35em}
-  .hero-h{font-size:clamp(38px,5.1vw,98px);font-weight:600;line-height:1.04;letter-spacing:-.045em}
+  .hero-h{font-size:clamp(36px,4.3vw,84px);font-weight:600;line-height:1.04;letter-spacing:-.045em}
   .hero-h .o{color:var(--orange)}
   .hero-h .line{display:block;white-space:nowrap}
   .rot{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em;color:var(--orange);max-width:100%}
@@ -69,6 +69,12 @@
   .hero-base{display:flex;justify-content:space-between;align-items:flex-end;margin-top:clamp(64px,7.2vw,136px);gap:40px;flex-wrap:wrap}
   .hero-sub{font-size:clamp(16px,1.35vw,20px);font-weight:300;color:rgba(255,255,255,.78);max-width:560px;line-height:1.65}
   .hero-tick{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:500}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+  .hero-btn{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;text-decoration:none;padding:17px 28px;transition:background .2s,color .2s,border-color .2s}
+  .hero-btn.pri{background:var(--orange);color:#fff}
+  .hero-btn.pri:hover{background:#c25f1f}
+  .hero-btn.sec{color:#fff;border:1px solid rgba(255,255,255,.4)}
+  .hero-btn.sec:hover{border-color:#fff}
 
   /* ===== BROCHURE PANEL: stacked pages + request ===== */
   .smb{--s:.36;--step-x:62px;--step-y:-58px;overflow:hidden}
@@ -141,34 +147,43 @@
   @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media(prefers-reduced-motion:reduce){.strip{animation:none}}
 
-  /* ===== TWO SIDES ===== */
-  .sides{position:relative}
-  .arena-wrap{position:relative}
-  .arena-wrap .thread{position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:rgba(219,111,42,.45);transform:translateX(-50%)}
-  .arena-wrap .thread::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:10px;height:10px;background:var(--orange)}
-  .sides-in{position:relative;z-index:2;max-width:1400px;margin:0 auto}
-  .sides-h{font-size:clamp(32px,4.4vw,64px);font-weight:500;letter-spacing:-.028em;line-height:1.05;text-align:center;margin-bottom:88px}
-  .arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:110px}
-  .arena-side{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--orange);margin-bottom:16px}
-  .arena-name{font-size:clamp(24px,2.6vw,38px);font-weight:600;letter-spacing:-.018em;line-height:1.1;margin-bottom:18px}
-  .arena-copy{font-size:15px;font-weight:300;color:rgba(255,255,255,.82);line-height:1.75;margin-bottom:26px}
-  .arena-copy strong{color:#fff;font-weight:500}
-  .arena-roles{list-style:none;border-top:1px solid rgba(255,255,255,.16)}
-  .arena-roles li{font-size:14px;color:rgba(255,255,255,.85);padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1)}
-
-  /* ===== THE ONE LIGHT PANEL: capabilities on Paper ===== */
-  .sides{background:var(--paper);color:var(--ink)}
-  .sides .pre{color:var(--teal)}
-  .sides .sides-h{color:var(--teal)}
-  .sides .sides-sub{color:var(--ink);font-weight:400}
-  .sides .arena-side{color:var(--orange)}
-  .sides .arena-name{color:var(--ink)}
-  .sides .arena-copy{color:var(--ink);font-weight:400}
-  .sides .arena-copy strong{color:var(--ink);font-weight:600}
-  .sides .arena-roles{border-top:1px solid var(--mist)}
-  .sides .arena-roles li{color:var(--ink);border-bottom:1px solid var(--mist)}
-  .sides .arena-wrap .thread{background:var(--mist);width:1px}
-  .sides .arena-wrap .thread::after{background:var(--teal);width:9px;height:9px}
+  /* ===== WHO WE WORK WITH: fund / PE-backed business switcher ===== */
+  .who{background:#0B3E4F;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+  .who-in{max-width:1400px}
+  .who-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:64px}
+  .who-top .sectors-h{margin-bottom:0}
+  .who-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px;min-width:440px}
+  .who-sw button{position:relative;z-index:1;background:none;border:0;border-radius:999px;color:#fff;font:500 14px 'Poppins',sans-serif;padding:13px 18px;cursor:pointer;white-space:nowrap;transition:color .35s}
+  .who-sw button[aria-selected="true"]{color:#0B3E4F;font-weight:600}
+  .who-sw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .who-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--orange);border-radius:999px;transition:transform .5s cubic-bezier(.65,0,.25,1)}
+  .who-sw.biz .who-pill{transform:translateX(100%)}
+  .who-grid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:80px;align-items:start}
+  .who-dg svg{width:100%;max-width:380px;display:block}
+  .who-node{cursor:pointer}
+  .who-node rect{fill:rgba(255,255,255,.03);stroke:rgba(245,240,220,.55);stroke-width:1;transition:fill .45s,stroke .45s,stroke-width .45s}
+  .who-node text{fill:rgba(245,240,220,.7);font:500 9px 'Poppins',sans-serif;letter-spacing:.16em;transition:fill .45s}
+  .who-node.on rect{fill:rgba(219,111,42,.14);stroke:var(--orange);stroke-width:1.6}
+  .who-node.on text{fill:var(--orange)}
+  .who-flow{stroke:var(--orange);stroke-width:1.4;fill:none;stroke-dasharray:3 6;animation:whoflow 1.4s linear infinite}
+  @keyframes whoflow{to{stroke-dashoffset:-18}}
+  .who-cap{fill:rgba(245,240,220,.35);font:500 8px 'Poppins',sans-serif;letter-spacing:.22em}
+  .who-panel{transition:opacity .3s,transform .3s}
+  .who-panel[hidden]{display:none}
+  .who-panel.fade{opacity:0;transform:translateY(10px)}
+  .who-ey{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--orange);margin-bottom:16px}
+  .who-h{font-size:clamp(28px,3vw,46px);font-weight:500;letter-spacing:-.025em;line-height:1.1;margin-bottom:20px;max-width:22ch}
+  .who-h span{color:var(--orange)}
+  .who-intro{font-size:clamp(15px,1.2vw,18px);font-weight:300;color:rgba(255,255,255,.8);line-height:1.7;max-width:620px;margin-bottom:44px}
+  .who-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:44px}
+  .who-ct{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:rgba(255,255,255,.45);margin-bottom:10px}
+  .who-it{display:grid;grid-template-columns:40px 1fr;padding:16px 0;border-top:1px solid rgba(255,255,255,.14)}
+  .who-it i{font-style:normal;font-size:12px;font-weight:600;color:var(--orange);padding-top:3px;letter-spacing:.08em}
+  .who-it b{display:block;font-weight:500;font-size:16px;margin-bottom:3px}
+  .who-it span{font-size:14px;font-weight:300;color:rgba(255,255,255,.65);line-height:1.55}
+  .who-cta{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#0B3E4F;background:#fff;padding:18px 30px;text-decoration:none;transition:background .2s,color .2s}
+  .who-cta:hover{background:var(--orange);color:#fff}
+  @media(prefers-reduced-motion:reduce){.who-flow{animation:none}.who-pill,.who-panel{transition:none}}
 
   /* ===== SECTORS ===== */
   .sectors-h{font-size:clamp(28px,3.6vw,52px);font-weight:500;letter-spacing:-.025em;line-height:1.1;margin-bottom:72px;max-width:900px}
@@ -198,8 +213,6 @@
   .foot-link{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);text-decoration:none;font-weight:500;margin-left:26px}
   .foot-link:hover{color:var(--orange)}
 
-  .sides-h.with-sub{margin-bottom:24px}
-  .sides-sub{text-align:center;max-width:780px;margin:0 auto 80px;font-size:clamp(15px,1.25vw,19px);font-weight:300;color:rgba(255,255,255,.78);line-height:1.7}
 
   /* ===== PROCESS: six-week chart ===== */
   .proc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:28px;max-width:1400px}
@@ -243,9 +256,13 @@
     .team-grid{grid-template-columns:1fr;gap:18px}
     .team-photo{aspect-ratio:1/1}
     .team-sub{margin-bottom:44px}
-    .sides-sub{margin-bottom:56px}
-    .arena-grid{grid-template-columns:1fr;gap:48px}
-    .arena-wrap .thread{display:none}
+    .who-top{margin-bottom:44px}
+    .who-sw{min-width:0;width:100%}
+    .who-sw button{white-space:normal;font-size:13px;padding:11px 12px;line-height:1.3}
+    .who-grid{grid-template-columns:1fr;gap:40px}
+    .who-dg svg{max-width:260px;margin:0 auto}
+    .who-cols{grid-template-columns:1fr;gap:28px}
+    .hero-btns{margin-top:24px}
     .sectors-body{grid-template-columns:1fr;gap:48px}
     .sectors-visual{height:320px;order:-1}
     .sector-item.active .sector-head{margin-left:0;padding-left:16px}
@@ -265,7 +282,7 @@
 <nav id="siteNav">
   <a href="./" class="logo">Sonder &amp; Metric</a>
   <div class="nav-r">
-    <a href="#sides" class="nav-link">What we do</a>
+    <a href="#who" class="nav-link">What we do</a>
     <a href="#process" class="nav-link">How we work</a>
     <a href="case-studies/" class="nav-link">Case Studies</a>
     <a href="our-team/" class="nav-link">Our Team</a>
@@ -275,7 +292,7 @@
 </nav>
 
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-  <a href="#sides" class="mobile-link">What we do</a>
+  <a href="#who" class="mobile-link">What we do</a>
   <a href="#process" class="mobile-link">How we work</a>
   <a href="case-studies/" class="mobile-link">Case Studies</a>
   <a href="our-team/" class="mobile-link">Our Team</a>
@@ -285,39 +302,91 @@
 <section class="hero">
   <canvas class="hero-canvas" id="heroCanvas"></canvas>
   <div class="hero-in">
-    <p class="hero-eyebrow reveal" style="--d:.05s">Executive Search &amp; Recruitment<span class="sep">&middot;</span><span class="o">Energy &amp; Infrastructure</span></p>
-    <h1 class="hero-h" aria-label="Critical Appointments in Power &amp; Storage, Utilities &amp; Grid, Infrastructure, and Facilities &amp; Services.">
-      <span class="line reveal" style="--d:.1s" aria-hidden="true">Critical Appointments</span>
-      <span class="line reveal" style="--d:.25s" aria-hidden="true">in <span class="rot"><span class="rot-w" id="rotWord">Power &amp; Storage.</span></span></span>
+    <p class="hero-eyebrow reveal" style="--d:.05s">Executive Search<span class="sep">&middot;</span><span class="o">Private Equity</span></p>
+    <h1 class="hero-h" aria-label="Value Creation Leadership in Energy, Utilities, Infrastructure and Industrials.">
+      <span class="line reveal" style="--d:.1s" aria-hidden="true">Value Creation Leadership</span>
+      <span class="line reveal" style="--d:.25s" aria-hidden="true">in <span class="rot"><span class="rot-w" id="rotWord">Energy.</span></span></span>
     </h1>
     <div class="hero-base reveal" style="--d:.55s">
-      <p class="hero-sub">From leadership teams to the specialists who keep assets online. A dedicated search team, working alongside you, with an accepted offer in as little as six weeks.</p>
+      <div>
+        <p class="hero-sub">We find and assess the leaders your investment case depends on, from the first 100 days to exit.</p>
+        <div class="hero-btns">
+          <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="hero-btn pri">Start a search &rarr;</a>
+          <a href="#brochure" class="hero-btn sec">Request the brochure</a>
+        </div>
+      </div>
       <div class="hero-tick">UK &amp; Europe</div>
     </div>
   </div>
 </section>
 
-<section class="platforms">
-  <canvas class="platforms-canvas" id="platformsCanvas"></canvas>
-  <h2 class="plat-head reveal">Businesses we've delivered for across the <span>energy &amp; infrastructure ecosystem</span></h2>
-  <div class="strip-mask">
-    <div class="strip">
-      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt="Apatura"></div>
-      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt="Bring Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt="Conrad Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt="Fidra"></div>
-      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt="Flexitricity"></div>
-      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt="GMT Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt="Velox Power"></div>
-      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt="Vital Energi"></div>
-      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt=""></div>
+<section class="who" id="who" aria-labelledby="who-title">
+  <div class="who-in">
+    <div class="who-top">
+      <div>
+        <div class="pre reveal">Who we work with</div>
+        <h2 class="sectors-h reveal" style="--d:.1s" id="who-title">Where do you sit?</h2>
+      </div>
+      <div class="who-sw reveal" style="--d:.2s" id="whoSw" role="tablist" aria-label="Choose your side">
+        <span class="who-pill" aria-hidden="true"></span>
+        <button role="tab" id="whoTabFund" aria-selected="true" aria-controls="whoFund" data-k="fund">I'm at a fund</button>
+        <button role="tab" id="whoTabBiz" aria-selected="false" aria-controls="whoBiz" data-k="biz" tabindex="-1">I lead a PE-backed business</button>
+      </div>
+    </div>
+    <div class="who-grid">
+      <div class="who-dg reveal" style="--d:.2s">
+        <svg viewBox="0 0 220 300" aria-hidden="true" focusable="false">
+          <g id="whoFan"></g>
+          <path class="who-flow" d="M110 66 L110 226"/>
+          <g class="who-node on" id="whoNodeFund" data-k="fund"><rect x="40" y="22" width="140" height="44"/><text x="110" y="47" text-anchor="middle">THE FUND</text></g>
+          <g class="who-node" data-k="biz"><rect x="6" y="226" width="62" height="40"/><text x="37" y="249" text-anchor="middle">BUSINESS</text></g>
+          <g class="who-node" id="whoNodeBiz" data-k="biz"><rect x="79" y="226" width="62" height="40"/><text x="110" y="249" text-anchor="middle" id="whoBizLabel">BUSINESS</text></g>
+          <g class="who-node" data-k="biz"><rect x="152" y="226" width="62" height="40"/><text x="183" y="249" text-anchor="middle">BUSINESS</text></g>
+          <text class="who-cap" x="110" y="292" text-anchor="middle">ENTRY &#183; HOLD &#183; EXIT</text>
+        </svg>
+      </div>
+      <div class="reveal" style="--d:.3s">
+        <div class="who-panel" id="whoFund" role="tabpanel" aria-labelledby="whoTabFund">
+          <p class="who-ey">For investors</p>
+          <h3 class="who-h">Your returns depend on <span>who runs your assets.</span></h3>
+          <p class="who-intro">You own the investment case. We make sure the right leaders are in place to deliver it, in the businesses you back and in your own team.</p>
+          <div class="who-cols">
+            <div>
+              <p class="who-ct">Who we appoint</p>
+              <div class="who-it"><i>01</i><div><b>Leadership teams</b><span>CEO, CFO, COO, CCO in the businesses you back</span></div></div>
+              <div class="who-it"><i>02</i><div><b>Operating Partners</b><span>Value creation leads, portfolio operations</span></div></div>
+              <div class="who-it"><i>03</i><div><b>Asset and portfolio leaders</b><span>Portfolio directors, heads of asset management</span></div></div>
+            </div>
+            <div>
+              <p class="who-ct">How we help</p>
+              <div class="who-it"><i>01</i><div><b>Management assessment</b><span>An evidence-based read on the team you're backing</span></div></div>
+              <div class="who-it"><i>02</i><div><b>Value creation search</b><span>Hires tied to the levers in your plan</span></div></div>
+              <div class="who-it"><i>03</i><div><b>Leadership benches</b><span>Proven operators mapped before you need them</span></div></div>
+            </div>
+          </div>
+          <a href="mailto:info@sonderandmetric.com?subject=Portfolio%20conversation" class="who-cta">Talk to us about your portfolio &rarr;</a>
+        </div>
+        <div class="who-panel" id="whoBiz" role="tabpanel" aria-labelledby="whoTabBiz" hidden>
+          <p class="who-ey">For leadership teams</p>
+          <h3 class="who-h">You've been backed to deliver a plan. <span>Build the team that delivers it.</span></h3>
+          <p class="who-intro">Your investors expect results within the hold. The hires you make in the first 18 months decide whether you get there.</p>
+          <div class="who-cols">
+            <div>
+              <p class="who-ct">Who we appoint</p>
+              <div class="who-it"><i>01</i><div><b>Your leadership team</b><span>CFO, COO, CCO, commercial director</span></div></div>
+              <div class="who-it"><i>02</i><div><b>Heads of function</b><span>Asset management, projects, operations</span></div></div>
+              <div class="who-it"><i>03</i><div><b>Critical specialists</b><span>Grid and connections, PPA and origination, technical leads</span></div></div>
+            </div>
+            <div>
+              <p class="who-ct">How we help</p>
+              <div class="who-it"><i>01</i><div><b>Briefs built on your plan</b><span>Not a generic job spec</span></div></div>
+              <div class="who-it"><i>02</i><div><b>Evidence for your board</b><span>Every candidate assessed and scored, so the decision stands up</span></div></div>
+              <div class="who-it"><i>03</i><div><b>Speed when it counts</b><span>An accepted offer in as little as six weeks</span></div></div>
+            </div>
+          </div>
+          <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="who-cta">Start a search &rarr;</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -436,6 +505,31 @@
   </div>
 </section>
 
+<section class="platforms">
+  <canvas class="platforms-canvas" id="platformsCanvas"></canvas>
+  <h2 class="plat-head reveal">Businesses we've delivered for across the <span>energy &amp; infrastructure ecosystem</span></h2>
+  <div class="strip-mask">
+    <div class="strip">
+      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt="Apatura"></div>
+      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt="Bring Energy"></div>
+      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt="Conrad Energy"></div>
+      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt="Fidra"></div>
+      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt="Flexitricity"></div>
+      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt="GMT Energy"></div>
+      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt="Velox Power"></div>
+      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt="Vital Energi"></div>
+      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt=""></div>
+      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt=""></div>
+    </div>
+  </div>
+</section>
+
 <section id="team" style="border-top:1px solid rgba(255,255,255,.12)">
   <div class="pre reveal">Your specialist search team</div>
   <div class="team-top reveal" style="--d:.1s">
@@ -468,41 +562,6 @@
         <p class="team-line">Leads client engagement and the leadership community that keeps us close to the market.</p>
       </div>
     </article>
-  </div>
-</section>
-
-<section class="sides" id="sides">
-  <div class="sides-in">
-    <div class="pre reveal" style="text-align:center">Capabilities</div>
-    <h2 class="sides-h with-sub reveal" style="--d:.1s">Two sides. One plan.</h2>
-    <p class="sides-sub reveal" style="--d:.18s">Most search firms assess a candidate against the job spec. We assess them against the investment case, whichever side of it you sit on.</p>
-    <div class="arena-wrap">
-    <div class="thread"></div>
-    <div class="arena-grid">
-      <div class="reveal" style="--d:.2s">
-        <div class="arena-side">Portfolio Company</div>
-        <div class="arena-name">Leadership &amp; Critical Roles</div>
-        <p class="arena-copy"><strong>Search for the hires a business can't afford to get wrong,</strong> from the leadership team to the specialists the plan depends on.</p>
-        <ul class="arena-roles">
-          <li>C-suite and divisional leadership</li>
-          <li>Heads of function and senior managers</li>
-          <li>Asset, portfolio and programme managers</li>
-          <li>Critical specialists: grid and connections, PPA and origination, technical leads</li>
-        </ul>
-      </div>
-      <div class="reveal" style="--d:.35s">
-        <div class="arena-side">Fund Side</div>
-        <div class="arena-name">Portfolio &amp; Value Creation Leadership</div>
-        <p class="arena-copy"><strong>The fund-side value creation engine.</strong> The people who steward the companies in the portfolio and turn thesis into realised returns across the hold.</p>
-        <ul class="arena-roles">
-          <li>Operating Partners &amp; value creation leads</li>
-          <li>Heads of Value Creation &amp; Portfolio Operations</li>
-          <li>Portfolio Directors &amp; Heads of Asset Management</li>
-          <li>Market mapping &amp; leadership assessment</li>
-        </ul>
-      </div>
-    </div>
-    </div>
   </div>
 </section>
 
@@ -629,7 +688,7 @@
   // hero rotating phrase, every 3s
   (function(){
     const el=document.getElementById('rotWord');if(!el)return;
-    const words=['Power & Storage.','Utilities & Grid.','Infrastructure.','Facilities & Services.'];
+    const words=['Energy.','Utilities.','Infrastructure.','Industrials.'];
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i=0;
     setInterval(()=>{
@@ -644,6 +703,37 @@
         el.classList.remove('in');
       },500);
     },3000);
+  })();
+
+  // who we work with: fund / PE-backed business switcher
+  (function(){
+    const sw=document.getElementById('whoSw');if(!sw)return;
+    const fan=document.getElementById('whoFan');
+    if(fan){let h='';const tg=[[6,68],[79,141],[152,214]];
+      for(let j=0;j<3;j++)for(let n=0;n<=14;n++){const t=n/14,x1=40+140*t,x2=tg[j][0]+(tg[j][1]-tg[j][0])*t;
+        h+='<line x1="'+x1.toFixed(1)+'" y1="66" x2="'+x2.toFixed(1)+'" y2="226" stroke="rgb(245,240,220)" stroke-opacity="'+(j===1?.18:.07)+'" stroke-width=".6"/>'}
+      fan.innerHTML=h}
+    const tabs=sw.querySelectorAll('[role="tab"]');
+    const panels={fund:document.getElementById('whoFund'),biz:document.getElementById('whoBiz')};
+    const nodeFund=document.getElementById('whoNodeFund'),nodeBiz=document.getElementById('whoNodeBiz'),lab=document.getElementById('whoBizLabel');
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur='fund';
+    function set(k,focus){
+      if(k===cur)return;cur=k;
+      sw.classList.toggle('biz',k==='biz');
+      tabs.forEach(t=>{const on=t.dataset.k===k;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
+      nodeFund.classList.toggle('on',k==='fund');nodeBiz.classList.toggle('on',k==='biz');
+      lab.innerHTML=k==='biz'?'<tspan x="110" dy="-4">YOUR</tspan><tspan x="110" dy="10">BUSINESS</tspan>':'BUSINESS';
+      const show=panels[k],hide=panels[k==='fund'?'biz':'fund'];
+      if(reduce){hide.hidden=true;show.hidden=false;return}
+      hide.classList.add('fade');
+      setTimeout(()=>{hide.hidden=true;hide.classList.remove('fade');show.classList.add('fade');show.hidden=false;void show.offsetWidth;show.classList.remove('fade')},280)}
+    tabs.forEach(t=>{
+      t.addEventListener('click',()=>set(t.dataset.k));
+      t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();set(cur==='fund'?'biz':'fund',true)}})});
+    document.querySelectorAll('.who-node').forEach(n=>n.addEventListener('click',()=>set(n.dataset.k)));
+    const q=new URLSearchParams(location.search).get('side');
+    if(q==='business'||q==='biz'||q==='portco'){set('biz')}
   })();
 
   // nav hide on scroll down, show on scroll up
