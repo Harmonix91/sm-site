@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://sonderandmetric.com/podcast/">
 <meta property="og:title" content="Solving Infrastructure | The Sonder &amp; Metric Podcast">
 <meta property="og:description" content="Weekly conversations with the people working on the hardest parts of the infrastructure puzzle, from investors through to operators.">
-<meta property="og:image" content="https://sonderandmetric.com/images/pod%201.png">
+<meta property="og:image" content="https://sonderandmetric.com/podcast/studio-1.jpg">
 <meta name="theme-color" content="#0F4A5E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@
   .eps{padding:110px 6%}
   .eps-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
   .eps-top p{font-size:clamp(15px,1.15vw,17px);font-weight:300;color:rgba(255,255,255,.75);line-height:1.7;max-width:520px}
-  .ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+  .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,340px));gap:28px}
   .ep{background:var(--teal-deep);display:flex;flex-direction:column;text-align:left;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.25,1,.5,1),box-shadow .25s}
   .ep:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.3)}
   .ep:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
@@ -122,23 +122,9 @@
   .ep:hover .ep-mini,.ep:focus-visible .ep-mini{opacity:1;transform:none}
   .ep-body{padding:22px 22px 26px;border-top:3px solid var(--orange);flex:1;display:flex;flex-direction:column}
   .ep-no{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:10px}
-  .ep-guest{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .ep-guest{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
   .ep-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:6px;font-weight:500;line-height:1.5}
   .ep-title{font-size:15px;font-weight:300;color:rgba(255,255,255,.82);line-height:1.6;margin-top:12px}
-
-  /* ===== ABOUT (light) ===== */
-  .about{background:var(--paper);color:var(--ink);padding:120px 6%}
-  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
-  .about .h2{color:var(--ink);margin-bottom:26px}
-  .about p{font-size:clamp(15px,1.15vw,17px);color:var(--muted);line-height:1.75;margin-bottom:16px}
-  .about p strong{color:var(--ink);font-weight:600}
-  .about-photos{display:grid;gap:18px}
-  .about-photos .ph{aspect-ratio:2/1;overflow:hidden;background:var(--teal-ink)}
-  .about-photos .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
-  .about-photos .ph:first-child{border-top:4px solid var(--orange)}
-  .themes{list-style:none;margin-top:30px;border-top:1px solid var(--line)}
-  .themes li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);line-height:1.55}
-  .themes b{font-size:12px;font-weight:600;color:var(--orange);letter-spacing:.08em;min-width:24px;padding-top:2px}
 
   /* ===== QUOTE ===== */
   .quote{padding:110px 6%;text-align:center}
@@ -176,14 +162,14 @@
     .hero-copy{padding-bottom:40px}
     .hero-art{width:min(80%,420px)}
     .player-grid{grid-template-columns:1fr;gap:32px}
-    .about-grid,.host-grid{grid-template-columns:1fr;gap:48px}
+    .host-grid{grid-template-columns:1fr;gap:48px}
   }
   @media(max-width:768px){
     .nav-r .nav-link,.nav-r .nav-cta{display:none}
     .nav-burger{display:flex}
     .hero{padding:48px 5% 0}
-    .player-sec,.eps,.about,.quote,.host{padding:72px 5%}
-    .ep-grid{grid-template-columns:1fr;gap:20px}
+    .player-sec,.eps,.quote,.host{padding:72px 5%}
+    .ep-grid{grid-template-columns:minmax(0,400px);gap:20px}
     .play{width:64px;height:64px;margin:-32px 0 0 -32px}
     .play svg{width:24px;height:24px}
     .guest-card{padding:36px 26px}
@@ -273,31 +259,9 @@
         <div class="pre reveal">Season one</div>
         <h2 class="h2 reveal" style="--d:.1s" id="eps-h">Episodes</h2>
       </div>
-      <p class="reveal" style="--d:.2s">Every episode opens with the same question: <strong style="color:#fff;font-weight:500">what part of the infrastructure puzzle are you working towards solving?</strong> Select an episode to play it here.</p>
     </div>
     <div class="ep-grid" id="gridS1">
       <noscript><p>Watch every episode on <a href="https://www.youtube.com/@sonderandmetric" style="color:#DB6F2A">our YouTube channel</a>.</p></noscript>
-    </div>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section class="about" aria-labelledby="about-h">
-  <div class="wrap about-grid">
-    <div>
-      <div class="pre reveal">About the show</div>
-      <h2 class="h2 reveal" style="--d:.1s" id="about-h">The future of infrastructure is a complex puzzle.</h2>
-      <p class="reveal" style="--d:.15s">Grids, heat, storage, generation, water, transport, the platforms that run them and the capital behind them. Every piece has its own economics, its own engineering and its own politics, and all of it has to fit together for any of it to work.</p>
-      <p class="reveal" style="--d:.2s">The puzzle is too big for anyone to take on whole, so people take on parts of it. This show is a conversation with those people, about the part they are working on and how the work actually goes.</p>
-      <ul class="themes reveal" style="--d:.25s">
-        <li><b>01</b><span><strong>The same problem from different seats.</strong> How a piece of the puzzle looks to the person funding it, building it and running it.</span></li>
-        <li><b>02</b><span><strong>What the job sounds like in practice.</strong> For anyone working toward one of these seats.</span></li>
-        <li><b>03</b><span><strong>Where the model runs out.</strong> Judgement, behaviour and the decisions the spreadsheet doesn't capture.</span></li>
-      </ul>
-    </div>
-    <div class="about-photos">
-      <div class="ph reveal" style="--d:.1s"><img src="studio-1.jpg" onerror="this.onerror=null;this.src='../images/pod%201.png'" width="1600" height="874" loading="lazy" alt="Josh Foulkes in conversation with a guest in the studio"></div>
-      <div class="ph reveal" style="--d:.2s"><img src="studio-2.jpg" onerror="this.onerror=null;this.src='../images/pod%203.png'" width="1600" height="831" loading="lazy" alt="A recording of the podcast in the studio"></div>
     </div>
   </div>
 </section>
