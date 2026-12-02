@@ -358,6 +358,7 @@
 </section>
 
 <section class="who" id="who" aria-labelledby="who-title">
+  <span id="sides" aria-hidden="true"></span>
   <div class="who-in">
     <div class="who-top">
       <div>
@@ -655,7 +656,7 @@
   </div>
 
   <div class="g-foot reveal" style="--d:.4s">
-    <span>Then onboarding and a first 100 days plan, backed by a six-month guarantee.</span>
+    <span>Then onboarding and a first 100 days plan. 100% twelve-month retention across mandates, and up to a twelve-month guarantee behind every search.</span>
     <span>Illustrative. Timings depend on the role and the panel's availability.</span>
   </div>
 </section>
@@ -739,7 +740,7 @@
   window.addEventListener('DOMContentLoaded',function(){
     var ep=(window.SI_EPISODES||[])[0]; if(!ep) return;
     document.getElementById('podImg').src='https://i.ytimg.com/vi/'+ep.id+'/hqdefault.jpg';
-    document.getElementById('podTag').textContent='Latest episode \u00b7 '+'S'+ep.season+' Ep'+ep.episode;
+    document.getElementById('podTag').textContent='Latest episode · '+'S'+ep.season+' Ep'+ep.episode;
     document.getElementById('podGuest').textContent=ep.guest;
     var r=document.getElementById('podRole');r.textContent=ep.role||'';r.hidden=!ep.role;
     document.getElementById('podTitle').textContent=ep.title;
