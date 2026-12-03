@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Your Search | Sonder &amp; Metric</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/your-search/portal.css">
+<style>
+body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;align-items:center;height:76px;padding:0 6%;border-bottom:1px solid rgba(255,255,255,.12)}
+.hdr .wm{font-size:20px;font-weight:600;letter-spacing:.02em;color:#fff;text-decoration:none}
+.hdr a.back{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none;font-weight:500}
+.hdr a.back:hover{color:#fff}
+.in{flex:1;display:flex;flex-wrap:wrap;gap:64px;align-items:center;justify-content:space-between;padding:72px 6%;max-width:1400px;width:100%;margin:0 auto}
+.pre{font-size:13px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:28px}
+.h{font-size:clamp(40px,4.6vw,72px);font-weight:600;line-height:1.04;letter-spacing:-.045em}.h span{color:var(--accent)}
+.copy{margin-top:32px;font-size:18px;font-weight:300;line-height:1.65;color:rgba(255,255,255,.78);max-width:520px}
+.list{list-style:none;margin:40px 0 0;padding:0;max-width:520px;border-top:1px solid rgba(255,255,255,.16)}
+.list li{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:15px}
+.list b{font-weight:500;color:rgba(255,255,255,.55);min-width:28px;font-size:12px;letter-spacing:.14em;padding-top:2px}
+.box{flex:0 1 460px;background:var(--brand-deep);border:1px solid rgba(255,255,255,.12);border-top:4px solid var(--accent);padding:44px 40px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.box h2{font-size:26px;font-weight:500}
+.box p.t{margin-top:10px;font-size:15px;font-weight:300;line-height:1.6;color:rgba(255,255,255,.78)}
+.box form{margin-top:32px;display:grid;gap:18px}
+.box label{display:grid;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:rgba(255,255,255,.7)}
+.box input{height:52px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:0;background:rgba(255,255,255,.04);color:#fff;font:400 16px Poppins,sans-serif}
+.box input::placeholder{color:rgba(255,255,255,.45)}
+.box .cta{justify-content:center;min-height:56px}
+.box .cta[disabled]{opacity:.6;cursor:wait}
+.small{margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.6;color:rgba(255,255,255,.72)}
+.small a{color:#fff}
+.done{border-left:3px solid var(--accent);padding-left:20px;margin-top:28px}
+.done h3{font-size:20px;font-weight:500}.done p{margin-top:6px;font-size:15px;color:rgba(255,255,255,.82);line-height:1.6}
+.ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:28px 6%;background:var(--brand-band);font-size:13px;color:#9FB7C0}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="wm" href="/">Sonder &amp; Metric</a><a class="back" href="/">Back to website</a></header>
+<main class="in">
+  <div style="flex:1 1 460px;max-width:640px">
+    <p class="pre">Your Search</p>
+    <h1 class="h">Every search we run for you, <span>in one room.</span></h1>
+    <p class="copy">The brief, the plan, the market as we map it, the shortlist and interviews. Updated after every steering call.</p>
+    <ul class="list">
+      <li><b>01</b>Live progress on each role</li>
+      <li><b>02</b>Market map and salary evidence</li>
+      <li><b>03</b>Shortlist reports and interview diary</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>Sign in</h2>
+    <p class="t">Enter your work email and we will send you a secure sign-in link. No password needed.</p>
+    <form id="f" novalidate>
+      <label for="em">Work email<input id="em" name="email" type="email" autocomplete="email" required placeholder="name@company.com"></label>
+      <button class="cta" id="go" type="submit">Send me a sign-in link</button>
+    </form>
+    <div class="done" id="done" hidden tabindex="-1">
+      <h3>Check your inbox</h3>
+      <p>If that address has access, a sign-in link is on its way. It works once and expires within the hour.</p>
+    </div>
+    <p class="small">Access is by invitation. Need a login for a colleague? Email <a href="mailto:josh@sonderandmetric.com">josh@sonderandmetric.com</a></p>
+  </div>
+</main>
+<footer class="ft"><span>Confidential client area</span><span>Sonder &amp; Metric · Manchester · +44 (0)161 327 3511</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/your-search/portal.js"></script>
+<script>
+(async () => {
+  const { sb, $ } = window.YS;
+  // Returning from a sign-in link, or already signed in: go straight through.
+  const go = () => location.replace("/your-search/client/");
+  sb.auth.onAuthStateChange((ev, session) => { if (session) go(); });
+  const { data } = await sb.auth.getSession();
+  if (data.session) return go();
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("em").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("em").setAttribute("aria-invalid", "true"); $("em").focus(); return; }
+    $("go").disabled = true;
+    // shouldCreateUser:false means only invited people can sign in. We show the same message either way,
+    // so the page never reveals whether an address has access.
+    await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + "/your-search/" } });
+    $("f").hidden = true; $("done").hidden = false; $("done").focus();
+  });
+})();
+</script>
+</body>
+</html>
