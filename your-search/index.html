@@ -58,9 +58,15 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
       <label for="em">Work email<input id="em" name="email" type="email" autocomplete="email" required placeholder="name@company.com"></label>
       <button class="cta" id="go" type="submit">Send me a sign-in link</button>
     </form>
+    <p class="small" id="warn" role="alert" hidden style="border:0;margin-top:18px;padding:12px 16px;background:rgba(255,255,255,.08);border-left:3px solid var(--accent);color:#fff"></p>
     <div class="done" id="done" hidden tabindex="-1">
       <h3>Check your inbox</h3>
-      <p>If that address has access, a sign-in link is on its way. It works once and expires within the hour.</p>
+      <p>If that address has access, a sign-in email is on its way. Click the link, or enter the 6-digit code from the email here.</p>
+      <form id="cf" novalidate style="margin-top:18px">
+        <label for="code">Sign-in code<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+        <button class="cta" id="cgo" type="submit">Sign in</button>
+      </form>
+      <p class="small" style="border:0;padding:0;margin-top:14px"><a href="/your-search/" id="again">Use a different email</a></p>
     </div>
     <p class="small">Access is by invitation. Need a login for a colleague? Email <a href="mailto:josh@sonderandmetric.com">josh@sonderandmetric.com</a></p>
   </div>
@@ -74,19 +80,48 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
   const { sb, $ } = window.YS;
   // Returning from a sign-in link, or already signed in: go straight through.
   const go = () => location.replace("/your-search/client/");
+  const warn = (msg) => { $("warn").textContent = msg; $("warn").hidden = !msg; };
+
+  // A link that was already used, or has expired, comes back with an error in the address.
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("error")) {
+    warn(h.get("error_code") === "otp_expired"
+      ? "That sign-in link has expired or was already used. Enter your email below for a new one."
+      : "That sign-in link did not work. Enter your email below for a new one.");
+    history.replaceState(null, "", location.pathname);
+  }
+
   sb.auth.onAuthStateChange((ev, session) => { if (session) go(); });
   const { data } = await sb.auth.getSession();
   if (data.session) return go();
 
+  let email = "";
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = $("em").value.trim();
+    email = $("em").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("em").setAttribute("aria-invalid", "true"); $("em").focus(); return; }
-    $("go").disabled = true;
-    // shouldCreateUser:false means only invited people can sign in. We show the same message either way,
-    // so the page never reveals whether an address has access.
-    await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + "/your-search/" } });
+    $("go").disabled = true; warn("");
+    // shouldCreateUser:false means only invited people can sign in. An unknown address gets the same
+    // "check your inbox" message, so the page never reveals who has access. Real failures are shown.
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + "/your-search/" } });
+    $("go").disabled = false;
+    if (error && (error.status === 429 || /rate limit|security purposes/i.test(error.message))) {
+      return warn("A sign-in email was sent to this address very recently. Please check your inbox, including junk, or try again in a few minutes.");
+    }
+    if (error && error.status >= 500) return warn("We could not send the email just now. Please try again, or email josh@sonderandmetric.com.");
     $("f").hidden = true; $("done").hidden = false; $("done").focus();
+  });
+
+  // The email also carries a 6-digit code, for when a link is blocked or opened on another device.
+  $("cf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("code").value.replace(/\s/g, "");
+    if (!/^\d{6,10}$/.test(token)) { $("code").focus(); return; }
+    $("cgo").disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    $("cgo").disabled = false;
+    if (error) return warn("That code did not work. It may have expired: use the newest email, or ask for a new one.");
+    go();
   });
 })();
 </script>
