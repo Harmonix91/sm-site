@@ -53,20 +53,20 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
   </div>
   <div class="box">
     <h2>Sign in</h2>
-    <p class="t">Enter your work email and we will send you a secure sign-in link. No password needed.</p>
+    <p class="t">Enter your work email and we will send you a 6&#8209;digit sign-in code. No password needed.</p>
     <form id="f" novalidate>
       <label for="em">Work email<input id="em" name="email" type="email" autocomplete="email" required placeholder="name@company.com"></label>
-      <button class="cta" id="go" type="submit">Send me a sign-in link</button>
+      <button class="cta" id="go" type="submit">Email me a code</button>
     </form>
     <p class="small" id="warn" role="alert" hidden style="border:0;margin-top:18px;padding:12px 16px;background:rgba(255,255,255,.08);border-left:3px solid var(--accent);color:#fff"></p>
     <div class="done" id="done" hidden tabindex="-1">
       <h3>Check your inbox</h3>
-      <p>If that address has access, a sign-in email is on its way. Click the link, or enter the 6-digit code from the email here.</p>
+      <p>If that address has access, a 6&#8209;digit code is on its way. Enter it here. It expires within the hour.</p>
       <form id="cf" novalidate style="margin-top:18px">
         <label for="code">Sign-in code<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
         <button class="cta" id="cgo" type="submit">Sign in</button>
       </form>
-      <p class="small" style="border:0;padding:0;margin-top:14px"><a href="/your-search/" id="again">Use a different email</a></p>
+      <p class="small" style="border:0;padding:0;margin-top:14px">No email after a few minutes? Check your junk folder, or <a href="/your-search/" id="again">try again</a>.</p>
     </div>
     <p class="small">Access is by invitation. Need a login for a colleague? Email <a href="mailto:josh@sonderandmetric.com">josh@sonderandmetric.com</a></p>
   </div>
@@ -86,8 +86,8 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("error")) {
     warn(h.get("error_code") === "otp_expired"
-      ? "That sign-in link has expired or was already used. Enter your email below for a new one."
-      : "That sign-in link did not work. Enter your email below for a new one.");
+      ? "That sign-in link has expired or was already used. Enter your email below for a code."
+      : "That sign-in link did not work. Enter your email below for a code.");
     history.replaceState(null, "", location.pathname);
   }
 
@@ -106,13 +106,13 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + "/your-search/" } });
     $("go").disabled = false;
     if (error && (error.status === 429 || /rate limit|security purposes/i.test(error.message))) {
-      return warn("A sign-in email was sent to this address very recently. Please check your inbox, including junk, or try again in a few minutes.");
+      return warn("A code was sent to this address very recently. Please check your inbox, including junk, or try again in a minute.");
     }
     if (error && error.status >= 500) return warn("We could not send the email just now. Please try again, or email josh@sonderandmetric.com.");
-    $("f").hidden = true; $("done").hidden = false; $("done").focus();
+    $("f").hidden = true; $("done").hidden = false; $("code").focus();
   });
 
-  // The email also carries a 6-digit code, for when a link is blocked or opened on another device.
+  // Sign-in is by code only: email security scanners can use up one-time links before people click them.
   $("cf").addEventListener("submit", async (e) => {
     e.preventDefault();
     const token = $("code").value.replace(/\s/g, "");
@@ -120,7 +120,7 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
     $("cgo").disabled = true;
     const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
     $("cgo").disabled = false;
-    if (error) return warn("That code did not work. It may have expired: use the newest email, or ask for a new one.");
+    if (error) return warn("That code did not work. Check you are using the newest email, or try again for a new code.");
     go();
   });
 })();
