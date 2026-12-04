@@ -39,7 +39,7 @@ async function draw() {
   const wk = weeks.map((l, i) => `<span style="font-size:11px;padding:4px 6px;border-radius:6px;${i === cur ? "background:var(--accent);color:var(--on-accent);font-weight:600" : quiet.has(i) ? "background:#F3F5F6;color:var(--mut)" : "color:var(--mut)"}">${esc(l)}${i === cur ? " · now" : ""}</span>`).join("");
   const gantt = (P.gantt || []).map((g) => { const k = KIND[g.kind] || KIND.us; return `<span style="grid-column:1;padding:7px 0">${esc(g.label)}</span><span style="grid-column:${(+g.from || 0) + 2} / ${(+g.to || 1) + 2};height:28px;border-radius:7px;background:${k[0]};color:${k[1]};border:1px solid ${k[2]};font-size:11.5px;font-weight:600;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden">${esc(g.text || "")}</span>`; }).join("");
   const open = (acts || []).filter((a) => a.status !== "Done").length;
-  main.innerHTML = `
+  main.innerHTML = `${Y.exampleBanner(c, "process")}
   <section class="band">
     <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">The process</span>${P.status ? `<span class="pill">${esc(P.status)}</span>` : ""}${Y.editBtn(c, "top")}</div>
       <h1>${esc(P.headline || "")}</h1><p class="sub">${esc(P.sub || "")}</p></div>
@@ -58,6 +58,7 @@ async function draw() {
       <p class="small muted">Actions are kept up to date by Sonder &amp; Metric. ${c.canEdit ? "Edit them from the search room." : "Use Discuss if something has changed."}</p></section>
     <section class="card"><div class="hd"><h2>How we keep you updated</h2>${Y.editBtn(c, "updates")}</div><div style="display:grid;gap:10px">${(P.updates || []).map((u) => `<div class="inner"><div style="font-size:13.5px;font-weight:600">${esc(u.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(u.d)}</div></div>`).join("")}</div></section>
   </div>`;
+  Y.hideEmpty(c, main);
 }
 const after = () => draw();
 Y.editPages(c, "top", "Heading and key dates", "process", [{ k: "status", label: "Status label", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }, { k: "dates", label: "Key dates", type: "items", add: "Add a date", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Date", type: "text" }, { k: "done", label: "Done", type: "bool" }] }], after);

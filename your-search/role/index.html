@@ -99,7 +99,7 @@ async function draw() {
 
   const actsHtml = (acts || []).map((a) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)"><span class="dot" style="width:8px;height:8px;margin-top:6px;flex:none;background:${a.status === "Done" ? "var(--ok)" : /leep|both/i.test(a.owner || "") ? "var(--accent)" : "var(--brand)"}"></span><div style="font-size:13px;line-height:1.4;${a.status === "Done" ? "text-decoration:line-through;color:var(--mut)" : ""}">${esc(a.action)}<div class="small muted">${esc(a.owner || "")}${a.status && a.status !== "Open" ? " · " + esc(a.status.toLowerCase()) : ""}</div></div></div>`).join("") || `<p class="muted" style="font-size:13px">No actions yet.</p>`;
 
-  main.innerHTML = `
+  main.innerHTML = `${Y.exampleBanner(c, "room")}
   <section class="band" style="align-items:end">
     <div><div style="font-size:12px;opacity:.78">${esc(P.kicker || "")}</div><h1>${esc(c.search.title)}</h1></div>
     <div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${stages}</div>
