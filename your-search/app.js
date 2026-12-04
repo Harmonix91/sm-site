@@ -52,7 +52,7 @@
         try {
           const T = await (await fetch(ROOT + "template.json", { cache: "no-store" })).json();
           const filled = [];
-          const fill = (dst, src, path) => { Object.keys(src).forEach((k) => { const v = dst[k], tv = src[k]; const empty = v == null || v === "" || (Array.isArray(v) && !v.length); if (empty) { dst[k] = clone(tv); filled.push(path + k); } else if (tv && typeof tv === "object" && !Array.isArray(tv) && typeof v === "object" && !Array.isArray(v)) fill(v, tv, path + k + "."); }); };
+          const fill = (dst, src, path) => { Object.keys(src).forEach((k) => { const v = dst[k], tv = src[k]; const empty = v == null || v === "" || (Array.isArray(v) && !v.length); const tEmpty = tv == null || tv === "" || (Array.isArray(tv) && !tv.length); if (empty && !tEmpty) { dst[k] = clone(tv); filled.push(path + k); } else if (tv && typeof tv === "object" && !Array.isArray(tv) && typeof v === "object" && !Array.isArray(v)) fill(v, tv, path + k + "."); }); };
           const pg = clone(c.pages) || {};
           fill(pg, T.pages || {}, "");
           c.examplePaths = filled; c.pages = pg; c.search.pages = pg; c.template = T;
