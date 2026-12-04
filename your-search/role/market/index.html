@@ -36,7 +36,7 @@ const RANK = Object.fromEntries(STG.map((s, i) => [s[0], i]));
 const SAMPLE = { R: "recommended", P: "presented", E: "assessed", S: "spoken", A: "approached", M: "mapped" };
 const FIT = { top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
 let tab = new URLSearchParams(location.search).get("tab") || "overview", filter = 0, fit = "all", q = "";
-let people = [], salaries = [];
+let people = [], salaries = [], exampleDots = false;
 
 async function load() {
   const [{ data: p }, { data: s }] = await Promise.all([
@@ -48,7 +48,9 @@ async function load() {
 
 function groups() {
   const M = c.pages.market || {};
-  if (people.length) {
+  const moved = people.some((x) => x.stage && x.stage !== "mapped");
+  exampleDots = !!(c.canEdit && people.length && !moved && (M.sectors || []).length);
+  if (people.length && !exampleDots) {
     const by = {};
     people.forEach((x) => { const g = x.area || "Other"; (by[g] = by[g] || {}); const co = x.company || "Unknown"; (by[g][co] = by[g][co] || []).push(x.stage || "mapped"); });
     return Object.entries(by).map(([name, cos]) => ({ name, cos: Object.entries(cos).sort((a, b) => b[1].length - a[1].length).map(([n, st]) => ({ name: n, st })) }));
@@ -65,7 +67,7 @@ function draw() {
   const funnel = fun.map(([i, n, l]) => `<button type="button" data-f="${i}" aria-pressed="${filter === i && tab === "overview"}" style="font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:12px 12px 10px;background:rgba(255,255,255,${filter === i && tab === "overview" ? ".28" : (0.06 + i * 0.04).toFixed(2)});border:${filter === i && tab === "overview" ? "2px solid #fff" : "1px solid rgba(255,255,255,.25)"}"><div style="font-size:26px;font-weight:600">${n}</div><div style="font-size:11px;opacity:.9">${esc(l)}</div></button>`).join("");
   const TABS = [["overview", "Overview", "Who we found and how far they got", "Each dot is one person. Click a number above to filter."], ["map", "Market map", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], ["pay", "Salary survey", "What the market pays", "From the people we spoke to: base salary, bonus and notice."], ["brand", "Brand perception", "What the market thinks of " + c.client.name, "Gathered in every conversation, using the same questions."]];
   const cur = TABS.find((t) => t[0] === tab) || TABS[0];
-  main.innerHTML = `
+  main.innerHTML = `${Y.exampleBanner(c, "market")}
   <section class="band" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)">
     <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Market intelligence</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(M.headline || all.length + " people mapped")}</h1><p class="sub">${esc(M.sub || "")}</p></div>
     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">${funnel}</div>
@@ -86,7 +88,7 @@ function overview(G, M) {
   }).join("");
   const R = M.reasons || [];
   const max = Math.max(1, ...R.map((r) => r.n || 0));
-  return `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);padding:10px 14px;background:#F8FAFA;border:1px solid var(--line);border-radius:12px"><b style="color:var(--brand-ink)">Each dot is one person, coloured by how far they got</b>${legend}${filter ? `<span style="flex:1"></span><button type="button" class="b sm" data-f="0">Show everyone ×</button>` : ""}</div>
+  return `${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example dots. Set each person’s stage in the Market map tab and this view fills in with the real picture. Clients see the real picture.</div>` : ""}<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);padding:10px 14px;background:#F8FAFA;border:1px solid var(--line);border-radius:12px"><b style="color:var(--brand-ink)">Each dot is one person, coloured by how far they got</b>${legend}${filter ? `<span style="flex:1"></span><button type="button" class="b sm" data-f="0">Show everyone ×</button>` : ""}</div>
     <div class="g3">${cards || `<p class="muted">Nobody mapped yet.</p>`}</div>
     <div class="g2" style="gap:14px"><div class="inner" style="padding:16px;display:grid;gap:10px"><div style="display:flex;justify-content:space-between"><b style="font-size:14px;color:var(--brand-ink)">${esc(M.reasons_title || "Why people ruled themselves out")}</b>${Y.editBtn(c, "reasons")}</div>${R.map((r) => `<div style="display:grid;grid-template-columns:200px minmax(0,1fr) 26px;gap:10px;align-items:center;font-size:12.5px"><span>${esc(r.k)}</span><div style="height:12px;border-radius:6px;background:#EEF2F3;overflow:hidden"><div style="height:100%;width:${(r.n / max * 100).toFixed(1)}%;background:var(--brand);border-radius:6px"></div></div><b style="text-align:right">${esc(r.n)}</b></div>`).join("")}</div>
     <div class="inner" style="padding:16px;display:grid;gap:10px;align-content:start"><div style="display:flex;justify-content:space-between"><b style="font-size:14px;color:var(--brand-ink)">Where the shortlist came from</b>${Y.editBtn(c, "origin")}</div><p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin || "")}</p><p class="small muted">The Market map tab lists everyone by name, taken from public LinkedIn profiles.</p></div></div>`;

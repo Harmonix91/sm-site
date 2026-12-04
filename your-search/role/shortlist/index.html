@@ -99,7 +99,7 @@ function draw() {
       <td style="padding:4px 8px"><div style="display:grid;gap:5px;justify-items:start">${teamPill(t)}${teamDots(t)}</div></td><td style="text-align:right;padding:4px 0 4px 4px"><button type="button" class="b sm" data-open="${esc(x.id)}">View →</button></td></tr>`;
   };
   const seg = C.map((k, j) => `<span style="white-space:nowrap"><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[j % SEG.length]};margin-right:5px;vertical-align:-1px"></i>${esc(k)}</span>`).join("");
-  main.innerHTML = `
+  main.innerHTML = `${Y.exampleBanner(c, "shortlist")}
   <section class="band" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)">
     <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Our recommendation</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(headline)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ""}</div>
     <div style="display:grid;grid-template-columns:repeat(${fun.length},minmax(0,1fr));gap:6px">${fun.map(([n, l], i) => `<a href="${esc(Y.searchUrl(c, "market"))}" style="display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,${(0.08 + i * 0.06).toFixed(2)});border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 12px 10px"><div style="font-size:26px;font-weight:600">${n}</div><div style="font-size:11px;opacity:.85">${esc(l)} →</div></a>`).join("")}</div>

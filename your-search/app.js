@@ -47,6 +47,17 @@
       const mine = c.contacts.find((x) => x.client_id === search.client_id);
       c.isAdmin = c.isStaff || (mine && mine.role === "admin");
       c.contact = mine || null;
+      // Staff see the template as example content wherever a section has not been written yet
+      if (c.isStaff) {
+        try {
+          const T = await (await fetch(ROOT + "template.json", { cache: "no-store" })).json();
+          const filled = [];
+          const fill = (dst, src, path) => { Object.keys(src).forEach((k) => { const v = dst[k], tv = src[k]; const empty = v == null || v === "" || (Array.isArray(v) && !v.length); if (empty) { dst[k] = clone(tv); filled.push(path + k); } else if (tv && typeof tv === "object" && !Array.isArray(tv) && typeof v === "object" && !Array.isArray(v)) fill(v, tv, path + k + "."); }); };
+          const pg = clone(c.pages) || {};
+          fill(pg, T.pages || {}, "");
+          c.examplePaths = filled; c.pages = pg; c.search.pages = pg; c.template = T;
+        } catch (e) { /* template unavailable: show what is saved */ }
+      }
       applyBrand(c.client);
       if (c.client && c.client.brand_bg) document.documentElement.style.setProperty("--bg", c.client.brand_bg);
     }
@@ -54,6 +65,16 @@
   }
 
   // Is a page of the search open to this person? Staff see everything unless previewing as a client.
+  function usesExample(c, page) { return !!(c.examplePaths && c.examplePaths.some((p) => p === page || p.startsWith(page + "."))); }
+  function exampleBanner(c, page) {
+    if (!c.canEdit || !usesExample(c, page)) return "";
+    return `<div class="card side-note" style="padding:14px 18px;grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><b>Some of this page is example content.</b> <span class="muted">It is only shown to you and Sarah, so you can see what goes where. Use the Edit buttons to replace it with this search’s details. Clients only see what you have saved.</span></div><span class="chip acc">Example</span></div>`;
+  }
+  // Clients never see sections that have nothing in them yet
+  function hideEmpty(c, root) {
+    if (c.canEdit) return;
+    (root || document).querySelectorAll("section.card").forEach((s) => { const k = s.cloneNode(true); k.querySelectorAll(".hd,h2,button,a,p.small").forEach((n) => n.remove()); if (!k.textContent.trim() && !k.querySelector("svg,img,.dot,.cell")) s.remove(); });
+  }
   function pageOpen(c, key) {
     if (c.isStaff && !c.preview) return true;
     if (key === "agreement" && !c.isAdmin) return false;
@@ -101,10 +122,13 @@
     const { data, error } = await sb.from("searches").select("pages").eq("id", c.search.id).single();
     if (error) throw error;
     const pages = data.pages || {};
-    setPath(pages, path, value);
+    const sets = Array.isArray(path) ? path : [[path, value]];
+    sets.forEach(([p, v]) => setPath(pages, p, v));
     const { error: e2 } = await sb.from("searches").update({ pages }).eq("id", c.search.id);
     if (e2) throw e2;
-    c.pages = pages; c.search.pages = pages;
+    // keep any example content shown elsewhere on the page; only the saved parts stop being examples
+    sets.forEach(([p, v]) => { setPath(c.pages, p, clone(v)); if (c.examplePaths) c.examplePaths = c.examplePaths.filter((x) => !(x === p || x.startsWith(p + ".") || p.startsWith(x + "."))); });
+    c.search.pages = c.pages;
   }
 
   /* ---------- Generic edit panel ----------
@@ -175,8 +199,13 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b && editors[b.dataset.edit]) editors[b.dataset.edit](); });
 
   // Edit a block of page content: path into searches.pages, field list, then re-render.
+  // Only the fields in the form are saved, so example content elsewhere on the page is never saved by accident
   function editPages(c, id, title, path, fields, after, help) {
-    onEdit(id, () => openEditor({ title, help, fields, value: getPath(c.pages, path) || {}, onSave: async (v) => { await savePages(c, path, v); after(); } }));
+    onEdit(id, () => {
+      const cur = getPath(c.pages, path) || {};
+      const value = {}; fields.forEach((f) => setPath(value, f.k, clone(getPath(cur, f.k))));
+      openEditor({ title, help, fields, value, onSave: async (v) => { await savePages(c, fields.map((f) => [path + "." + f.k, getPath(v, f.k) === undefined ? null : getPath(v, f.k)])); after(); } });
+    });
   }
 
   /* ---------- Comments ---------- */
@@ -282,5 +311,5 @@
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, upload, fileUrl, pickFile, viewDoc };
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc };
 })();
