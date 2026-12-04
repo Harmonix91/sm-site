@@ -8,209 +8,143 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/portal.css">
-<style>
-.act-st{font:500 13px Poppins,sans-serif;min-height:36px;border:1px solid var(--line);padding:0 8px;background:#fff;color:var(--ink)}
-.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.addrow input{font:400 15px Poppins,sans-serif;min-height:44px;border:1px solid #C9D6DB;padding:0 12px;flex:1 1 200px}
-.x{background:none;border:0;color:var(--mut);cursor:pointer;font:500 12px Poppins,sans-serif;text-decoration:underline;min-height:36px}
-</style>
+<link rel="stylesheet" href="/your-search/app.css">
 </head>
 <body>
-<div id="app"><p class="loading">Opening the search room…</p></div>
-
+<main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/your-search/portal.js"></script>
+<script src="/your-search/app.js"></script>
 <script>
 (async () => {
-const { sb, esc, $, safeUrl, fmtDate, qs, applyBrand, logoUrl, requireSession, topbar, wireSignout, footer } = window.YS;
-const session = await requireSession(); if (!session) return;
-const id = qs("id");
-const { data: S } = id ? await sb.from("searches").select("*").eq("id", id).maybeSingle() : { data: null };
-if (!S) { $("app").innerHTML = topbar({ who: session.name, back: "All searches", backHref: "/your-search/client/" }) + `<main class="wrap"><h2>Search not found</h2><p class="lead">This search does not exist or is not shared with you.</p></main>` + footer(); wireSignout(); return; }
+const { sb, esc, $, ROOT } = window.YS;
+const Y = window.YS2;
+const c = await Y.context({ search: true }); if (!c) return;
+const main = $("main");
+if (c.error) { await Y.shell(c, { back: { href: ROOT + "client/", label: "All searches" }, crumb: "Search room" }); return Y.showError(c.error); }
+document.title = c.search.title + " | Search room";
 
-const [{ data: client }, { data: ACTIONS }, { data: P }, { data: SAL }, { data: CANDS }, { data: IVS }] = await Promise.all([
-  sb.from("clients").select("*").eq("id", S.client_id).maybeSingle(),
-  sb.from("search_actions").select("*").eq("search_id", id).order("sort"),
-  sb.from("search_profiles").select("*").eq("search_id", id),
-  sb.from("search_salaries").select("*").eq("search_id", id).order("sort"),
-  sb.from("search_candidates").select("*").eq("search_id", id).order("sort"),
-  sb.from("search_interviews").select("*").eq("search_id", id).order("starts_at")
-]);
-applyBrand(client);
-const logo = await logoUrl(client);
-const C = S.content || {};
-const clientName = client ? client.name : "";
-const short = clientName.split(" ")[0];
-const TRACK = C.track || [["Identify","Briefing, research and mapping"],["Attract","Role page, video and approaches"],["Assess","Interviews, reports and shortlist"],["Appoint","Interviews, offer, first 100 days"]];
-const split = C.title_html_split;
-const titleHtml = split && split.length === 2 ? `${esc(split[0])} <em>${esc(split[1])}</em>` : esc(S.title);
-document.title = S.title + " | Search room";
+const TILES = [
+  ["brief", "The brief", "brief", "The role, what success looks like, the package and the competencies we are assessing against.", "Read the brief"],
+  ["process", "The process", "process", "How the search runs from briefing to offer, with the dates that matter and what we need from you at each step.", "See the plan"],
+  ["candidate", "Candidate briefing", null, "What candidates see: the story of the business, the role and why it matters.", "Preview"],
+  ["market", "Market intelligence", "market", "Everyone we have mapped and how far they got, what the market pays, and what people think of you.", "Explore"],
+  ["shortlist", "Shortlist", "shortlist", "The people we are presenting, how they scored, our recommendation and a place to comment and decide.", "Open shortlist"],
+  ["interviews", "Client interviews", null, "Interview dates, your feedback after each one, and the offer when you are ready to make it.", "Open"]
+];
+const LOCK_NOTE = { brief: "Opens after the briefing", process: "Opens after the briefing", candidate: "Opens before approaches", market: "Opens as the market is mapped", shortlist: "Opens when the shortlist is ready", interviews: "Opens when interviews are booked" };
+const STAGE_NAMES = ["Identify", "Attract", "Assess", "Appoint"];
 
-const profiles = P || [], keep = profiles.filter((p) => ["top","rel","pos"].includes(p.fit));
-const acc = (eye, title, sub, body, id, openLbl) => `<details class="acc"${id ? ` id="${id}"` : ""}><summary><span><span class="eye">${eye}</span><span class="jdt">${esc(title)}</span>${sub ? `<span class="jds">${esc(sub)}</span>` : ""}</span><span class="jdb"><span class="o">${openLbl || "Open"}</span><span class="c">Close</span></span></summary><div class="accbody">${body}</div></details>`;
-const scls = { "Open": "s-open", "In progress": "s-prog", "Done": "s-done" };
+async function draw() {
+  const P = c.pages.room || {};
+  const tilesCfg = P.tiles || {};
+  const sid = c.search.id;
+  const [{ data: seenRow }, { data: comments }, { data: acts }, { data: cands }, { data: decs }] = await Promise.all([
+    sb.from("last_seen").select("seen_at").eq("user_id", c.user.id).eq("search_id", sid).maybeSingle(),
+    sb.from("comments").select("id, page, anchor, candidate_id, author, author_name, body, created_at").eq("search_id", sid).order("created_at", { ascending: false }).limit(40),
+    sb.from("search_actions").select("*").eq("search_id", sid).order("sort"),
+    sb.from("search_candidates").select("id, full_name, created_at").eq("search_id", sid),
+    sb.from("decisions").select("candidate_id, user_id, decision").eq("search_id", sid)
+  ]);
+  const seen = seenRow ? new Date(seenRow.seen_at) : null;
+  const ids = await Y.staffIds();
+  const candName = Object.fromEntries((cands || []).map((x) => [x.id, x.full_name]));
+  const PAGE_LABEL = { room: "Search room", brief: "The brief", process: "The process", market: "Market intelligence", shortlist: "Shortlist", agreement: "Our agreement", candidate: "Candidate briefing", interviews: "Client interviews" };
+  const PAGE_URL = (p) => (p === "room" ? Y.searchUrl(c) : Y.searchUrl(c, p));
 
-/* ---------- Brief ---------- */
-const jd = C.jd;
-const jdBody = jd ? `<div class="jdbody">${(jd.sections || []).map((s) => `<h3>${esc(s.h)}</h3>${(s.p || []).map((x) => `<p>${esc(x)}</p>`).join("")}${s.ul ? `<ul>${s.ul.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`).join("")}
-  ${jd.essential || jd.desirable ? `<div class="jd2"><div><h3>Essential</h3><ul>${(jd.essential || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>Desirable</h3><ul>${(jd.desirable || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
-  ${jd.values ? `<h3>${esc(short)}'s values</h3><p>${esc(jd.values)}</p>` : ""}</div>` : "";
+  // What's new since the last visit
+  const isNew = (ts) => seen && new Date(ts) > seen;
+  const newComments = (comments || []).filter((m) => isNew(m.created_at) && m.author !== c.user.id);
+  const newCands = (cands || []).filter((x) => isNew(x.created_at));
+  const myDec = new Set((decs || []).filter((d) => d.user_id === c.user.id).map((d) => d.candidate_id));
+  const needMe = c.isStaff ? [] : (cands || []).filter((x) => !myDec.has(x.id));
+  const news = [];
+  if (newCands.length) news.push([newCands.length + (newCands.length === 1 ? " candidate" : " candidates") + " added to the shortlist", Y.searchUrl(c, "shortlist"), "var(--accent)"]);
+  const byPage = {};
+  newComments.forEach((m) => { byPage[m.page] = (byPage[m.page] || 0) + 1; });
+  Object.entries(byPage).forEach(([p, n]) => news.push([n + (n === 1 ? " new comment" : " new comments") + " on " + PAGE_LABEL[p], PAGE_URL(p), "var(--brand)"]));
+  if (needMe.length && Y.pageOpen(c, "shortlist")) news.push([needMe.length === 1 ? "Your decision is needed on " + needMe[0].full_name : "Your decision is needed on " + needMe.length + " candidates", Y.searchUrl(c, "shortlist"), "#D94F70"]);
+  const newsHtml = !seen ? `<span class="muted">Welcome. This is your first visit, so everything here is new.</span>` : news.length ? news.map(([t, href, dot]) => `<a href="${esc(href)}" class="chip" style="font-size:12.5px;font-weight:500;color:var(--ink);background:#FAFBFB;text-decoration:none;padding:6px 12px"><i class="dot" style="width:8px;height:8px;background:${dot}"></i>${esc(t)}</a>`).join("") : `<span class="muted">Nothing new since you last looked.</span>`;
 
-const brief = `<section class="grid2"><div><p class="eye">The brief</p><h2>What we agreed at the briefing</h2>
-    ${C.briefing_note ? `<p class="lead">${esc(C.briefing_note)}</p>` : ""}
-    <dl class="glance">${(C.glance || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    ${jd ? `<a class="jdlink" href="#jd" id="openjd">Read the full job description →</a>` : ""}</div>
-  ${C.quote ? `<div class="quote"><p>${esc(C.quote)}</p>${C.quote_note ? `<small>${esc(C.quote_note)}</small>` : ""}</div>` : "<div></div>"}</section>
-  <section><div class="accs">
-  ${C.heard ? acc("What we heard", C.heard_title || "What we heard", C.heard_sub, `<ul class="heard" style="margin-top:0">${C.heard.map(([b, t]) => `<li><span><b>${esc(b)}</b> ${esc(t)}</span></li>`).join("")}</ul>`) : ""}
-  ${C.prio ? acc("Priorities", "The " + ["", "one", "two", "three", "four", "five", "six", "seven"][C.prio.length] + " things that matter most", C.prio_sub, `<p class="lead" style="margin-top:0">In priority order. Each one shapes who we approach and how we assess them.</p><ol class="prio">${C.prio.map(([h, p, tag, k]) => `<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div><span class="tag t-${esc(k)}">${esc(tag)}</span></li>`).join("")}</ol>`) : ""}
-  ${C.comps ? acc("Assessment", "How we will assess", C.assess_sub, `<p class="lead" style="margin-top:0">Every candidate we present has a structured interview with us, scored against the same competencies, with a written report.</p><div class="comps" style="margin-top:20px">${C.comps.map(([h, l]) => `<div class="card"><h3>${esc(h)}</h3><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>${C.assess_note ? `<p class="note">${esc(C.assess_note)}</p>` : ""}`) : ""}
-  ${jd ? acc("Job description", S.title, jd.sub, jdBody, "jd", "Read in full") : ""}
-  </div></section>
-  <section><h2>Agreed actions</h2><p class="lead">What each side is doing next. We update the status after every weekly call.</p>
-  <div class="tw"><table class="stack"><thead><tr><th>Action</th><th>Owner</th><th>Status</th>${session.isStaff ? "<th></th>" : ""}</tr></thead><tbody id="actions"></tbody></table></div>
-  ${session.isStaff ? `<form class="addrow" id="addact"><input id="na" placeholder="New action" aria-label="New action" required><input id="no" placeholder="Owner, e.g. ${esc(short)} (Vicky)" aria-label="Owner"><button class="btn pri" type="submit">Add action</button></form>` : ""}
-  </section>`;
+  const now = Math.max(0, Math.min(3, c.search.stage || 0));
+  const stages = (P.stages || STAGE_NAMES).map((l, i) => `<div><div style="height:6px;border-radius:3px;background:${i < now ? "#fff" : i === now ? "var(--accent-on-brand)" : "rgba(255,255,255,.25)"}"></div><div style="font-size:12px;margin-top:8px;font-weight:${i === now ? 600 : 400};opacity:${i <= now ? 1 : .7}">${i === now ? "Now · " : ""}${esc(l)}</div></div>`).join("");
 
-/* ---------- Plan ---------- */
-const PL = C.plan;
-let plan = `<section><p class="eye">Project plan</p><h2>The plan will appear here</h2><p class="lead">We add the timeline after the briefing call.</p></section>`;
-if (PL) {
-  const START = new Date(PL.start + "T00:00:00"), WEEKS = PL.weeks || 9;
-  const pct = (w) => (w / WEEKS * 100).toFixed(2) + "%";
-  const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  let wk = ""; for (let i = 0; i < WEEKS; i++) { const d = new Date(START); d.setDate(d.getDate() + 7 * i); wk += `<span><b>Wk ${i + 1}</b>${fmt(d)}</span>`; }
-  let rows = (PL.gantt || []).map(([lab, s, e, k, txt]) => `<div class="grow"><div class="lab">${esc(lab)}</div><div class="lane"><div class="bar ${esc(k)}" style="left:${pct(s)};width:${pct(e - s)}">${esc(txt)}</div></div></div>`).join("");
-  if (PL.steering) { let d = ""; for (let i = 1; i < WEEKS; i++) d += `<span class="dot" style="left:${pct(i + .35)}" title="Steering call"></span>`; rows += `<div class="grow"><div class="lab">Weekly steering call</div><div class="lane">${d}</div></div>`; }
-  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dayW = (today - START) / 864e5 / 7;
-  const tmark = dayW >= 0 && dayW <= WEEKS ? `<div class="today" style="left:${pct(dayW)}"><span>Today</span></div>` : "";
-  let brk = ""; if (PL.break) { const xs = (new Date(PL.break[0]) - START) / 864e5 / 7, xe = (new Date(PL.break[1]) - START) / 864e5 / 7; brk = `<div class="xmas" style="left:${pct(xs)};width:${pct(xe - xs)}"><span>${esc(PL.break[2] || "Break")}</span></div>`; }
-  const max = PL.funnel && PL.funnel.length ? PL.funnel[0][2] : 1;
-  plan = `<section><p class="eye">Project plan</p><h2>${esc(PL.title || "Project plan")}</h2>${PL.lead ? `<p class="lead">${esc(PL.lead)}</p>` : ""}
-    <div class="gantt"><div class="ginner"><div class="weeks"><span></span><div class="wk" style="grid-template-columns:repeat(${WEEKS},minmax(0,1fr))">${wk}</div></div><div style="position:relative">${rows}<div class="overlay">${brk}${tmark}</div></div><div style="height:22px"></div></div>
-    <div class="legend"><span><i style="background:var(--brand)"></i>Sonder &amp; Metric</span><span><i style="background:var(--accent)"></i>With ${esc(short)}</span><span><i style="border:1px solid var(--accent-ink)"></i>Report to ${esc(short)}</span><span><i style="border:1px dashed var(--mut)"></i>Follow-ups</span></div></div></section>
-    ${PL.stages ? `<section><h2>Stage by stage</h2><div class="stages">${PL.stages.map(([w, t, l, see]) => `<div class="card stage"><div class="when">${esc(w)}</div><h3>${esc(t)}</h3><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="see"><b>What you will see:</b> ${esc(see)}</p></div>`).join("")}</div></section>` : ""}
-    <section class="grid2"><div>${PL.rhythm ? `<h2>Weekly rhythm</h2><ul class="heard">${PL.rhythm.map(([b, t]) => `<li><span><b>${esc(b)}</b> ${esc(t)}</span></li>`).join("")}</ul>` : ""}</div>
-    <div>${PL.funnel ? `<h2>Targets</h2><div class="funnel">${PL.funnel.map(([l, v, g]) => `<div class="frow"><span>${esc(l)}</span><div class="ftrack"><div class="ffill" style="width:${(v / max * 100).toFixed(1)}%"></div><div class="fgoal" style="width:${(g / max * 100).toFixed(1)}%"></div></div><span class="fnum">${v} of ${g}</span></div>`).join("")}</div><p class="note">Bars show progress so far; the line marks the target for each stage.</p>` : ""}</div></section>`;
+  const tiles = TILES.map(([k, title, sub, desc, cta]) => {
+    const cfg = tilesCfg[k] || {};
+    const built = !!sub;
+    const open = Y.pageOpen(c, k) && built;
+    const href = open ? Y.searchUrl(c, sub) : null;
+    const note = !built ? "Page coming soon" : LOCK_NOTE[k];
+    const img = cfg.image ? `<div class="img" style="background-image:url('${esc(cfg.image)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}<span>Image to be chosen</span></div>`;
+    const staffOff = c.isStaff && !c.preview && c.search.page_access && !c.search.page_access[k];
+    const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}</b>${cfg.chip ? `<span class="chip brand">${esc(cfg.chip)}</span>` : ""}</div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p><div class="tf"><span>${esc(cfg.foot || "")}</span><span>${esc(cta)} →</span></div></div>`;
+    const lockChip = !open ? `<span class="chip lock" style="background:#fff;color:var(--soft);border-color:var(--line2)">${Y.ICON.lock}${esc(note)}</span>` : staffOff ? `<span class="chip lock acc">Hidden from the client</span>` : "";
+    return open ? `<a class="tile" href="${esc(href)}">${lockChip}${inner}</a>` : `<div class="tile off" aria-disabled="true">${lockChip}${inner}</div>`;
+  }).join("");
+
+  const agreement = c.isAdmin && Y.pageOpen(c, "agreement") ? `<a class="tile" href="${esc(Y.searchUrl(c, "agreement"))}" style="flex-direction:row;align-items:center;gap:16px;padding:16px 20px">
+    <span style="width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,#fff);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;flex:none">${Y.ICON.lock}</span>
+    <span style="flex:1;min-width:0"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Our agreement</b><span class="chip">Only company admins can see this</span></span><span style="display:block;font-size:13px;color:var(--soft);margin-top:3px">Terms of business, fees and invoices.</span></span>
+    <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span></a>` : "";
+
+  const inbox = (comments || []).slice(0, 8).map((m) => {
+    const unread = isNew(m.created_at) && m.author !== c.user.id;
+    const where = m.candidate_id ? (candName[m.candidate_id] || "A candidate") : (m.anchor || PAGE_LABEL[m.page]);
+    return `<a href="${esc(PAGE_URL(m.page))}" style="display:grid;grid-template-columns:10px 32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit">
+      <i class="dot" style="width:8px;height:8px;background:${unread ? "var(--accent)" : "transparent"}"></i><span class="av ${ids.has(m.author) ? "s" : ""}" style="width:32px;height:32px">${esc(Y.initials(m.author_name))}</span>
+      <span style="min-width:0"><span style="display:block;font-size:12px"><b style="font-weight:${unread ? 700 : 600}">${esc(m.author_name)}</b> <span class="muted">on</span> <b style="color:var(--brand-ink)">${esc(where)}</b></span><span style="display:block;font-size:13px;color:#2C424D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</span></span>
+      <span class="small muted" style="white-space:nowrap">${esc(Y.fmtWhen(m.created_at))}</span></a>`;
+  }).join("") || `<p class="muted" style="font-size:13px">No comments yet. Each page has a Discuss button, and everything said there shows up here.</p>`;
+  const unreadN = (comments || []).filter((m) => isNew(m.created_at) && m.author !== c.user.id).length;
+
+  const actsHtml = (acts || []).map((a) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)"><span class="dot" style="width:8px;height:8px;margin-top:6px;flex:none;background:${a.status === "Done" ? "var(--ok)" : /leep|both/i.test(a.owner || "") ? "var(--accent)" : "var(--brand)"}"></span><div style="font-size:13px;line-height:1.4;${a.status === "Done" ? "text-decoration:line-through;color:var(--mut)" : ""}">${esc(a.action)}<div class="small muted">${esc(a.owner || "")}${a.status && a.status !== "Open" ? " · " + esc(a.status.toLowerCase()) : ""}</div></div></div>`).join("") || `<p class="muted" style="font-size:13px">No actions yet.</p>`;
+
+  main.innerHTML = `
+  <section class="band" style="align-items:end">
+    <div><div style="font-size:12px;opacity:.78">${esc(P.kicker || "")}</div><h1>${esc(c.search.title)}</h1></div>
+    <div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${stages}</div>
+    ${P.next ? `<div style="margin-top:14px;font-size:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px"><b>Next:</b> ${esc(P.next)}</div>` : ""}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">${Y.editBtn(c, "room", "Edit heading and tiles")}${Y.editBtn(c, "access", "Pages the client can open")}</div></div>
+  </section>
+  <section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
+    <div><div style="font-size:15px;font-weight:600">What’s new</div><div class="small muted">${seen ? "since your last visit, " + esc(seen.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })) : "in this search"}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${newsHtml}</div>
+  </section>
+  <div class="tiles">${tiles}</div>
+  ${agreement}
+  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start" class="cols">
+    <section class="card"><div class="hd"><h2 style="font-size:15px">Conversation</h2><span class="small muted">${unreadN ? `<b style="color:var(--accent-ink)">${unreadN} unread</b> · ` : ""}every comment from every page</span></div><div>${inbox}</div></section>
+    <section class="card"><div class="hd"><h2 style="font-size:15px">Agreed actions</h2>${Y.editBtn(c, "actions")}</div><div>${actsHtml}</div></section>
+  </div>`;
+
+  // Staff editing
+  const tileFields = [];
+  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".chip", label: title + ": label", type: "text" }, { k: "tiles." + k + ".foot", label: title + ": footer line", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (https://…)", type: "text" }); });
+  Y.editPages(c, "room", "Search room heading and tiles", "room", [{ k: "kicker", label: "Line above the title", type: "text" }, { k: "next", label: "Next step", type: "text" }].concat(tileFields), draw);
+  Y.onEdit("access", () => Y.openEditor({
+    title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",
+    fields: [["brief", "The brief"], ["process", "The process"], ["candidate", "Candidate briefing"], ["market", "Market intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
+    value: Object.assign({}, c.search.page_access, { _stage: String(c.search.stage || 0) }),
+    onSave: async (v) => { const st = parseInt(v._stage, 10) || 0; delete v._stage; const { error } = await sb.from("searches").update({ page_access: v, stage: st }).eq("id", c.search.id); if (error) throw error; c.search.page_access = v; c.search.stage = st; draw(); }
+  }));
+  Y.onEdit("actions", () => Y.openEditor({
+    title: "Agreed actions", fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [{ k: "action", label: "Action", type: "text" }, { k: "owner", label: "Who", type: "text" }, { k: "status", label: "Status", type: "select", options: [["Open", "Open"], ["In progress", "In progress"], ["Done", "Done"]] }] }],
+    value: { items: (acts || []).map((a) => ({ action: a.action, owner: a.owner, status: a.status || "Open" })) },
+    onSave: async (v) => {
+      const rows = (v.items || []).filter((a) => (a.action || "").trim()).map((a, i) => ({ search_id: c.search.id, action: a.action.trim(), owner: a.owner || "", status: a.status || "Open", sort: i + 1 }));
+      const { error: e1 } = await sb.from("search_actions").delete().eq("search_id", c.search.id); if (e1) throw e1;
+      if (rows.length) { const { error: e2 } = await sb.from("search_actions").insert(rows); if (e2) throw e2; }
+      draw();
+    }
+  }));
+  return seen;
 }
 
-/* ---------- Market ---------- */
-const M = C.market || {};
-const UTIL = M.utilities || [];
-profiles.forEach((p) => { p.s = UTIL.includes(p.company) ? "Utilities" : "Other sectors"; });
-const areas = [...new Set(keep.map((p) => p.area).filter(Boolean))];
-const cnt = (b) => profiles.filter((p) => p.fit === b).length;
-const market = `<section><p class="eye">Market mapping</p><h2>The market so far</h2>${M.lead ? `<p class="lead">${esc(M.lead)}</p>` : ""}
-  <div class="kpis">${[[profiles.length, "profiles mapped so far"], [cnt("top"), "top fits", 1], [cnt("rel"), "relevant"], [cnt("pos"), "possible"], ...(UTIL.length ? [[keep.filter((p) => UTIL.includes(p.company)).length, "in utilities"]] : []), [profiles.length - keep.length, "ruled out"]].map(([n, l, h]) => `<div class="kpi ${h ? "hot" : ""}"><b>${n}</b><span>${l}</span></div>`).join("")}</div></section>
-  <section><h2>Profiles in the pool</h2>
-  <div class="controls" id="fbtn"></div>${UTIL.length ? `<div class="controls" id="sbtn"></div>` : ""}
-  <div class="controls">${areas.length > 1 ? `<div id="gbtn" style="display:flex;flex-wrap:wrap;gap:8px"></div>` : ""}<input type="search" id="q" placeholder="Search name, company or role" aria-label="Search profiles"><span class="count" id="count"></span></div>
-  <div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Current role</th><th>Company</th>${UTIL.length ? "<th>Sector</th>" : ""}<th>Location</th><th>Fit</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <p class="note">${profiles.length - keep.length} further profiles were ruled out at first pass: too senior, not commutable, or not a relevant background.</p></section>
-  ${(SAL || []).length ? `<section><h2>What comparable roles pay</h2>${M.salary_lead ? `<p class="lead">${esc(M.salary_lead)}</p>` : ""}<div class="tw"><table class="stack"><thead><tr><th>Role</th><th>Employer</th><th>Location</th><th>Salary</th><th>Extras</th></tr></thead><tbody>
-  ${SAL.map((r) => `<tr><td data-l="Role">${safeUrl(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.role_title)}</a>` : esc(r.role_title)}</td><td data-l="Employer">${esc(r.employer)}</td><td data-l="Location">${esc(r.location)}</td><td data-l="Salary" class="sal">${esc(r.salary)}</td><td data-l="Extras">${esc(r.extras)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
-
-/* ---------- Shortlist ---------- */
-const SL = C.shortlist || {};
-const cands = CANDS || [];
-const shortlist = cands.length ? `<section><p class="eye">Shortlist</p><h2>Candidates we are putting forward</h2><div class="stages">${cands.map((c) => `<div class="card stage"><div class="when">${esc(c.status)}</div><h3>${esc(c.full_name)}</h3><p class="note" style="margin-top:4px">${esc([c.role_title, c.company].filter(Boolean).join(", "))}</p>${c.summary ? `<p style="margin-top:12px;color:var(--soft);font-size:15px">${esc(c.summary)}</p>` : ""}<p class="see">${c.package ? `<b>Package:</b> ${esc(c.package)}<br>` : ""}${c.notice ? `<b>Notice:</b> ${esc(c.notice)}<br>` : ""}${c.why_move ? `<b>Why move:</b> ${esc(c.why_move)}` : ""}</p>${c.report_path ? `<button class="btn" type="button" data-report="${esc(c.report_path)}" style="margin-top:12px">Open report</button>` : ""}</div>`).join("")}</div></section>`
-  : `<section class="empty"><div>${SL.opens ? `<span class="opens">${esc(SL.opens)}</span>` : ""}<h2>The shortlist will appear here</h2><p class="lead">Every candidate we put forward will have a profile with the evidence behind them.</p>
-    ${SL.items ? `<ul class="heard">${SL.items.map(([b, t]) => `<li><span><b>${esc(b)}</b> ${esc(t)}</span></li>`).join("")}</ul>` : ""}${SL.note ? `<p class="note">${esc(SL.note)}</p>` : ""}</div>
-    <div class="card"><div class="radar" id="radar" role="img" aria-label="Empty scorecard radar"></div></div></section>`;
-
-/* ---------- Interviews ---------- */
-const IV = C.interviews || {};
-const interviews = `<section><p class="eye">Interviews</p><h2>Interview process</h2>${IV.lead ? `<p class="lead">${esc(IV.lead)}</p>` : ""}
-  ${IV.steps ? `<div class="steps">${IV.steps.map(([pill, t, who, k]) => `<div class="card"><span class="pill s-${esc(k)}">${esc(pill)}</span><h3>${esc(t)}</h3><p class="who">${esc(who)}</p></div>`).join("")}</div>` : ""}</section>
-  <section><h2>Confirmed interviews</h2><div class="tw"><table class="stack"><thead><tr><th>Candidate</th><th>Stage</th><th>Date and time</th><th>Where</th><th>Panel</th></tr></thead><tbody>
-  ${(IVS || []).length ? IVS.map((r) => `<tr><td data-l="Candidate">${esc(r.candidate)}</td><td data-l="Stage">${esc(r.stage)}</td><td data-l="Date and time">${r.starts_at ? esc(new Date(r.starts_at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</td><td data-l="Where">${esc(r.place)}</td><td data-l="Panel">${esc(r.panel)}</td></tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:28px">${esc(IV.empty || "No interviews booked yet.")}</td></tr>`}
-  </tbody></table></div></section>`;
-
-/* ---------- Page ---------- */
-const stageBar = session.isStaff ? `<div class="staffbar"><div class="wrap"><b>Staff</b>
-  <label>Stage <select id="stg">${TRACK.map(([t], i) => `<option value="${i}" ${i === S.stage ? "selected" : ""}>${i + 1}. ${esc(t)}</option>`).join("")}</select></label>
-  <label>Status <select id="sts">${["requested", "live", "closed"].map((s) => `<option ${s === S.status ? "selected" : ""}>${s}</option>`).join("")}</select></label>
-  <button type="button" id="savest">Save</button><span id="savemsg" role="status"></span></div></div>` : "";
-const reqNote = S.status === "requested" && S.request ? `<section><p class="eye">New search request</p><h2>What ${esc(short)} sent us</h2><dl class="glance">${Object.entries(S.request).filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>` : "";
-
-$("app").innerHTML = topbar({ who: session.name, back: (session.isStaff ? clientName : "All " + short) + " searches", backHref: "/your-search/client/?c=" + encodeURIComponent(S.client_id) }) + stageBar +
-  `<header class="cover"><div class="wrap">
-    <div class="brandrow">${logo ? `<span class="logo-chip"><img class="logo" src="${esc(logo)}" alt="${esc(clientName)}"><span class="with">with Sonder &amp; Metric</span></span>` : `<span class="wm">Sonder &amp; Metric</span>`}<span>Confidential · Updated ${esc(fmtDate(S.updated_at))}</span></div>
-    <p class="kick">Search room · <span>${esc(clientName)}</span></p>
-    <h1>${titleHtml}</h1>
-    <p class="sub">${esc(C.sub || "Everything on this search in one place: what we agreed, the plan, the market as we map it, the shortlist and interviews.")}</p>
-    <div class="track">${TRACK.map(([t, d], i) => `<div class="st ${i < S.stage ? "done" : i === S.stage ? "now" : ""}"><div class="n">Stage ${i + 1}${i === S.stage ? '<span class="here">We are here</span>' : ""}</div><div class="t">${esc(t)}</div><div class="d">${esc(d)}</div></div>`).join("")}</div>
-  </div>
-  <div class="tabs"><div class="wrap"><nav role="tablist" aria-label="Search room sections">
-    <a role="tab" href="#brief" id="t-brief">The brief</a>
-    <a role="tab" href="#plan" id="t-plan">Project plan</a>
-    <a role="tab" href="#market" id="t-market">Market map <span class="c">${keep.length}</span></a>
-    <a role="tab" href="#shortlist" id="t-shortlist">Shortlist <span class="c">${cands.length}</span></a>
-    <a role="tab" href="#interviews" id="t-interviews">Interviews <span class="c">${(IVS || []).length}</span></a>
-  </nav></div></div></header>
-  <main class="wrap">${reqNote}
-    <div role="tabpanel" id="brief">${brief}</div>
-    <div role="tabpanel" id="plan" hidden>${plan}</div>
-    <div role="tabpanel" id="market" hidden>${market}</div>
-    <div role="tabpanel" id="shortlist" hidden>${shortlist}</div>
-    <div role="tabpanel" id="interviews" hidden>${interviews}</div>
-  </main>` + footer(clientName);
-wireSignout();
-
-/* Actions table (staff can change status, add and remove) */
-let acts = ACTIONS || [];
-function drawActions() {
-  $("actions").innerHTML = acts.length ? acts.map((a) => `<tr><td data-l="Action">${esc(a.action)}</td><td data-l="Owner">${esc(a.owner)}</td><td data-l="Status">${session.isStaff ? `<select class="act-st" data-id="${esc(a.id)}" aria-label="Status">${["Open", "In progress", "Done"].map((s) => `<option ${s === a.status ? "selected" : ""}>${s}</option>`).join("")}</select>` : `<span class="pill ${scls[a.status] || ""}">${esc(a.status)}</span>`}</td>${session.isStaff ? `<td><button class="x" type="button" data-del="${esc(a.id)}">Remove</button></td>` : ""}</tr>`).join("")
-    : `<tr><td colspan="4" style="color:var(--mut);padding:24px">No actions yet.</td></tr>`;
-}
-drawActions();
-if (session.isStaff) {
-  $("actions").addEventListener("change", async (e) => { const s = e.target.closest("select[data-id]"); if (!s) return; const { error } = await sb.from("search_actions").update({ status: s.value }).eq("id", s.dataset.id); if (error) alert("Could not save: " + error.message); else acts.find((a) => a.id === s.dataset.id).status = s.value; });
-  $("actions").addEventListener("click", async (e) => { const b = e.target.closest("button[data-del]"); if (!b || !confirm("Remove this action?")) return; const { error } = await sb.from("search_actions").delete().eq("id", b.dataset.del); if (error) return alert(error.message); acts = acts.filter((a) => a.id !== b.dataset.del); drawActions(); });
-  $("addact").addEventListener("submit", async (e) => { e.preventDefault(); const { data, error } = await sb.from("search_actions").insert({ search_id: id, action: $("na").value.trim(), owner: $("no").value.trim(), sort: acts.length + 1 }).select().single(); if (error) return alert(error.message); acts.push(data); drawActions(); e.target.reset(); });
-  $("savest").addEventListener("click", async () => { const { error } = await sb.from("searches").update({ stage: +$("stg").value, status: $("sts").value }).eq("id", id); $("savemsg").textContent = error ? "Could not save: " + error.message : "Saved. Reloading…"; if (!error) setTimeout(() => location.reload(), 600); });
-}
-
-/* Market filters */
-if (profiles.length) {
-  const LBL = { top: "Top fit", rel: "Relevant", pos: "Possible" }, order = { top: 0, rel: 1, pos: 2 };
-  let f = "all", g = "all", sc = "all", q = "";
-  const btns = (el, list, get, set) => { if (!el) return; el.innerHTML = list.map(([k, v]) => `<button class="btn" type="button" data-k="${esc(k)}" aria-pressed="${k === get()}">${esc(v)}</button>`).join(""); el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.k); el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.k === b.dataset.k)); render(); }); };
-  function render() {
-    const ql = q.toLowerCase();
-    const r = keep.filter((p) => (f === "all" || p.fit === f) && (g === "all" || p.area === g) && (sc === "all" || p.s === sc) && (!ql || [p.full_name, p.company, p.role_title, p.location].join(" ").toLowerCase().includes(ql))).sort((a, b) => order[a.fit] - order[b.fit]);
-    $("tb").innerHTML = r.length ? r.map((p) => `<tr><td class="nm" data-l="Name">${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.full_name)}</a>` : esc(p.full_name)}</td><td data-l="Role">${esc(p.role_title)}</td><td data-l="Company">${esc(p.company)}</td>${UTIL.length ? `<td data-l="Sector">${p.s === "Utilities" ? '<span class="pill f-rel">Utilities</span>' : esc(p.s)}</td>` : ""}<td data-l="Location">${esc(p.location)}</td><td data-l="Fit"><span class="pill f-${esc(p.fit)}">${LBL[p.fit]}</span>${p.fit_note ? `<span class="fn">${esc(p.fit_note)}</span>` : ""}</td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:28px">No profiles match these filters.</td></tr>`;
-    $("count").textContent = `${r.length} of ${keep.length}`;
-  }
-  btns($("fbtn"), [["all", "All fits"], ["top", "Top fits"], ["rel", "Relevant"], ["pos", "Possible"]], () => f, (k) => f = k);
-  btns($("sbtn"), [["all", "All sectors"], ["Utilities", "Utilities"], ["Other sectors", "Other sectors"]], () => sc, (k) => sc = k);
-  btns($("gbtn"), [["all", "All locations"], ...areas.map((a) => [a, a])], () => g, (k) => g = k);
-  $("q").addEventListener("input", (e) => { q = e.target.value; render(); });
-  render();
-} else { $("tb").innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:28px">The market map starts filling in after the briefing.</td></tr>`; }
-
-/* Reports open through short-lived private links */
-document.addEventListener("click", async (e) => { const b = e.target.closest("button[data-report]"); if (!b) return; const { data } = await sb.storage.from("client-files").createSignedUrl(b.dataset.report, 300); if (data) window.open(data.signedUrl, "_blank", "noopener"); });
-
-/* Empty radar */
-const COMPS = SL.comps || [];
-const rad = $("radar");
-const drawR = () => { if (!rad || !COMPS.length) return; const W = rad.clientWidth, H = rad.clientHeight; const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - (W < 420 ? 54 : 70); const n = COMPS.length;
-  const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
-  let s = ""; for (let k = 1; k <= 5; k++) s += `<polygon points="${COMPS.map((_, i) => pt(i, R * k / 5).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
-  COMPS.forEach((c, i) => { const [x, y] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`; const [lx, ly] = pt(i, R + 18); const anc = Math.abs(lx - cx) < 4 ? "middle" : lx > cx ? "start" : "end"; s += `<text x="${lx}" y="${ly + 4}" text-anchor="${anc}">${esc(W < 420 ? c.split(" ")[0] : c)}</text>`; });
-  rad.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`; };
-if (rad) new ResizeObserver(drawR).observe(rad);
-
-/* Job description link and tabs */
-const oj = $("openjd"); if (oj) oj.addEventListener("click", (e) => { e.preventDefault(); const d = $("jd"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
-const PANES = ["brief", "plan", "market", "shortlist", "interviews"];
-const show = () => { const h = location.hash.slice(1); const pid = PANES.includes(h) ? h : "brief"; PANES.forEach((p) => { $(p).hidden = p !== pid; $("t-" + p).setAttribute("aria-selected", p === pid); }); if (pid === "shortlist") drawR(); };
-window.addEventListener("hashchange", () => { if (location.hash === "#jd") return; show(); window.scrollTo({ top: document.querySelector(".tabs").offsetTop, behavior: "instant" }); });
-show();
+await Y.shell(c, { back: { href: ROOT + "client/", label: "All searches" }, crumb: `${esc(c.client.name)} · <b>Search room</b>` });
+await draw();
+Y.markSeen(c);
 })();
+
 </script>
 </body>
 </html>

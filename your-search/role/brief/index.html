@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The brief | Sonder &amp; Metric</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/your-search/app.css">
+</head>
+<body>
+<main class="page" id="main"><p class="loading">Loading…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/your-search/portal.js"></script>
+<script src="/your-search/app.js"></script>
+<script>
+(async () => {
+const { sb, esc, $, ROOT } = window.YS;
+const Y = window.YS2;
+const c = await Y.context({ search: true }); if (!c) return;
+const main = $("main");
+const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
+if (c.error) { await Y.shell(c, { back: back(), crumb: "The brief" }); return Y.showError(c.error); }
+document.title = "The brief | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The brief"), actions: `<button type="button" class="b line" data-jd>View the full job description</button>${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (!Y.pageOpen(c, "brief")) return Y.showLocked(c, "The brief");
+
+const TAGC = (t) => /essential/i.test(t) ? "acc" : /learn/i.test(t) ? "" : "brand";
+const sectionHead = (title, id, extra) => `<div class="hd"><h2>${esc(title)}</h2><span style="display:flex;gap:6px;align-items:center">${Y.editBtn(c, id)}${Y.commentBtn(title)}${extra || ""}</span></div>`;
+
+function draw() {
+  const B = c.pages.brief || {};
+  const facts = (B.facts || []).map((f) => `<div><div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div></div>`).join("");
+  const need = (n) => [1, 2, 3, 4, 5].map((v) => `<span style="width:22px;height:22px;border-radius:6px;display:inline-block;${v <= n ? `background:color-mix(in srgb,var(--brand) ${20 + v * 14}%,#fff)` : "border:1px solid var(--line);background:#fff"};${v === n ? "outline:2px dashed var(--accent);outline-offset:2px" : ""}"></span>`).join("");
+  main.innerHTML = `
+  <section class="band">
+    <div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">The brief</span>${B.agreed ? `<span class="pill">${esc(B.agreed)}</span>` : ""}${Y.editBtn(c, "top", "Edit")}</div>
+      <h1>${esc(c.search.title)}</h1>
+      ${B.mission ? `<p style="margin-top:14px;font-size:18px;line-height:1.45;font-weight:500;border-left:3px solid var(--accent-on-brand);padding-left:14px">“${esc(B.mission)}”</p>` : ""}
+    </div>
+    <div class="facts">${facts}</div>
+  </section>
+  <div class="cols">
+    <div class="stack">
+      <section class="card">${sectionHead("Why the role exists", "why")}${(B.why || []).map((p) => `<p style="font-size:14px;line-height:1.65;color:var(--soft)">${esc(p)}</p>`).join("")}</section>
+      <section class="card">${sectionHead(B.heard_title || "What you told us", "heard")}<div class="g2">${(B.heard || []).map((h) => `<div class="inner" style="border-left:3px solid var(--accent)"><div style="font-size:13.5px;font-weight:600">${esc(h.b)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:3px">${esc(h.t)}</div></div>`).join("")}</div></section>
+      <section class="card">${sectionHead("What success looks like", "success")}<div class="g3">${(B.success || []).map((s, i) => `<div class="inner" style="padding:16px;display:grid;gap:8px;align-content:start"><span class="chip" style="justify-self:start;background:${i === 0 ? "var(--brand)" : i === 1 ? "color-mix(in srgb,var(--brand) 70%,#fff)" : "var(--accent)"};color:#fff;border:0">${esc(s.when)}</span><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:4px">${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></section>
+      <section class="card">${sectionHead("The competencies we are assessing", "comps", `<a href="${esc(Y.searchUrl(c, "shortlist"))}" style="font-size:12.5px;font-weight:600;color:var(--brand-ink);text-decoration:none">How candidates scored →</a>`)}
+        <p class="small muted">Every candidate is scored 1, 3 or 5 against each one. The dashed box shows the level the role needs.</p>
+        <div style="display:grid;gap:8px">${(B.comps || []).map((k) => `<div class="inner" style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:16px;align-items:center"><div><div style="font-size:13.5px;font-weight:600">${esc(k.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(k.d)}</div></div><div style="display:flex;gap:4px;justify-content:flex-end">${need(k.need || 0)}</div></div>`).join("")}</div></section>
+    </div>
+    <div class="stack">
+      <button type="button" class="card" data-jd style="font:inherit;color:inherit;text-align:left;cursor:pointer;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px">
+        <span aria-hidden="true" style="width:64px;height:80px;border-radius:8px;border:1px solid var(--line2);background:#fff;box-shadow:0 6px 14px rgba(18,48,62,.08);display:grid;align-content:start;gap:5px;padding:10px 9px"><span style="height:5px;border-radius:3px;background:var(--brand);width:70%"></span><span style="height:3px;border-radius:2px;background:var(--line2)"></span><span style="height:3px;border-radius:2px;background:var(--line2);width:85%"></span><span style="height:3px;border-radius:2px;background:var(--line2)"></span><span style="height:3px;border-radius:2px;background:var(--line2);width:60%"></span></span>
+        <span><span style="display:block;font-size:15px;font-weight:600">${esc((B.jd && B.jd.title) || "The job description")}</span><span style="display:block;font-size:12.5px;color:var(--mut);margin-top:3px">${esc((B.jd && B.jd.meta) || "")}</span></span>
+        <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span>
+      </button>
+      <section class="card">${sectionHead("The things that matter most", "prio")}<ol class="clean" style="display:grid;gap:8px">${(B.prio || []).map((p, i) => `<li class="inner" style="display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13.5px"><span style="display:flex;gap:10px"><b style="color:var(--brand-ink);width:14px">${i + 1}</b>${esc(p.t)}</span>${p.tag ? `<span class="chip ${TAGC(p.tag)}">${esc(p.tag)}</span>` : ""}</li>`).join("")}</ol></section>
+      <section class="card">${sectionHead("The package", "package", `<a href="${esc(Y.searchUrl(c, "market"))}" style="font-size:12.5px;font-weight:600;color:var(--brand-ink);text-decoration:none">Compare with the market →</a>`)}<div class="g2">${(B.package || []).map((p) => `<div class="inner"><div class="small muted">${esc(p.k)}</div><div style="font-size:15px;font-weight:600;margin-top:3px">${esc(p.v)}</div></div>`).join("")}</div></section>
+      <section class="card">${sectionHead("Who is involved", "people")}<div style="display:grid;gap:10px">${(B.people || []).map((p) => `<div style="display:flex;align-items:center;gap:12px"><span class="av" style="width:40px;height:40px">${esc(Y.initials(p.n))}</span><div><div style="font-size:13.5px;font-weight:600">${esc(p.n)}</div><div class="small muted">${esc(p.r)}</div></div></div>`).join("")}</div></section>
+      <section class="card">${sectionHead("How the interviews will run", "interview")}<ol class="clean" style="display:grid;gap:10px">${(B.interview || []).map((s, i) => `<li style="display:flex;gap:12px"><span style="width:28px;height:28px;border-radius:8px;background:${i === 0 ? "var(--accent)" : "var(--brand)"};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span><div style="font-size:13px"><b>${esc(s.t)}</b><div style="color:var(--soft)">${esc(s.d)}</div></div></li>`).join("")}</ol></section>
+      <section class="card side-note"><h2>Something changed?</h2><p style="font-size:13px;color:var(--soft)">Briefs move. If priorities, package or timing shift, tell us here and we will update the brief, the candidate briefing and the scoring together.</p><button type="button" class="b pri" data-discuss-on="A change to the brief" style="justify-self:start">Suggest a change</button>${B.version ? `<p class="small muted">${esc(B.version)}</p>` : ""}</section>
+    </div>
+  </div>`;
+}
+
+async function openJd() {
+  const J = (c.pages.brief || {}).jd || {};
+  if (J.path && !c.canEdit) return Y.viewDoc(J.title || "Job description", J.path);
+  Y.closePanels();
+  const scrim = document.createElement("div"); scrim.className = "scrim";
+  const m = document.createElement("div"); m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", J.title || "Job description");
+  m.innerHTML = `<div style="background:#fff;border-bottom:1px solid var(--line2);padding:16px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600">${esc(J.title || "Job description")}</div><div class="small muted">${esc(J.meta || "")}</div></div>
+    ${c.canEdit ? `<button type="button" class="edit" data-up>Upload the PDF</button>${J.path ? `<button type="button" class="b" data-pdf>Open the PDF</button>` : ""}` : ""}<button type="button" class="b" onclick="window.print()">Download</button><button type="button" class="x" aria-label="Close">×</button></div>
+    <div style="flex:1;overflow:auto;padding:28px 0"><article style="width:720px;max-width:calc(100% - 48px);margin:0 auto;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(18,48,62,.08);border-radius:6px;padding:48px 56px;display:grid;gap:22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--brand);padding-bottom:16px"><span style="font-size:22px;font-weight:600;color:var(--brand-ink)">${esc(c.client.name)}</span><span class="small muted">Job description</span></div>
+      <div class="g2" style="font-size:13px">${(J.facts || []).map((f) => `<div><span class="muted">${esc(f.k)}:</span> <b>${esc(f.v)}</b></div>`).join("")}</div>
+      ${(J.sections || []).map((s) => `<section style="display:grid;gap:8px"><h3 style="font-size:15px;color:var(--brand-ink)">${esc(s.h)}</h3>${s.p ? `<p style="font-size:13.5px;line-height:1.7;color:#2C424D">${esc(s.p)}</p>` : ""}${(s.li || []).length ? `<ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#2C424D">${s.li.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</section>`).join("")}
+      ${c.canEdit ? `<div>${Y.editBtn(c, "jd", "Edit the job description text")}</div>` : ""}
+    </article></div>`;
+  document.body.append(scrim, m);
+  const close = () => { scrim.remove(); m.remove(); };
+  scrim.addEventListener("click", close); m.querySelector(".x").addEventListener("click", close);
+  const up = m.querySelector("[data-up]");
+  if (up) up.addEventListener("click", async () => { const f = await Y.pickFile("application/pdf"); if (!f) return; up.textContent = "Uploading…"; try { const path = await Y.upload(c, "brief", f); await Y.savePages(c, "brief.jd.path", path); up.textContent = "Uploaded"; } catch (e) { up.textContent = "Upload failed: " + (e.message || e); } });
+  const pdf = m.querySelector("[data-pdf]");
+  if (pdf) pdf.addEventListener("click", () => Y.viewDoc(J.title || "Job description", J.path));
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-jd]")) openJd(); });
+
+// Staff editing: each section edits its own part of the brief
+const after = () => draw();
+Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "mission", label: "One-line mission", type: "textarea" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }, { k: "version", label: "Version note", type: "text" }], after);
+Y.editPages(c, "why", "Why the role exists", "brief", [{ k: "why", label: "Paragraphs", type: "lines" }], after);
+Y.editPages(c, "heard", "What you told us", "brief", [{ k: "heard_title", label: "Heading", type: "text" }, { k: "heard", label: "Points", type: "items", add: "Add a point", fields: [{ k: "b", label: "Headline", type: "text" }, { k: "t", label: "Detail", type: "text" }] }], after);
+Y.editPages(c, "success", "What success looks like", "brief", [{ k: "success", label: "Milestones", type: "items", add: "Add a milestone", fields: [{ k: "when", label: "When", type: "text" }, { k: "items", label: "Outcomes", type: "lines" }] }], after);
+Y.editPages(c, "comps", "Competencies", "brief", [{ k: "comps", label: "Competencies", type: "items", add: "Add a competency", fields: [{ k: "k", label: "Name", type: "text" }, { k: "d", label: "What it means", type: "text" }, { k: "need", label: "Level the role needs (1 to 5)", type: "number" }] }], after, "These also set the columns and target row on the shortlist.");
+Y.editPages(c, "prio", "The things that matter most", "brief", [{ k: "prio", label: "Priorities", type: "items", add: "Add a priority", fields: [{ k: "t", label: "Priority", type: "text" }, { k: "tag", label: "Tag (Essential, Preferred, Learnable…)", type: "text" }] }], after);
+Y.editPages(c, "package", "The package", "brief", [{ k: "package", label: "Package", type: "items", add: "Add a line", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }], after);
+Y.editPages(c, "people", "Who is involved", "brief", [{ k: "people", label: "People", type: "items", add: "Add a person", fields: [{ k: "n", label: "Name", type: "text" }, { k: "r", label: "Role in the search", type: "text" }] }], after);
+Y.editPages(c, "interview", "How the interviews will run", "brief", [{ k: "interview", label: "Stages", type: "items", add: "Add a stage", fields: [{ k: "t", label: "Stage", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
+Y.editPages(c, "jd", "Job description", "brief.jd", [{ k: "title", label: "Title", type: "text" }, { k: "meta", label: "Line under the title", type: "text" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }, { k: "sections", label: "Sections", type: "items", add: "Add a section", fields: [{ k: "h", label: "Heading", type: "text" }, { k: "p", label: "Paragraph", type: "textarea" }, { k: "li", label: "Bullet points", type: "lines" }] }], () => { draw(); Y.closePanels(); openJd(); });
+
+draw();
+Y.initDiscuss(c, "brief", "The brief");
+})();
+
+</script>
+</body>
+</html>

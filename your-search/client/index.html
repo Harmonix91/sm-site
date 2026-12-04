@@ -4,130 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Your Search | Sonder &amp; Metric</title>
+<title>Your searches | Sonder &amp; Metric</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/portal.css">
-<style>
-.hero{background:var(--brand);color:var(--on-brand)}
-.hero .wrap{padding-block:56px;display:flex;flex-wrap:wrap;gap:32px 40px;justify-content:space-between;align-items:flex-end}
-.hero h1{font-size:clamp(40px,4.4vw,64px);letter-spacing:-.045em;line-height:1.04;margin-top:6px}
-.hero p.s{margin-top:18px;font-size:17px;color:var(--on-brand-soft);max-width:56ch}
-.hero .logo{max-height:56px;margin-bottom:22px}
-.lay{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
-.lay>.main{flex:999 1 620px;display:grid;gap:48px}
-.lay>aside{flex:1 1 300px;display:grid;gap:20px}
-.hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-.rc{display:block;margin-top:20px;background:var(--surf);border:1px solid var(--line);border-top:4px solid var(--accent);text-decoration:none;color:var(--ink);padding:28px 30px;transition:border-color .2s,box-shadow .2s}
-.rc:hover{border-color:var(--brand);box-shadow:0 10px 28px rgba(15,74,94,.12)}
-.rc .top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
-.rc h3{font-size:24px;font-weight:600;margin-top:6px;line-height:1.2}
-.rc .meta{font-size:14px;color:var(--mut);margin-top:6px}
-.rc .open{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-ink);border-bottom:1px solid var(--accent);padding-bottom:3px;white-space:nowrap}
-.dep{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink)}
-.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px;border-top:1px solid var(--line)}
-.mini>div{padding:14px 14px 0}.mini>div+div{border-left:1px solid var(--line)}.mini>div:first-child{padding-left:0}
-.mini .n{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--mut)}
-.mini .t{font-size:15px;font-weight:500;margin-top:2px;color:var(--mut)}
-.mini .now{border-top:2px solid var(--accent);margin-top:-1px}.mini .now .n{color:var(--accent-ink);font-weight:600}.mini .now .t,.mini .done .t{color:var(--ink)}
-.req{margin-top:16px;background:var(--surf);border:1px dashed var(--mut);padding:24px 30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-.req h3{font-size:20px;font-weight:600;margin-top:6px}
-.side{background:var(--surf);border:1px solid var(--line);padding:26px 28px}
-.side .eye{margin-bottom:14px;font-size:11px}
-.side .row{padding:12px 0;border-top:1px solid var(--line)}
-.side .row b{font-weight:500}.side .row span{display:block;font-size:13px;color:var(--mut)}
-.side dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:500}.side dd{margin:3px 0 0}
-.side.dark{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
-.side.dark .row{border-top-color:var(--on-brand-line)}.side.dark .row span{color:var(--on-brand-mut)}
-.side.dark .eye{color:var(--accent-on-brand)}
-.side a.l{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
-.picker{display:flex;align-items:center;gap:10px}
-.picker select{font:500 13px Poppins,sans-serif;min-height:38px;padding:0 10px}
-@media(max-width:600px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.mini>div:nth-child(3){padding-left:0;border-left:0}}
-</style>
+<link rel="stylesheet" href="/your-search/app.css">
 </head>
 <body>
-<div id="app"><p class="loading">Opening your search room…</p></div>
-
+<main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/your-search/portal.js"></script>
+<script src="/your-search/app.js"></script>
 <script>
 (async () => {
-  const { sb, esc, $, fmtDate, qs, applyBrand, logoUrl, requireSession, topbar, wireSignout, footer, resolveClient } = window.YS;
-  const session = await requireSession(); if (!session) return;
-  const { client, all } = await resolveClient();
-  if (!client) {
-    $("app").innerHTML = topbar({ who: session.name }) + `<main class="wrap"><h2>No searches yet</h2><p class="lead">Your login is not linked to a client yet. Email josh@sonderandmetric.com and we will sort it.</p></main>` + footer();
-    wireSignout(); return;
-  }
-  applyBrand(client);
-  const [{ data: searches }, { data: contacts }, { data: staff }, logo] = await Promise.all([
-    sb.from("searches").select("id,title,department,location,status,stage,started_on,updated_at,outcome,created_at,request").eq("client_id", client.id).order("created_at", { ascending: false }),
-    sb.from("client_contacts").select("full_name,title,sort").eq("client_id", client.id).order("sort"),
-    sb.from("staff").select("full_name,title,email,phone,sort").order("sort"),
-    logoUrl(client)
-  ]);
-  const S = searches || [];
-  const ids = S.filter((s) => s.status === "live").map((s) => s.id);
-  // Headline numbers for each live search, read in two light queries
-  const [{ data: profs }, { data: acts }] = ids.length ? await Promise.all([
-    sb.from("search_profiles").select("search_id").in("search_id", ids),
-    sb.from("search_actions").select("search_id,owner,status").in("search_id", ids)
-  ]) : [{ data: [] }, { data: [] }];
-  const count = (rows, id, f) => (rows || []).filter((r) => r.search_id === id && (!f || f(r))).length;
+const { sb, esc, $, qs, fmtDate, applyBrand, logoUrl, ROOT } = window.YS;
+const Y = window.YS2;
+const c = await Y.context(); if (!c) return;
+if (c.isStaff && !qs("c")) { location.replace(ROOT + "admin/"); return; }
+const main = $("main");
+const { data: clients } = await sb.from("clients").select("*").order("name");
+const list = clients || [];
+const client = list.find((x) => x.id === qs("c")) || (c.contacts[0] && list.find((x) => x.id === c.contacts[0].client_id)) || list[0];
+if (!client) { await Y.shell(c, { crumb: "Your Search" }); main.innerHTML = `<div class="locked"><h1>No searches yet</h1><p class="muted">Your login is not linked to a company yet. Email josh@sonderandmetric.com and we will sort it.</p></div>`; return; }
+c.client = client; applyBrand(client);
+if (client.brand_bg) document.documentElement.style.setProperty("--bg", client.brand_bg);
+document.title = client.name + " | Your Search";
+await Y.shell(c, { back: c.isStaff ? { href: ROOT + "admin/", label: "All clients" } : null, crumb: `<b>${esc(client.name)}</b>` });
 
-  const TRACK = ["Identify", "Attract", "Assess", "Appoint"];
-  const live = S.filter((s) => s.status === "live"), req = S.filter((s) => s.status === "requested"), closed = S.filter((s) => s.status === "closed");
-  const clientName = client.name;
-  const isClientOwner = (o) => (o || "").toLowerCase().startsWith(clientName.toLowerCase().split(" ")[0].toLowerCase());
-
-  const card = (s) => `<a class="rc" href="/your-search/role/?id=${esc(s.id)}">
-    <div class="top"><div style="flex:1 1 380px">${s.department ? `<span class="dep">${esc(s.department)}</span>` : ""}
-      <h3>${esc(s.title)}</h3><p class="meta">${[s.location, s.started_on ? "Started " + fmtDate(s.started_on) : "", "Updated " + fmtDate(s.updated_at)].filter(Boolean).map(esc).join(" · ")}</p></div>
-      <span class="open">Open search room →</span></div>
-    <div class="mini">${TRACK.map((t, i) => `<div class="${i === s.stage ? "now" : i < s.stage ? "done" : ""}"><div class="n">Stage ${i + 1}${i === s.stage ? " · Now" : ""}</div><div class="t">${t}</div></div>`).join("")}</div>
-    <div class="kpis"><div class="kpi"><b>${count(profs, s.id)}</b><span>profiles mapped</span></div>
-      <div class="kpi"><b>${count(acts, s.id, (a) => a.status !== "Done")}</b><span>open actions</span></div>
-      <div class="kpi hot"><b>${count(acts, s.id, (a) => a.status !== "Done" && isClientOwner(a.owner))}</b><span>with ${esc(clientName.split(" ")[0])}</span></div></div>
-  </a>`;
-
-  const reqCard = (s) => `<div class="req"><div><span class="eye" style="margin:0">New request · sent ${esc(fmtDate(s.created_at))}</span><h3>${esc(s.title)}</h3><p class="note" style="margin-top:4px">We will be in touch to book a briefing call.</p></div><span class="pill s-prog">Awaiting briefing</span></div>`;
-
-  const picker = session.isStaff && all.length > 1 ? `<label class="picker">Client <select id="pick">${all.map((c) => `<option value="${esc(c.id)}" ${c.id === client.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>` : "";
-
-  $("app").innerHTML = topbar({ who: session.name }) +
-    (session.isStaff ? `<div class="staffbar"><div class="wrap"><b>Staff view</b><span>You can see every client. Clients only ever see their own.</span>${picker}</div></div>` : "") +
-    `<header class="hero"><div class="wrap"><div style="flex:1 1 520px">
-      ${logo ? `<img class="logo" src="${esc(logo)}" alt="${esc(clientName)}">` : `<p class="eye" style="color:var(--accent-on-brand)">Client</p>`}
-      <h1>${esc(clientName)}</h1>
-      <p class="s">Your searches with Sonder &amp; Metric. Open any role to see the brief, the plan, the market map and the shortlist.</p></div>
-      <a class="cta" href="/your-search/new/?c=${esc(client.id)}">Start a new search <span aria-hidden="true">+</span></a>
-    </div></header>
-    <main class="wrap"><div class="lay"><div class="main">
-      ${qs("sent") ? `<div class="msg"><b>Thank you.</b> Your request is with us and we will be in touch to book a briefing call.</div>` : ""}
-      <section><div class="hd"><h2>Live searches</h2><span class="count">${live.length} live${req.length ? " · " + req.length + " awaiting briefing" : ""}</span></div>
-        ${live.map(card).join("") || `<p class="lead">No live searches at the moment.</p>`}
-        ${req.map(reqCard).join("")}
-      </section>
-      ${closed.length ? `<section><h2>Previous searches</h2><div class="tw"><table class="stack"><thead><tr><th>Role</th><th>Started</th><th>Outcome</th><th></th></tr></thead><tbody>
-        ${closed.map((s) => `<tr><td data-l="Role" style="color:var(--ink);font-weight:500">${esc(s.title)}</td><td data-l="Started">${esc(fmtDate(s.started_on))}</td><td data-l="Outcome">${esc(s.outcome || "")}</td><td style="text-align:right"><a class="jdlink" style="margin:0" href="/your-search/role/?id=${esc(s.id)}">View archive →</a></td></tr>`).join("")}
-      </tbody></table></div></section>` : ""}
+const [{ data: searches }, { data: contacts }, { data: staff }, logo] = await Promise.all([
+  sb.from("searches").select("id,title,department,location,status,stage,started_on,updated_at,outcome,created_at,pages,page_access").eq("client_id", client.id).order("created_at", { ascending: false }),
+  sb.from("client_contacts").select("full_name,title,role,has_access,sort").eq("client_id", client.id).order("sort"),
+  sb.from("staff").select("full_name,title,email,phone,sort").order("sort"),
+  logoUrl(client)
+]);
+const S = searches || [];
+const me = c.contacts.find((x) => x.client_id === client.id);
+const STG = ["Identify", "Attract", "Assess", "Appoint"];
+const live = S.filter((s) => s.status === "live"), req = S.filter((s) => s.status === "requested"), closed = S.filter((s) => s.status === "closed");
+const card = (s) => `<a class="card" href="${ROOT}role/?id=${esc(s.id)}" style="text-decoration:none;color:inherit;gap:16px">
+  <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0">${s.department ? `<div class="small" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)">${esc(s.department)}</div>` : ""}<div style="font-size:20px;font-weight:600;line-height:1.25;margin-top:4px">${esc(s.title)}</div><div class="small muted" style="margin-top:4px">${[s.location, s.started_on ? "Started " + fmtDate(s.started_on) : "", "Updated " + fmtDate(s.updated_at)].filter(Boolean).map(esc).join(" · ")}</div></div><span class="b line sm">Open search room →</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${STG.map((t, i) => `<div><div style="height:6px;border-radius:3px;background:${i < s.stage ? "var(--brand)" : i === s.stage ? "var(--accent)" : "var(--line)"}"></div><div class="small" style="margin-top:6px;font-weight:${i === s.stage ? 600 : 400};color:${i <= s.stage ? "var(--ink)" : "var(--mut)"}">${i === s.stage ? "Now · " : ""}${t}</div></div>`).join("")}</div>
+  ${s.pages && s.pages.room && s.pages.room.next ? `<div class="note"><b>Next:</b> ${esc(s.pages.room.next)}</div>` : ""}</a>`;
+main.innerHTML = `
+  <section class="band" style="grid-template-columns:minmax(0,1fr) auto">
+    <div>${logo ? `<img src="${esc(logo)}" alt="${esc(client.name)}" style="max-height:44px;max-width:200px;object-fit:contain;background:#fff;border-radius:8px;padding:4px 8px">` : `<span class="k">Your searches</span>`}<h1>${esc(client.name)}</h1><p class="sub">Your searches with Sonder &amp; Metric. Open a role to see the brief, the plan, the market and the shortlist.</p></div>
+    <a class="b acc" href="${ROOT}new/?c=${esc(client.id)}" style="min-height:48px;font-size:14px">Start a new search +</a>
+  </section>
+  ${qs("sent") ? `<div class="card side-note"><b>Thank you.</b> Your request is with us and we will be in touch to book a briefing call.</div>` : ""}
+  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <div class="stack">
+      <div class="hd" style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Live searches</h2><span class="small muted">${live.length} live${req.length ? " · " + req.length + " awaiting briefing" : ""}</span></div>
+      ${live.map(card).join("") || `<div class="card"><p class="muted">No live searches at the moment.</p></div>`}
+      ${req.map((s) => `<div class="card" style="border-style:dashed;grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><div class="small muted">New request · sent ${esc(fmtDate(s.created_at))}</div><div style="font-size:17px;font-weight:600">${esc(s.title)}</div><div class="small muted">We will be in touch to book a briefing call.</div></div><span class="chip brand">Awaiting briefing</span></div>`).join("")}
+      ${closed.length ? `<div class="card"><h2>Previous searches</h2>${closed.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:inherit"><span><b>${esc(s.title)}</b><span class="small muted" style="display:block">${esc(fmtDate(s.started_on))}${s.outcome ? " · " + esc(s.outcome) : ""}</span></span><span class="small" style="font-weight:600;color:var(--brand-ink)">View →</span></a>`).join("")}</div>` : ""}
     </div>
-    <aside>
-      <div class="side"><p class="eye">Company</p><dl style="margin:0">
-        ${[["Owner", client.owner_name], ["Offices", client.offices], ["Terms", client.terms]].filter((r) => r[1]).map((r) => `<div class="row"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}
-      </dl></div>
-      <div class="side"><p class="eye">Your team</p>
-        ${(contacts || []).map((c) => `<div class="row"><b>${esc(c.full_name)}</b>${c.title ? `<span>${esc(c.title)}</span>` : ""}</div>`).join("")}
-        <a class="l" href="mailto:josh@sonderandmetric.com?subject=${encodeURIComponent("Your Search login for a colleague")}">Request a login for a colleague</a></div>
-      <div class="side dark"><p class="eye">Sonder &amp; Metric</p>
-        ${(staff && staff.length ? staff : [{ full_name: "Josh Foulkes", title: "Founder", email: "josh@sonderandmetric.com" }]).map((p) => `<div class="row"><b>${esc(p.full_name)}</b><span>${esc([p.title, p.email].filter(Boolean).join(" · "))}</span></div>`).join("")}
-        <p class="note" style="color:var(--on-brand-mut)">+44 (0)161 327 3511</p></div>
-    </aside></div></main>` + footer(clientName);
-  wireSignout();
-  const p = $("pick"); if (p) p.addEventListener("change", () => { location.search = "?c=" + encodeURIComponent(p.value); });
+    <div class="stack">
+      <section class="card"><h2>${esc(client.name)}</h2>${[["Owner", client.owner_name], ["Offices", client.offices]].filter((r) => r[1]).map(([k, v]) => `<div><div class="small muted">${k}</div><div>${esc(v)}</div></div>`).join("")}</section>
+      <section class="card"><h2>Your team</h2>${(contacts || []).filter((x) => x.has_access).map((x) => `<div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div><b style="font-size:13.5px">${esc(x.full_name)}</b><div class="small muted">${esc([x.title, x.role === "admin" ? "Company admin" : "Hiring team"].filter(Boolean).join(" · "))}</div></div></div>`).join("") || `<p class="muted small">Nobody has a login yet.</p>`}
+        ${!me || me.role === "admin" ? `<a class="b sm" style="justify-self:start" href="mailto:josh@sonderandmetric.com?subject=${encodeURIComponent("Your Search login for a colleague")}&body=${encodeURIComponent("Name:\nEmail:\nCompany admin or hiring team:\nWhich searches they should see:")}">Request a login for a colleague</a>` : ""}</section>
+      <section class="card" style="background:var(--brand);color:var(--on-brand);border-color:var(--brand)"><h2>Sonder &amp; Metric</h2>${(staff && staff.length ? staff : [{ full_name: "Josh Foulkes", title: "Founder", email: "josh@sonderandmetric.com" }]).map((p) => `<div><b>${esc(p.full_name)}</b><div class="small" style="opacity:.8">${esc([p.title, p.email].filter(Boolean).join(" · "))}</div></div>`).join("")}<div class="small" style="opacity:.8">+44 (0)161 327 3511</div></section>
+    </div>
+  </div>`;
 })();
+
 </script>
 </body>
 </html>

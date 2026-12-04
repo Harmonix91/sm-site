@@ -1,0 +1,286 @@
+/* Your Search v2: shared page shell, editing and comments. Loads after portal.js. */
+(function () {
+  const { sb, esc, $, qs, applyBrand, logoUrl, signOut, ROOT } = window.YS;
+  const PREVIEW_KEY = "ys-preview-as-client";
+
+  const ICON = {
+    chat: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    img: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5.5-5.5L5 20"/></svg>',
+    pin: '<svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M4.5 10.5S8.5 6.6 8.5 4.3a4 4 0 0 0-8 0c0 2.3 4 6.2 4 6.2Z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="4.3" r="1.4" fill="currentColor"/></svg>',
+    bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+  };
+
+  const initials = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  const fmtWhen = (ts) => {
+    if (!ts) return "";
+    const d = new Date(ts), now = new Date();
+    const t = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === now.toDateString()) return "Today, " + t;
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return "Yesterday, " + t;
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+  const getPath = (o, p) => p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+  const setPath = (o, p, v) => { const ks = p.split("."); let c = o; ks.slice(0, -1).forEach((k) => { if (c[k] == null || typeof c[k] !== "object") c[k] = {}; c = c[k]; }); c[ks[ks.length - 1]] = v; return o; };
+  const clone = (v) => JSON.parse(JSON.stringify(v == null ? null : v));
+
+  /* ---------- Context: who is signed in, which search, what they may do ---------- */
+  async function context(opts) {
+    opts = opts || {};
+    const { data: s } = await sb.auth.getSession();
+    if (!s.session) { location.replace(ROOT); return null; }
+    const user = s.session.user;
+    const [{ data: staffRow }, { data: contacts }] = await Promise.all([
+      sb.from("staff").select("full_name").eq("user_id", user.id).maybeSingle(),
+      sb.from("client_contacts").select("id, client_id, full_name, role").eq("user_id", user.id)
+    ]);
+    const c = { user, isStaff: !!staffRow, contacts: contacts || [], name: staffRow ? staffRow.full_name : ((contacts || [])[0] || {}).full_name || user.email };
+    c.preview = c.isStaff && sessionStorage.getItem(PREVIEW_KEY) === "1";
+    c.canEdit = c.isStaff && !c.preview;
+    if (opts.search) {
+      const id = qs("id");
+      if (!id) { c.error = "No search was chosen."; return c; }
+      const { data: search, error } = await sb.from("searches").select("*, clients(*)").eq("id", id).maybeSingle();
+      if (error || !search) { c.error = "This search could not be found, or you do not have access to it."; return c; }
+      c.search = search; c.client = search.clients; c.pages = search.pages || {};
+      const mine = c.contacts.find((x) => x.client_id === search.client_id);
+      c.isAdmin = c.isStaff || (mine && mine.role === "admin");
+      c.contact = mine || null;
+      applyBrand(c.client);
+      if (c.client && c.client.brand_bg) document.documentElement.style.setProperty("--bg", c.client.brand_bg);
+    }
+    return c;
+  }
+
+  // Is a page of the search open to this person? Staff see everything unless previewing as a client.
+  function pageOpen(c, key) {
+    if (c.isStaff && !c.preview) return true;
+    if (key === "agreement" && !c.isAdmin) return false;
+    return !!(c.search && c.search.page_access && c.search.page_access[key]);
+  }
+
+  /* ---------- Page shell ---------- */
+  async function shell(c, o) {
+    const back = o.back ? `<a class="b" href="${esc(o.back.href)}">← ${esc(o.back.label)}</a>` : "";
+    let mono = "";
+    if (c.client) {
+      const url = await logoUrl(c.client);
+      mono = `<span class="mono" aria-hidden="true">${url ? `<img src="${esc(url)}" alt="">` : esc(initials(c.client.name))}</span>`;
+    }
+    const menu = `<div class="me"><button type="button" id="mebtn" aria-haspopup="true" aria-expanded="false" aria-label="Account: ${esc(c.name)}">${esc(initials(c.name))}</button>
+      <div class="menu" id="memenu" hidden><div class="who"><b>${esc(c.name)}</b>${esc(c.user.email || "")}</div>
+      ${c.isStaff ? `<a href="${ROOT}admin/">Admin</a><button type="button" id="pvbtn">${c.preview ? "Stop previewing as client" : "Preview as client"}</button>` : ""}
+      <button type="button" id="outbtn">Sign out</button></div></div>`;
+    const bar = document.createElement("header");
+    bar.className = "bar";
+    bar.innerHTML = `<div class="in">${back}${mono}<div class="crumb">${o.crumb || ""}</div>${c.preview ? '<span class="chip acc">Previewing as a client</span>' : ""}${o.actions || ""}${menu}</div>`;
+    document.body.prepend(bar);
+    const mb = $("mebtn"), mm = $("memenu");
+    mb.addEventListener("click", () => { const open = mm.hidden; mm.hidden = !open; mb.setAttribute("aria-expanded", String(open)); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".me")) { mm.hidden = true; mb.setAttribute("aria-expanded", "false"); } });
+    $("outbtn").addEventListener("click", signOut);
+    const pv = $("pvbtn");
+    if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); location.reload(); });
+  }
+
+  const crumbFor = (c, here) => `${esc(c.client ? c.client.name : "")} · ${esc(c.search ? c.search.title : "")}${here ? ` · <b>${esc(here)}</b>` : ""}`;
+  const searchUrl = (c, sub) => `${ROOT}role/${sub ? sub + "/" : ""}?id=${encodeURIComponent(c.search.id)}`;
+
+  function showError(msg) {
+    const m = document.querySelector("main") || document.body;
+    m.innerHTML = `<div class="locked"><div class="err">${esc(msg)}</div><a class="b" href="${ROOT}client/">Back to your searches</a></div>`;
+  }
+  function showLocked(c, label) {
+    const m = document.querySelector("main");
+    m.innerHTML = `<div class="locked"><span class="chip">${ICON.lock} Not open yet</span><h1>${esc(label)} is not open yet</h1><p class="muted">Sonder &amp; Metric will open it when this stage of the search is ready.</p><a class="b" href="${searchUrl(c)}">Back to the search room</a></div>`;
+  }
+
+  /* ---------- Saving page content (staff only; enforced by the database) ---------- */
+  async function savePages(c, path, value) {
+    const { data, error } = await sb.from("searches").select("pages").eq("id", c.search.id).single();
+    if (error) throw error;
+    const pages = data.pages || {};
+    setPath(pages, path, value);
+    const { error: e2 } = await sb.from("searches").update({ pages }).eq("id", c.search.id);
+    if (e2) throw e2;
+    c.pages = pages; c.search.pages = pages;
+  }
+
+  /* ---------- Generic edit panel ----------
+     fields: [{ k, label, type: text|textarea|number|bool|select|lines|items, options, fields, add }]
+     "lines" is a list of strings (one per line); "items" is a list of objects with their own fields. */
+  function openEditor(o) {
+    closePanels();
+    let model = clone(o.value) || {};
+    const scrim = document.createElement("div"); scrim.className = "scrim";
+    const p = document.createElement("aside"); p.className = "panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Edit " + o.title);
+    document.body.append(scrim, p);
+    const close = () => { scrim.remove(); p.remove(); };
+    scrim.addEventListener("click", close);
+    let uid = 0;
+    const itemDefs = {};
+    const field = (f, val, path) => {
+      const id = "ef" + (++uid);
+      const lab = `<label class="f" for="${id}">${esc(f.label)}`;
+      if (f.type === "textarea") return `${lab}<textarea id="${id}" data-p="${esc(path)}">${esc(val || "")}</textarea></label>`;
+      if (f.type === "lines") return `${lab}<span class="muted small" style="font-weight:400">One per line</span><textarea id="${id}" data-p="${esc(path)}" data-t="lines">${esc((val || []).join("\n"))}</textarea></label>`;
+      if (f.type === "number") return `${lab}<input id="${id}" type="number" data-p="${esc(path)}" data-t="number" value="${esc(val == null ? "" : val)}"></label>`;
+      if (f.type === "bool") return `<label class="f" style="display:flex;gap:10px;align-items:center"><input id="${id}" type="checkbox" data-p="${esc(path)}" data-t="bool" ${val ? "checked" : ""} style="width:auto">${esc(f.label)}</label>`;
+      if (f.type === "select") return `${lab}<select id="${id}" data-p="${esc(path)}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+      if (f.type === "items") {
+        itemDefs[path] = f;
+        const arr = Array.isArray(val) ? val : [];
+        return `<div class="f">${esc(f.label)}<div style="display:grid;gap:8px">${arr.map((it, i) => `<div class="list-item">${f.fields.map((sf) => field(sf, it ? it[sf.k] : "", path + "." + i + "." + sf.k)).join("")}
+          <div class="row-actions"><button type="button" class="b sm" data-up="${esc(path)}" data-i="${i}" ${i === 0 ? "disabled" : ""}>Move up</button><button type="button" class="b sm" data-del="${esc(path)}" data-i="${i}">Remove</button></div></div>`).join("")}
+          <button type="button" class="b sm" data-add="${esc(path)}" style="justify-self:start">+ ${esc(f.add || "Add")}</button></div></div>`;
+      }
+      return `${lab}<input id="${id}" data-p="${esc(path)}" value="${esc(val == null ? "" : val)}"></label>`;
+    };
+    const render = () => {
+      uid = 0;
+      p.innerHTML = `<div class="ph"><div style="flex:1"><div class="small muted" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">Edit</div><div style="font-size:19px;font-weight:600">${esc(o.title)}</div>${o.help ? `<div class="small muted" style="margin-top:3px">${esc(o.help)}</div>` : ""}</div><button type="button" class="x" aria-label="Close">×</button></div>
+        <div class="pb">${o.fields.map((f) => field(f, getPath(model, f.k), f.k)).join("")}</div>
+        <div class="pf"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="b" data-cancel>Cancel</button><button type="button" class="b pri" data-save>Save</button></div><div class="small muted" data-status></div></div>`;
+    };
+    const fieldDef = (path) => itemDefs[path];
+    p.addEventListener("input", (e) => {
+      const el = e.target; const path = el.dataset.p; if (!path) return;
+      let v = el.value;
+      if (el.dataset.t === "lines") v = v.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (el.dataset.t === "number") v = v === "" ? null : Number(v);
+      if (el.dataset.t === "bool") v = el.checked;
+      setPath(model, path, v);
+    });
+    p.addEventListener("change", (e) => { if (e.target.dataset.t === "bool") setPath(model, e.target.dataset.p, e.target.checked); if (e.target.tagName === "SELECT") setPath(model, e.target.dataset.p, e.target.value); });
+    p.addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return;
+      if (t.classList.contains("x") || t.hasAttribute("data-cancel")) return close();
+      if (t.dataset.add) { const arr = getPath(model, t.dataset.add) || []; const def = fieldDef(t.dataset.add); const blank = {}; (def && def.fields || []).forEach((f) => { blank[f.k] = f.type === "lines" ? [] : f.type === "number" ? null : ""; }); arr.push(blank); setPath(model, t.dataset.add, arr); return render(); }
+      if (t.dataset.del) { const arr = getPath(model, t.dataset.del) || []; arr.splice(+t.dataset.i, 1); return render(); }
+      if (t.dataset.up) { const arr = getPath(model, t.dataset.up) || []; const i = +t.dataset.i; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; return render(); }
+      if (t.hasAttribute("data-save")) {
+        const st = p.querySelector("[data-status]"); t.disabled = true; st.textContent = "Saving…";
+        try { await o.onSave(model); close(); } catch (err) { t.disabled = false; st.textContent = "Could not save: " + (err.message || err); }
+      }
+    });
+    render();
+  }
+  function closePanels() { document.querySelectorAll(".scrim,.panel,.modal").forEach((n) => n.remove()); }
+
+  // Edit buttons: pages register what each button edits; only staff (not previewing) see them.
+  const editors = {};
+  function editBtn(c, id, label) { return c.canEdit ? `<button type="button" class="edit" data-edit="${esc(id)}">${esc(label || "Edit")}</button>` : ""; }
+  function onEdit(id, fn) { editors[id] = fn; }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b && editors[b.dataset.edit]) editors[b.dataset.edit](); });
+
+  // Edit a block of page content: path into searches.pages, field list, then re-render.
+  function editPages(c, id, title, path, fields, after, help) {
+    onEdit(id, () => openEditor({ title, help, fields, value: getPath(c.pages, path) || {}, onSave: async (v) => { await savePages(c, path, v); after(); } }));
+  }
+
+  /* ---------- Comments ---------- */
+  async function loadComments(c, f) {
+    let q = sb.from("comments").select("*").eq("search_id", c.search.id).order("created_at", { ascending: true });
+    if (f.page) q = q.eq("page", f.page);
+    if (f.candidate_id) q = q.eq("candidate_id", f.candidate_id);
+    else if (f.page === "shortlist" && f.pageOnly) q = q.is("candidate_id", null);
+    const { data } = await q;
+    return data || [];
+  }
+  async function postComment(c, f, body) {
+    const row = { search_id: c.search.id, page: f.page, anchor: f.anchor || null, candidate_id: f.candidate_id || null, body: body.trim(), author_name: c.name || "Someone" };
+    const { error } = await sb.from("comments").insert(row);
+    if (error) throw error;
+  }
+  function renderThread(list, staffIds) {
+    if (!list.length) return `<p class="muted" style="font-size:13px">No comments yet. Start the conversation for your hiring team.</p>`;
+    return list.map((m) => `<div class="msg"><span class="av ${staffIds && staffIds.has(m.author) ? "s" : ""}">${esc(initials(m.author_name))}</span><div class="bubble"><div class="small"><b>${esc(m.author_name)}</b> <span class="muted">· ${esc(fmtWhen(m.created_at))}</span></div>${m.anchor ? `<div class="on">On: ${esc(m.anchor)}</div>` : ""}<div class="t">${esc(m.body)}</div></div></div>`).join("");
+  }
+  let staffIdsCache = null;
+  async function staffIds() {
+    if (staffIdsCache) return staffIdsCache;
+    const { data } = await sb.from("staff").select("user_id");
+    staffIdsCache = new Set((data || []).map((r) => r.user_id));
+    return staffIdsCache;
+  }
+
+  // The Discuss button and side panel for a page. anchor = optional section name.
+  function discussButton(count) { return `<button type="button" class="b line" data-discuss>${ICON.chat}Discuss<span class="n" data-discuss-count>${count == null ? "" : count}</span></button>`; }
+  async function initDiscuss(c, page, title) {
+    const all = await loadComments(c, { page, pageOnly: true });
+    document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(all.length); });
+    const open = async (anchor) => {
+      closePanels();
+      const ids = await staffIds();
+      const scrim = document.createElement("div"); scrim.className = "scrim";
+      const p = document.createElement("aside"); p.className = "panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Discuss " + title);
+      document.body.append(scrim, p);
+      let on = anchor || "";
+      const draw = async () => {
+        const list = await loadComments(c, { page, pageOnly: true });
+        document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(list.length); });
+        p.innerHTML = `<div class="ph"><div style="flex:1"><div class="small muted" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">Discuss</div><div style="font-size:19px;font-weight:600">${esc(title)}</div><div class="small muted" style="margin-top:3px">${page === "agreement" ? "Seen by company admins and Sonder &amp; Metric only" : "Seen by your hiring team and Sonder &amp; Metric only"}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
+          <div class="pb" data-thread>${renderThread(list, ids)}</div>
+          <div class="pf">${on ? `<span class="chip brand" style="justify-self:start">On: ${esc(on)} <button type="button" data-clear aria-label="Comment on the whole page instead" style="border:0;background:none;cursor:pointer;color:inherit;font-size:13px">×</button></span>` : ""}
+          <div style="display:flex;gap:8px"><label class="sr" for="dtext">Add a comment</label><textarea id="dtext" class="in-text" rows="2" placeholder="Add a comment for the team…" style="resize:vertical"></textarea><button type="button" class="b pri" data-post>Post</button></div>
+          <div class="small muted" data-st></div></div>`;
+        const th = p.querySelector("[data-thread]"); th.scrollTop = th.scrollHeight;
+      };
+      scrim.addEventListener("click", () => { scrim.remove(); p.remove(); });
+      p.addEventListener("click", async (e) => {
+        const t = e.target.closest("button"); if (!t) return;
+        if (t.classList.contains("x")) { scrim.remove(); p.remove(); }
+        if (t.hasAttribute("data-clear")) { on = ""; draw(); }
+        if (t.hasAttribute("data-post")) {
+          const ta = $("dtext"); const v = ta.value.trim(); if (!v) return;
+          t.disabled = true;
+          try { await postComment(c, { page, anchor: on }, v); await draw(); } catch (err) { t.disabled = false; p.querySelector("[data-st]").textContent = "Could not post: " + (err.message || err); }
+        }
+      });
+      await draw();
+    };
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-discuss]")) open("");
+      const a = e.target.closest("[data-discuss-on]"); if (a) open(a.dataset.discussOn);
+    });
+  }
+  const commentBtn = (anchor) => `<button type="button" class="cmt" data-discuss-on="${esc(anchor)}" aria-label="Comment on ${esc(anchor)}">${ICON.chat}Comment</button>`;
+
+
+  /* ---------- Files: <client>/<search>/<folder>/<name> in the private bucket ---------- */
+  async function upload(c, folder, file) {
+    const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, "-").slice(-80);
+    const path = `${c.search.client_id}/${c.search.id}/${folder}/${Date.now()}-${safe}`;
+    const { error } = await sb.storage.from("client-files").upload(path, file, { upsert: false, contentType: file.type || undefined });
+    if (error) throw error;
+    return path;
+  }
+  async function fileUrl(path, secs) {
+    if (!path) return "";
+    const { data } = await sb.storage.from("client-files").createSignedUrl(path, secs || 3600);
+    return (data && data.signedUrl) || "";
+  }
+  function pickFile(accept) {
+    return new Promise((res) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept || ""; i.onchange = () => res(i.files[0] || null); i.click(); });
+  }
+  // Show a stored document (PDF) in a large viewer over the page
+  async function viewDoc(title, path) {
+    closePanels();
+    const url = await fileUrl(path, 3600);
+    const scrim = document.createElement("div"); scrim.className = "scrim";
+    const m = document.createElement("div"); m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", title);
+    m.innerHTML = `<div style="background:#fff;border-bottom:1px solid var(--line2);padding:14px 20px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:17px;font-weight:600">${esc(title)}</div>${url ? `<a class="b" href="${esc(url)}" target="_blank" rel="noopener">Download</a>` : ""}<button type="button" class="x" aria-label="Close">×</button></div>
+      ${url ? `<iframe src="${esc(url)}" title="${esc(title)}" style="flex:1;border:0;background:#fff"></iframe>` : `<p style="padding:40px;text-align:center" class="muted">This document could not be opened.</p>`}`;
+    document.body.append(scrim, m);
+    const close = () => { scrim.remove(); m.remove(); };
+    scrim.addEventListener("click", close); m.querySelector(".x").addEventListener("click", close);
+  }
+
+  async function markSeen(c) {
+    if (!c.search) return;
+    await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
+  }
+
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, upload, fileUrl, pickFile, viewDoc };
+})();
