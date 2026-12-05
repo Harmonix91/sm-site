@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612050011">
+<link rel="stylesheet" href="/your-search/app.css?v=202612050025">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612050011"></script>
-<script src="/your-search/app.js?v=202612050011"></script>
+<script src="/your-search/portal.js?v=202612050025"></script>
+<script src="/your-search/app.js?v=202612050025"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -39,10 +39,9 @@ async function draw() {
   const P = c.pages.room || {};
   const tilesCfg = P.tiles || {};
   const sid = c.search.id;
-  const [{ data: seenRow }, { data: comments }, { data: acts }, { data: cands }, { data: decs }] = await Promise.all([
+  const [{ data: seenRow }, { data: comments }, { data: cands }, { data: decs }] = await Promise.all([
     sb.from("last_seen").select("seen_at").eq("user_id", c.user.id).eq("search_id", sid).maybeSingle(),
     sb.from("comments").select("id, page, anchor, candidate_id, author, author_name, body, created_at").eq("search_id", sid).order("created_at", { ascending: false }).limit(40),
-    sb.from("search_actions").select("*").eq("search_id", sid).order("sort"),
     sb.from("search_candidates").select("id, full_name, created_at").eq("search_id", sid),
     sb.from("decisions").select("candidate_id, user_id, decision").eq("search_id", sid)
   ]);
@@ -84,7 +83,7 @@ async function draw() {
 
   const agreement = c.isAdmin && Y.pageOpen(c, "agreement") ? `<a class="tile" href="${esc(Y.searchUrl(c, "agreement"))}" style="flex-direction:row;align-items:center;gap:16px;padding:16px 20px">
     <span style="width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,#fff);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;flex:none">${Y.ICON.lock}</span>
-    <span style="flex:1;min-width:0"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Our agreement</b><span class="chip">Only company admins can see this</span></span><span style="display:block;font-size:13px;color:var(--soft);margin-top:3px">Terms of business, fees and invoices.</span></span>
+    <span style="flex:1;min-width:0"><b style="font-size:16px">Our agreement</b></span>
     <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span></a>` : "";
 
   const inbox = (comments || []).slice(0, 8).map((m) => {
@@ -94,48 +93,33 @@ async function draw() {
       <i class="dot" style="width:8px;height:8px;background:${unread ? "var(--accent)" : "transparent"}"></i><span class="av ${ids.has(m.author) ? "s" : ""}" style="width:32px;height:32px">${esc(Y.initials(m.author_name))}</span>
       <span style="min-width:0"><span style="display:block;font-size:12px"><b style="font-weight:${unread ? 700 : 600}">${esc(m.author_name)}</b> <span class="muted">on</span> <b style="color:var(--brand-ink)">${esc(where)}</b></span><span style="display:block;font-size:13px;color:#2C424D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</span></span>
       <span class="small muted" style="white-space:nowrap">${esc(Y.fmtWhen(m.created_at))}</span></a>`;
-  }).join("") || `<p class="muted" style="font-size:13px">No comments yet. Each page has a Discuss button, and everything said there shows up here.</p>`;
+  }).join("");
   const unreadN = (comments || []).filter((m) => isNew(m.created_at) && m.author !== c.user.id).length;
 
-  const actsHtml = (acts || []).map((a) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)"><span class="dot" style="width:8px;height:8px;margin-top:6px;flex:none;background:${a.status === "Done" ? "var(--ok)" : /leep|both/i.test(a.owner || "") ? "var(--accent)" : "var(--brand)"}"></span><div style="font-size:13px;line-height:1.4;${a.status === "Done" ? "text-decoration:line-through;color:var(--mut)" : ""}">${esc(a.action)}<div class="small muted">${esc(a.owner || "")}${a.status && a.status !== "Open" ? " · " + esc(a.status.toLowerCase()) : ""}</div></div></div>`).join("") || `<p class="muted" style="font-size:13px">No actions yet.</p>`;
 
   main.innerHTML = `${Y.exampleBanner(c, "room")}
   <section class="band" style="align-items:end">
-    <div><div style="font-size:12px;opacity:.78">${esc(P.kicker || "")}</div><h1>${esc(c.search.title)}</h1></div>
+    <div><h1>${esc(c.search.title)}</h1></div>
     <div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${stages}</div>
-    ${P.next ? `<div style="margin-top:14px;font-size:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px"><b>Next:</b> ${esc(P.next)}</div>` : ""}
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">${Y.editBtn(c, "room", "Edit heading and tiles")}${Y.editBtn(c, "access", "Pages the client can open")}</div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">${Y.editBtn(c, "room", "Edit tiles")}${Y.editBtn(c, "access", "Pages the client can open")}</div></div>
   </section>
-  <section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
-    <div><div style="font-size:15px;font-weight:600">What’s new</div><div class="small muted">${seen ? "since your last visit, " + esc(seen.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })) : "in this search"}</div></div>
+  ${seen && news.length ? `<section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
+    <div style="font-size:15px;font-weight:600">What’s new</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${newsHtml}</div>
-  </section>
+  </section>` : ""}
   <div class="tiles">${tiles}</div>
   ${agreement}
-  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start" class="cols">
-    <section class="card"><div class="hd"><h2 style="font-size:15px">Conversation</h2><span class="small muted">${unreadN ? `<b style="color:var(--accent-ink)">${unreadN} unread</b> · ` : ""}every comment from every page</span></div><div>${inbox}</div></section>
-    <section class="card"><div class="hd"><h2 style="font-size:15px">Agreed actions</h2>${Y.editBtn(c, "actions")}</div><div>${actsHtml}</div></section>
-  </div>`;
+  ${inbox ? `<section class="card"><div class="hd"><h2 style="font-size:15px">Conversation</h2>${unreadN ? `<span class="small"><b style="color:var(--accent-ink)">${unreadN} unread</b></span>` : ""}</div><div>${inbox}</div></section>` : ""}`;
 
   // Staff editing
   const tileFields = [];
   TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (https://…)", type: "text" }); });
-  Y.editPages(c, "room", "Search room heading and tiles", "room", [{ k: "kicker", label: "Line above the title", type: "text" }, { k: "next", label: "Next step", type: "text" }].concat(tileFields), draw);
+  Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
     title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",
     fields: [["brief", "The brief"], ["process", "The process"], ["candidate", "Candidate briefing"], ["market", "Market intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
     value: Object.assign({}, c.search.page_access, { _stage: String(c.search.stage || 0) }),
     onSave: async (v) => { const st = parseInt(v._stage, 10) || 0; delete v._stage; const { error } = await sb.from("searches").update({ page_access: v, stage: st }).eq("id", c.search.id); if (error) throw error; c.search.page_access = v; c.search.stage = st; draw(); }
-  }));
-  Y.onEdit("actions", () => Y.openEditor({
-    title: "Agreed actions", fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [{ k: "action", label: "Action", type: "text" }, { k: "owner", label: "Who", type: "text" }, { k: "status", label: "Status", type: "select", options: [["Open", "Open"], ["In progress", "In progress"], ["Done", "Done"]] }] }],
-    value: { items: (acts || []).map((a) => ({ action: a.action, owner: a.owner, status: a.status || "Open" })) },
-    onSave: async (v) => {
-      const rows = (v.items || []).filter((a) => (a.action || "").trim()).map((a, i) => ({ search_id: c.search.id, action: a.action.trim(), owner: a.owner || "", status: a.status || "Open", sort: i + 1 }));
-      const { error: e1 } = await sb.from("search_actions").delete().eq("search_id", c.search.id); if (e1) throw e1;
-      if (rows.length) { const { error: e2 } = await sb.from("search_actions").insert(rows); if (e2) throw e2; }
-      draw();
-    }
   }));
   return seen;
 }

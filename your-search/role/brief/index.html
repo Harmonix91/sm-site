@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612042351">
+<link rel="stylesheet" href="/your-search/app.css?v=202612050025">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612042351"></script>
-<script src="/your-search/app.js?v=202612042351"></script>
+<script src="/your-search/portal.js?v=202612050025"></script>
+<script src="/your-search/app.js?v=202612050025"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -48,9 +48,8 @@ function draw() {
       <section class="card">${sectionHead("Why the role exists", "why")}${(B.why || []).map((p) => `<p style="font-size:14px;line-height:1.65;color:var(--soft)">${esc(p)}</p>`).join("")}</section>
       <section class="card">${sectionHead(B.heard_title || "What you told us", "heard")}<div class="g2">${(B.heard || []).map((h) => `<div class="inner" style="border-left:3px solid var(--accent)"><div style="font-size:13.5px;font-weight:600">${esc(h.b)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:3px">${esc(h.t)}</div></div>`).join("")}</div></section>
       <section class="card">${sectionHead("What success looks like", "success")}<div class="g3">${(B.success || []).map((s, i) => `<div class="inner" style="padding:16px;display:grid;gap:8px;align-content:start"><span class="chip" style="justify-self:start;background:${i === 0 ? "var(--brand)" : i === 1 ? "color-mix(in srgb,var(--brand) 70%,#fff)" : "var(--accent)"};color:#fff;border:0">${esc(s.when)}</span><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:4px">${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></section>
-      <section class="card">${sectionHead("The competencies we are assessing", "comps", `<a href="${esc(Y.searchUrl(c, "shortlist"))}" style="font-size:12.5px;font-weight:600;color:var(--brand-ink);text-decoration:none">How candidates scored →</a>`)}
-        <p class="small muted">Every candidate is scored 1, 3 or 5 against each one. The dashed box shows the level the role needs.</p>
-        <div style="display:grid;gap:8px">${(B.comps || []).map((k) => `<div class="inner" style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:16px;align-items:center"><div><div style="font-size:13.5px;font-weight:600">${esc(k.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(k.d)}</div></div><div style="display:flex;gap:4px;justify-content:flex-end">${need(k.need || 0)}</div></div>`).join("")}</div></section>
+      <section class="card">${sectionHead("The competencies we are assessing", "comps")}
+        <div style="display:grid;gap:8px">${(B.comps || []).map((k) => `<div class="inner" style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:16px;align-items:center"><div><div style="font-size:13.5px;font-weight:600">${esc(k.k)}${k.w ? ` <span style="font-weight:500;color:var(--mut)">· ${esc(k.w)}</span>` : ""}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(k.d)}</div></div><div style="display:flex;gap:4px;justify-content:flex-end">${need(k.need || 0)}</div></div>`).join("")}</div></section>
     </div>
     <div class="stack">
       <button type="button" class="card" data-jd style="font:inherit;color:inherit;text-align:left;cursor:pointer;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px">
@@ -59,10 +58,8 @@ function draw() {
         <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span>
       </button>
       <section class="card">${sectionHead("The things that matter most", "prio")}<ol class="clean" style="display:grid;gap:8px">${(B.prio || []).map((p, i) => `<li class="inner" style="display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13.5px"><span style="display:flex;gap:10px"><b style="color:var(--brand-ink);width:14px">${i + 1}</b>${esc(p.t)}</span>${p.tag ? `<span class="chip ${TAGC(p.tag)}">${esc(p.tag)}</span>` : ""}</li>`).join("")}</ol></section>
-      <section class="card">${sectionHead("The package", "package", `<a href="${esc(Y.searchUrl(c, "market"))}" style="font-size:12.5px;font-weight:600;color:var(--brand-ink);text-decoration:none">Compare with the market →</a>`)}<div class="g2">${(B.package || []).map((p) => `<div class="inner"><div class="small muted">${esc(p.k)}</div><div style="font-size:15px;font-weight:600;margin-top:3px">${esc(p.v)}</div></div>`).join("")}</div></section>
       <section class="card">${sectionHead("Who is involved", "people")}<div style="display:grid;gap:10px">${(B.people || []).map((p) => `<div style="display:flex;align-items:center;gap:12px"><span class="av" style="width:40px;height:40px">${esc(Y.initials(p.n))}</span><div><div style="font-size:13.5px;font-weight:600">${esc(p.n)}</div><div class="small muted">${esc(p.r)}</div></div></div>`).join("")}</div></section>
       <section class="card">${sectionHead("How the interviews will run", "interview")}<ol class="clean" style="display:grid;gap:10px">${(B.interview || []).map((s, i) => `<li style="display:flex;gap:12px"><span style="width:28px;height:28px;border-radius:8px;background:${i === 0 ? "var(--accent)" : "var(--brand)"};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span><div style="font-size:13px"><b>${esc(s.t)}</b><div style="color:var(--soft)">${esc(s.d)}</div></div></li>`).join("")}</ol></section>
-      <section class="card side-note"><h2>Something changed?</h2><p style="font-size:13px;color:var(--soft)">Briefs move. If priorities, package or timing shift, tell us here and we will update the brief, the candidate briefing and the scoring together.</p><button type="button" class="b pri" data-discuss-on="A change to the brief" style="justify-self:start">Suggest a change</button>${B.version ? `<p class="small muted">${esc(B.version)}</p>` : ""}</section>
     </div>
   </div>`;
   Y.hideEmpty(c, main);
@@ -94,13 +91,12 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-jd]")) o
 
 // Staff editing: each section edits its own part of the brief
 const after = () => draw();
-Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "mission", label: "One-line mission", type: "textarea" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }, { k: "version", label: "Version note", type: "text" }], after);
+Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "mission", label: "One-line mission", type: "textarea" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }], after);
 Y.editPages(c, "why", "Why the role exists", "brief", [{ k: "why", label: "Paragraphs", type: "lines" }], after);
 Y.editPages(c, "heard", "What you told us", "brief", [{ k: "heard_title", label: "Heading", type: "text" }, { k: "heard", label: "Points", type: "items", add: "Add a point", fields: [{ k: "b", label: "Headline", type: "text" }, { k: "t", label: "Detail", type: "text" }] }], after);
 Y.editPages(c, "success", "What success looks like", "brief", [{ k: "success", label: "Milestones", type: "items", add: "Add a milestone", fields: [{ k: "when", label: "When", type: "text" }, { k: "items", label: "Outcomes", type: "lines" }] }], after);
-Y.editPages(c, "comps", "Competencies", "brief", [{ k: "comps", label: "Competencies", type: "items", add: "Add a competency", fields: [{ k: "k", label: "Name", type: "text" }, { k: "d", label: "What it means", type: "text" }, { k: "need", label: "Level the role needs (1 to 5)", type: "number" }] }], after, "These also set the columns and target row on the shortlist.");
+Y.editPages(c, "comps", "Competencies", "brief", [{ k: "comps", label: "Competencies", type: "items", add: "Add a competency", fields: [{ k: "k", label: "Name", type: "text" }, { k: "w", label: "Weighting (e.g. 16%)", type: "text" }, { k: "d", label: "One line on what it means", type: "text" }, { k: "need", label: "Level the role needs (1 to 5)", type: "number" }] }], after, "These also set the columns and target row on the shortlist.");
 Y.editPages(c, "prio", "The things that matter most", "brief", [{ k: "prio", label: "Priorities", type: "items", add: "Add a priority", fields: [{ k: "t", label: "Priority", type: "text" }, { k: "tag", label: "Tag (Essential, Preferred, Learnable…)", type: "text" }] }], after);
-Y.editPages(c, "package", "The package", "brief", [{ k: "package", label: "Package", type: "items", add: "Add a line", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }], after);
 Y.editPages(c, "people", "Who is involved", "brief", [{ k: "people", label: "People", type: "items", add: "Add a person", fields: [{ k: "n", label: "Name", type: "text" }, { k: "r", label: "Role in the search", type: "text" }] }], after);
 Y.editPages(c, "interview", "How the interviews will run", "brief", [{ k: "interview", label: "Stages", type: "items", add: "Add a stage", fields: [{ k: "t", label: "Stage", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
 Y.editPages(c, "jd", "Job description", "brief.jd", [{ k: "title", label: "Title", type: "text" }, { k: "meta", label: "Line under the title", type: "text" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }, { k: "sections", label: "Sections", type: "items", add: "Add a section", fields: [{ k: "h", label: "Heading", type: "text" }, { k: "p", label: "Paragraph", type: "textarea" }, { k: "li", label: "Bullet points", type: "lines" }] }], () => { draw(); Y.closePanels(); openJd(); });

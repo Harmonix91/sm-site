@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612042351">
+<link rel="stylesheet" href="/your-search/app.css?v=202612050025">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612042351"></script>
-<script src="/your-search/app.js?v=202612042351"></script>
+<script src="/your-search/portal.js?v=202612050025"></script>
+<script src="/your-search/app.js?v=202612050025"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -43,7 +43,6 @@ async function draw() {
   <section class="band">
     <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">The process</span>${P.status ? `<span class="pill">${esc(P.status)}</span>` : ""}${Y.editBtn(c, "top")}</div>
       <h1>${esc(P.headline || "")}</h1><p class="sub">${esc(P.sub || "")}</p></div>
-    <div style="display:grid;grid-template-columns:repeat(${Math.max(1, (P.dates || []).length)},minmax(0,1fr));gap:8px">${(P.dates || []).map((d) => `<div style="border-radius:12px;padding:12px 14px;border:1px solid rgba(255,255,255,${d.done ? ".5" : ".22"});background:rgba(255,255,255,${d.done ? ".18" : ".07"})"><div style="font-size:11px;opacity:.8">${esc(d.k)}</div><div style="font-size:15px;font-weight:600;margin-top:3px">${esc(d.v)}</div></div>`).join("")}</div>
   </section>
   <section class="card">
     <div class="hd"><h2>The plan, week by week</h2><span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)"><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Sonder &amp; Metric</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px"></i>With you</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;border:1px solid #E0A47A;margin-right:6px;vertical-align:-1px"></i>Report for you</span>${Y.editBtn(c, "plan")}${Y.commentBtn("The plan")}</span></div>
@@ -53,18 +52,31 @@ async function draw() {
   <section class="card"><div class="hd"><h2>How the search runs</h2><span style="display:flex;gap:6px">${Y.editBtn(c, "phases")}${Y.commentBtn("How the search runs")}</span></div>
     <div class="g4">${(P.phases || []).map((p) => { const s = STATUS[p.status] || STATUS.next; return `<div style="border:${p.status === "now" ? "2px solid var(--accent)" : "1px solid var(--line)"};border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${esc(p.k)}</b><span class="chip ${s[1]}">${s[0]}</span></div><div class="small muted">${esc(p.when || "")}</div><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:3px">${(p.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`; }).join("")}</div></section>
   <div class="cols">
-    <section class="card"><div class="hd"><h2>Agreed actions</h2><span class="small muted">${open} open</span></div>
+    <section class="card"><div class="hd"><h2>Agreed actions</h2><span style="display:flex;gap:8px;align-items:center"><span class="small muted">${open} open</span>${Y.editBtn(c, "actions")}</span></div>
       <div>${(acts || []).map((a) => { const done = a.status === "Done"; return `<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)"><span style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;${done ? "background:var(--ok);color:#fff" : "border:2px solid #B7C7CD"}">${done ? "✓" : ""}</span><div><div style="font-size:13.5px;${done ? "color:var(--mut);text-decoration:line-through" : "font-weight:500"}">${esc(a.action)}</div><div class="small muted">${esc(a.owner || "")}</div></div><span class="chip ${done ? "ok" : a.status === "In progress" ? "brand" : "acc"}">${esc(a.status || "Open")}</span></div>`; }).join("") || `<p class="muted">No actions yet.</p>`}</div>
-      <p class="small muted">Actions are kept up to date by Sonder &amp; Metric. ${c.canEdit ? "Edit them from the search room." : "Use Discuss if something has changed."}</p></section>
+</section>
     <section class="card"><div class="hd"><h2>How we keep you updated</h2>${Y.editBtn(c, "updates")}</div><div style="display:grid;gap:10px">${(P.updates || []).map((u) => `<div class="inner"><div style="font-size:13.5px;font-weight:600">${esc(u.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(u.d)}</div></div>`).join("")}</div></section>
   </div>`;
   Y.hideEmpty(c, main);
 }
 const after = () => draw();
-Y.editPages(c, "top", "Heading and key dates", "process", [{ k: "status", label: "Status label", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }, { k: "dates", label: "Key dates", type: "items", add: "Add a date", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Date", type: "text" }, { k: "done", label: "Done", type: "bool" }] }], after);
+Y.editPages(c, "top", "Heading", "process", [{ k: "status", label: "Status label", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }], after);
 Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "current_week", label: "Current week (0 is the first)", type: "number" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
 Y.editPages(c, "phases", "How the search runs", "process", [{ k: "phases", label: "Stages", type: "items", add: "Add a stage", fields: [{ k: "k", label: "Stage", type: "text" }, { k: "when", label: "When", type: "text" }, { k: "status", label: "Status", type: "select", options: [["done", "Done"], ["now", "Now"], ["next", "Next"]] }, { k: "items", label: "What happens", type: "lines" }] }], after);
 Y.editPages(c, "updates", "How we keep you updated", "process", [{ k: "updates", label: "Ways", type: "items", add: "Add one", fields: [{ k: "k", label: "Title", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
+Y.onEdit("actions", async () => {
+  const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
+  Y.openEditor({
+    title: "Agreed actions", fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [{ k: "action", label: "Action", type: "text" }, { k: "owner", label: "Who", type: "text" }, { k: "status", label: "Status", type: "select", options: [["Open", "Open"], ["In progress", "In progress"], ["Done", "Done"]] }] }],
+    value: { items: (acts || []).map((a) => ({ action: a.action, owner: a.owner, status: a.status || "Open" })) },
+    onSave: async (v) => {
+      const rows = (v.items || []).filter((a) => (a.action || "").trim()).map((a, i) => ({ search_id: c.search.id, action: a.action.trim(), owner: a.owner || "", status: a.status || "Open", sort: i + 1 }));
+      const { error: e1 } = await sb.from("search_actions").delete().eq("search_id", c.search.id); if (e1) throw e1;
+      if (rows.length) { const { error: e2 } = await sb.from("search_actions").insert(rows); if (e2) throw e2; }
+      draw();
+    }
+  });
+});
 await draw();
 Y.initDiscuss(c, "process", "The process");
 })();
