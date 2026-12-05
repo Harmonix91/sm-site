@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052108">
+<link rel="stylesheet" href="/your-search/app.css?v=202612052110">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052108"></script>
-<script src="/your-search/app.js?v=202612052108"></script>
+<script src="/your-search/portal.js?v=202612052110"></script>
+<script src="/your-search/app.js?v=202612052110"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -24,7 +24,7 @@ const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
 if (c.error) { await Y.shell(c, { back: back(), crumb: "Market Intelligence" }); return Y.showError(c.error); }
 document.title = "Market Intelligence | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>${Y.pageOpen(c, "shortlist") ? `<a class="b acc" href="${esc(Y.searchUrl(c, "shortlist"))}">Go to the shortlist →</a>` : ""}` });
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "Market Intelligence");
 
 const mix = (p) => `color-mix(in srgb,var(--brand) ${p}%,#fff)`;
