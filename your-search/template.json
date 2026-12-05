@@ -1,8 +1,6 @@
 {
  "pages": {
   "room": {
-   "kicker": "Regulation & Compliance · Manchester or Reading · Started 30 Nov",
-   "next": "Approaches begin w/c 7 Dec · shortlist review w/c 4 Jan",
    "stages": [
     "Identify",
     "Attract",
@@ -51,18 +49,6 @@
     {
      "k": "Base",
      "v": "Manchester or Reading"
-    },
-    {
-     "k": "Team",
-     "v": "None to start"
-    },
-    {
-     "k": "Board",
-     "v": "Every six months"
-    },
-    {
-     "k": "Started",
-     "v": "30 Nov 2026"
     }
    ],
    "why": [
@@ -176,24 +162,6 @@
      "tag": "Learnable"
     }
    ],
-   "package": [
-    {
-     "k": "Base salary",
-     "v": "£70k to £90k"
-    },
-    {
-     "k": "Bonus",
-     "v": "Up to 15%"
-    },
-    {
-     "k": "Pension",
-     "v": "8% employer"
-    },
-    {
-     "k": "Holiday",
-     "v": "27 days + bank holidays"
-    }
-   ],
    "people": [
     {
      "n": "Vicky Bell",
@@ -301,35 +269,12 @@
       ]
      }
     ]
-   },
-   "version": "Version 1"
+   }
   },
   "process": {
    "status": "Week 1 of 9 · on track",
    "headline": "Briefing to shortlist in six weeks",
    "sub": "The market is mapped before Christmas, so the shortlist is ready for the first full week of January.",
-   "dates": [
-    {
-     "k": "Started",
-     "v": "30 Nov",
-     "done": true
-    },
-    {
-     "k": "Approaches begin",
-     "v": "w/c 7 Dec",
-     "done": false
-    },
-    {
-     "k": "Shortlist review",
-     "v": "w/c 4 Jan",
-     "done": false
-    },
-    {
-     "k": "Leep interviews",
-     "v": "from 18 Jan",
-     "done": false
-    }
-   ],
    "weeks": [
     "30 Nov",
     "7 Dec",
@@ -453,10 +398,6 @@
      "d": "20 minutes with Vicky, same time each week. Progress, blockers and decisions."
     },
     {
-     "k": "This search room",
-     "d": "Updated as things happen: the market map, salary survey and shortlist fill in as we go."
-    },
-    {
      "k": "A note when something needs you",
      "d": "An email when there is a decision to make or a candidate to look at. Nothing else."
     }
@@ -464,7 +405,6 @@
   },
   "market": {
    "headline": "90 people mapped across six sectors",
-   "sub": "Who is out there, what they earn and what they think of Leep. Updated as the search moves.",
    "sectors": [
     {
      "name": "Water utilities",
@@ -746,26 +686,7 @@
    ],
    "target_pkg": "£70k–£90k + 15%",
    "target_notice": "3 months ideal",
-   "other": "Tom Ashworth scores lower on Board reporting but has built two audit functions from nothing. Worth a conversation if you want a stronger builder.",
-   "scored": "Every candidate had a structured interview with us, scored against the six competencies agreed at the briefing. Scores are our view of fit from those conversations; they need your interviews before a final judgement.",
-   "next": [
-    {
-     "t": "Shortlist review",
-     "d": "together in Leep’s boardroom, w/c 4 January"
-    },
-    {
-     "t": "Your decisions",
-     "d": "mark each candidate Interview, Hold or Not for us here"
-    },
-    {
-     "t": "Stage 1 interviews",
-     "d": "in Manchester with Vicky and Alison"
-    },
-    {
-     "t": "Stage 2",
-     "d": "with the CFO, then references and offer"
-    }
-   ]
+   "other": "Tom Ashworth scores lower on Board reporting but has built two audit functions from nothing. Worth a conversation if you want a stronger builder."
   }
  },
  "candidates": [

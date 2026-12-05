@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612042351">
+<link rel="stylesheet" href="/your-search/app.css?v=202612050025">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612042351"></script>
-<script src="/your-search/app.js?v=202612042351"></script>
+<script src="/your-search/portal.js?v=202612050025"></script>
+<script src="/your-search/app.js?v=202612050025"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT, safeUrl } = window.YS;
@@ -100,9 +100,8 @@ function draw() {
   };
   const seg = C.map((k, j) => `<span style="white-space:nowrap"><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[j % SEG.length]};margin-right:5px;vertical-align:-1px"></i>${esc(k)}</span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "shortlist")}
-  <section class="band" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)">
+  <section class="band" style="grid-template-columns:minmax(0,1fr)">
     <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Our recommendation</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(headline)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ""}</div>
-    <div style="display:grid;grid-template-columns:repeat(${fun.length},minmax(0,1fr));gap:6px">${fun.map(([n, l], i) => `<a href="${esc(Y.searchUrl(c, "market"))}" style="display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,${(0.08 + i * 0.06).toFixed(2)});border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 12px 10px"><div style="font-size:26px;font-weight:600">${n}</div><div style="font-size:11px;opacity:.85">${esc(l)} →</div></a>`).join("")}</div>
   </section>
   <section class="card" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px">
     <div><div style="font-size:15px;font-weight:600">Team decisions: ${agreedN} agreed · ${differN} to talk through ${c.isStaff ? "" : `<span style="font-weight:400;color:var(--mut);font-size:13px">· you have decided on ${mineN} of ${cands.length}</span>`}</div>
@@ -111,22 +110,19 @@ function draw() {
     ${next ? `<button type="button" class="b pri" data-open="${esc(next.id)}" style="min-height:44px">Review ${esc(next.full_name.split(" ")[0])} next →</button>` : ""}
   </section>
   <section class="card">
-    <div class="hd"><div><h2>The shortlist</h2><p class="small muted">Scored against the competencies agreed at the briefing · 1 little or none · 3 some · 5 significant</p></div>
+    <div class="hd"><h2>The shortlist</h2>
       <div style="display:flex;gap:8px;align-items:center">${c.canEdit ? `<button type="button" class="edit" data-add>+ Add a candidate</button>` : ""}<div class="tabs" role="tablist"><button type="button" role="tab" data-view="heat" aria-selected="${view === "heat"}">Scores</button><button type="button" role="tab" data-view="rank" aria-selected="${view === "rank"}">Totals</button></div></div></div>
     <div style="overflow-x:auto"><table class="hm"><thead><tr><th class="l" style="width:290px;padding-left:0">Candidate <span style="font-weight:500;color:var(--mut)">· ranked by total score</span></th>${view === "heat" ? CS.map((k) => `<th>${esc(k)}</th>`).join("") + `<th style="text-align:right">Total<br>/${C.length * 5}</th>` : `<th colspan="${C.length + 1}" class="l" style="font-weight:500;color:var(--soft)"><div style="display:flex;gap:12px;flex-wrap:wrap">${seg}<span style="flex:1"></span><b style="color:var(--brand-ink)">Total /${C.length * 5}</b></div></th>`}<th class="l" style="${thS}">Package</th><th class="l" style="${thS}">Notice</th><th class="l" style="${thS}">Team decision</th><th></th></tr></thead>
     <tbody><tr style="background:#FAFBFB"><td style="padding:10px 8px 10px 0"><div style="display:flex;align-items:center;gap:10px"><span style="width:16px"></span><span style="width:34px;height:34px;border-radius:10px;border:2px dashed var(--accent);flex:none"></span><span style="line-height:1.3"><b style="display:block">What the role needs</b><span class="small muted">Agreed at the briefing</span></span></div></td>
       ${view === "heat" ? T.map((v) => `<td><div class="cell t">${esc(v)}</div></td>`).join("") + `<td style="text-align:right;padding:4px 8px"><b style="font-size:16px;color:var(--mut)">${T.reduce((a, b) => a + b, 0)}</b></td>` : `<td colspan="${C.length + 1}"><div style="display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center"><div style="height:30px;border-radius:8px;background:#fff;border:1px solid #E3E9EB;position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${(T.reduce((a, b) => a + b, 0) / (C.length * 5) * 100).toFixed(2)}%;border:2px dashed var(--accent);border-radius:8px"></span></div><b style="font-size:16px;color:var(--mut);text-align:right">${T.reduce((a, b) => a + b, 0)}</b></div></td>`}
       <td style="padding:4px 8px;font-size:12px;color:var(--mut)">${esc(S.target_pkg || "")}</td><td style="padding:4px 8px;font-size:12px;color:var(--mut)">${esc(S.target_notice || "")}</td><td></td><td></td></tr>
     ${rows.map(row).join("") || `<tr><td colspan="20" style="padding:24px" class="muted">No candidates yet.</td></tr>`}</tbody></table></div>
-    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);flex-wrap:wrap"><span>Click any row, or View, to open the full profile, CV, report and comments.</span><span style="flex:1"></span>${view === "heat" ? `<span>Score</span>${[1, 2, 3, 4, 5].map((v) => { const h = heat(v); return `<span style="width:26px;height:18px;border-radius:5px;background:${h.bg};color:${h.fg};font-weight:600;display:inline-flex;align-items:center;justify-content:center">${v}</span>`; }).join("")}` : ""}</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);flex-wrap:wrap"><span style="flex:1"></span>${view === "heat" ? `<span>Score</span>${[1, 2, 3, 4, 5].map((v) => { const h = heat(v); return `<span style="width:26px;height:18px;border-radius:5px;background:${h.bg};color:${h.fg};font-weight:600;display:inline-flex;align-items:center;justify-content:center">${v}</span>`; }).join("")}` : ""}</div>
   </section>
   ${recs.length ? `<section style="display:grid;gap:14px"><h2 style="font-size:19px">${recs.length === 1 ? "Why we recommend this candidate" : "Why we recommend these " + (WORD[recs.length] || recs.length)}</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">${recs.map((x) => `<button type="button" class="card" data-open="${esc(x.id)}" style="font:inherit;color:inherit;text-align:left;cursor:pointer"><div style="display:flex;align-items:center;gap:12px">${avatar(x, 46)}<div><div style="font-size:15px;font-weight:600">${esc(x.full_name)}</div><span class="chip" style="background:var(--accent);color:var(--on-accent);border:0">Recommended #${rank(x)}</span></div></div><p style="font-size:13px;line-height:1.55;color:var(--soft)">${esc((x.details && x.details.rec_why) || ((x.details && x.details.why) || []).join(". "))}</p><span style="font-size:12px;font-weight:600;color:var(--brand-ink)">View profile →</span></button>`).join("")}
     ${S.other ? `<div class="card side-note"><div class="hd"><h2 style="font-size:15px">Other considerations</h2>${Y.editBtn(c, "other")}</div><p style="font-size:13px;line-height:1.55;color:var(--soft)">${esc(S.other)}</p></div>` : ""}</div></section>` : ""}
-  <div class="cols">
-    <section class="card"><div class="hd"><h2>How we scored</h2>${Y.editBtn(c, "scored")}</div><p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(S.scored || "")}</p><div class="g3">${[[1, "Little or no experience"], [3, "Some experience"], [5, "Significant experience"]].map(([v, l]) => { const h = heat(v); return `<div class="inner"><span style="display:inline-flex;width:28px;height:28px;border-radius:7px;background:${h.bg};color:${h.fg};font-weight:700;align-items:center;justify-content:center">${v}</span><div class="small" style="margin-top:6px">${l}</div></div>`; }).join("")}</div></section>
-    <section class="card"><div class="hd"><h2>Next steps</h2>${Y.editBtn(c, "next")}</div><ol class="clean" style="display:grid;gap:10px">${(S.next || []).map((s, i) => `<li style="display:flex;gap:12px"><span style="width:26px;height:26px;border-radius:8px;background:${i === 0 ? "var(--accent)" : i === 1 ? "var(--brand)" : "#E6ECEE"};color:${i < 2 ? "#fff" : "var(--ink)"};font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span><div style="font-size:13px"><b>${esc(s.t)}</b> ${esc(s.d || "")}</div></li>`).join("")}</ol></section>
-  </div>`;
+`;
   if (openId) drawer(openId);
 }
 const SEG = ["#1F6F8B", "#E8833A", "#3FA34D", "#7B61C9", "#D94F70", "#B8901A", "#4C6EF5", "#868E96"];
@@ -227,8 +223,6 @@ main.addEventListener("click", (e) => {
 const after = () => draw();
 Y.editPages(c, "top", "Recommendation heading", "shortlist", [{ k: "headline", label: "Headline (leave blank to write it from the recommended candidates)", type: "text" }, { k: "sub", label: "One line under the headline", type: "textarea" }, { k: "target_pkg", label: "Package the role offers (target row)", type: "text" }, { k: "target_notice", label: "Notice the role wants (target row)", type: "text" }, { k: "comps", label: "Short column headings for the competencies, one per line (optional)", type: "lines" }], after);
 Y.editPages(c, "other", "Other considerations", "shortlist", [{ k: "other", label: "Note", type: "textarea" }], after);
-Y.editPages(c, "scored", "How we scored", "shortlist", [{ k: "scored", label: "Note", type: "textarea" }], after);
-Y.editPages(c, "next", "Next steps", "shortlist", [{ k: "next", label: "Steps", type: "items", add: "Add a step", fields: [{ k: "t", label: "Step", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
 
 await load();
 draw();
