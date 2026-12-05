@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612050025">
+<link rel="stylesheet" href="/your-search/app.css?v=202612051208">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612050025"></script>
-<script src="/your-search/app.js?v=202612050025"></script>
+<script src="/your-search/portal.js?v=202612051208"></script>
+<script src="/your-search/app.js?v=202612051208"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -32,6 +32,8 @@ const TILES = [
   ["shortlist", "Shortlist", "shortlist", "Who we recommend, and your decisions.", "Open shortlist"],
   ["interviews", "Client interviews", null, "Your feedback, through to offer.", "Open"]
 ];
+// Default tile pictures for every search. A picture set in a search's edit view replaces these.
+const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
 const LOCK_NOTE = { brief: "Opens after the briefing", process: "Opens after the briefing", candidate: "Opens before approaches", market: "Opens as the market is mapped", shortlist: "Opens when the shortlist is ready", interviews: "Opens when interviews are booked" };
 const STAGE_NAMES = ["Identify", "Attract", "Assess", "Appoint"];
 
@@ -74,7 +76,8 @@ async function draw() {
     const open = Y.pageOpen(c, k) && built;
     const href = open ? Y.searchUrl(c, sub) : null;
     const note = !built ? "Page coming soon" : LOCK_NOTE[k];
-    const img = cfg.image ? `<div class="img" style="background-image:url('${esc(cfg.image)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
+    const pic = cfg.image || DEFAULT_IMG[k];
+    const img = pic ? `<div class="img" style="background-image:url('${esc(pic)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
     const staffOff = c.isStaff && !c.preview && c.search.page_access && !c.search.page_access[k];
     const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}</b></div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p></div>`;
     const lockChip = !open ? `<span class="chip lock" title="${esc(note)}" aria-label="${esc(note)}" style="background:#fff;color:var(--soft);border-color:var(--line2)">${Y.ICON.lock}</span>` : staffOff ? `<span class="chip lock acc">Hidden from the client</span>` : "";
@@ -113,7 +116,7 @@ async function draw() {
 
   // Staff editing
   const tileFields = [];
-  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (https://…)", type: "text" }); });
+  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (leave blank for the default picture)", type: "text" }); });
   Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
     title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",

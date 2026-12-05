@@ -14,6 +14,8 @@ const TILES = [
   ["shortlist", "Shortlist", "shortlist", "Who we recommend, and your decisions.", "Open shortlist"],
   ["interviews", "Client interviews", null, "Your feedback, through to offer.", "Open"]
 ];
+// Default tile pictures for every search. A picture set in a search's edit view replaces these.
+const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
 const LOCK_NOTE = { brief: "Opens after the briefing", process: "Opens after the briefing", candidate: "Opens before approaches", market: "Opens as the market is mapped", shortlist: "Opens when the shortlist is ready", interviews: "Opens when interviews are booked" };
 const STAGE_NAMES = ["Identify", "Attract", "Assess", "Appoint"];
 
@@ -56,7 +58,8 @@ async function draw() {
     const open = Y.pageOpen(c, k) && built;
     const href = open ? Y.searchUrl(c, sub) : null;
     const note = !built ? "Page coming soon" : LOCK_NOTE[k];
-    const img = cfg.image ? `<div class="img" style="background-image:url('${esc(cfg.image)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
+    const pic = cfg.image || DEFAULT_IMG[k];
+    const img = pic ? `<div class="img" style="background-image:url('${esc(pic)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
     const staffOff = c.isStaff && !c.preview && c.search.page_access && !c.search.page_access[k];
     const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}</b></div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p></div>`;
     const lockChip = !open ? `<span class="chip lock" title="${esc(note)}" aria-label="${esc(note)}" style="background:#fff;color:var(--soft);border-color:var(--line2)">${Y.ICON.lock}</span>` : staffOff ? `<span class="chip lock acc">Hidden from the client</span>` : "";
@@ -95,7 +98,7 @@ async function draw() {
 
   // Staff editing
   const tileFields = [];
-  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (https://…)", type: "text" }); });
+  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (leave blank for the default picture)", type: "text" }); });
   Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
     title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",
