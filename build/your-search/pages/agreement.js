@@ -30,7 +30,6 @@ async function draw() {
   <section class="band">
     <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">Our agreement</span><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
       <h1>${esc(A.title || "Our agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
-    <div class="facts">${(A.facts || []).map((f) => `<div><div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div></div>`).join("")}</div>
   </section>
   <div class="cols">
     <div class="stack">
@@ -53,7 +52,7 @@ main.addEventListener("click", async (e) => {
 });
 async function saveA() { const { error } = await sb.from("search_agreements").upsert({ search_id: c.search.id, content: A, updated_at: new Date().toISOString() }); if (error) throw error; draw(); }
 const ed = (id, title, fields) => Y.onEdit(id, () => Y.openEditor({ title, fields, value: A, onSave: async (v) => { A = Object.assign(A, v); await saveA(); } }));
-ed("top", "Heading and key facts", [{ k: "title", label: "Heading", type: "text" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }]);
+ed("top", "Heading", [{ k: "title", label: "Heading", type: "text" }]);
 ed("fees", "Fees and invoices", [{ k: "fee_est", label: "Estimated fee", type: "text" }, { k: "stages", label: "Payments", type: "items", add: "Add a payment", fields: [{ k: "k", label: "Stage", type: "text" }, { k: "d", label: "When", type: "text" }, { k: "amt", label: "Amount", type: "text" }, { k: "note", label: "Note under the amount", type: "text" }, { k: "status", label: "Status", type: "select", options: [["paid", "Paid"], ["due", "Due next"], ["later", "Later"]] }] }, { k: "fee_note", label: "Note under the payments", type: "textarea" }]);
 ed("terms", "Key terms", [{ k: "terms", label: "Terms", type: "items", add: "Add a term", fields: [{ k: "k", label: "Term", type: "text" }, { k: "d", label: "In plain English", type: "textarea" }] }]);
 ed("docs", "Documents", [{ k: "docs", label: "Documents", type: "items", add: "Add a document", fields: [{ k: "k", label: "Name", type: "text" }, { k: "d", label: "Detail (date, type)", type: "text" }] }]);
