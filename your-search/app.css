@@ -162,3 +162,12 @@ a.tile:hover{box-shadow:0 14px 34px rgba(18,48,62,.12);transform:translateY(-1px
 .ptab.off{color:var(--mut);opacity:.6;cursor:default}
 .ptab.off:hover{background:none}
 .ptab svg{width:12px;height:12px}
+
+/* Slim band (The Brief): title left, facts in a row with thin dividers */
+.band.slim{grid-template-columns:minmax(320px,1fr) auto;gap:30px;padding:24px 30px}
+.band.slim h1{font-size:26px;margin-top:4px}
+.bfacts{display:grid;row-gap:14px}
+.bfacts .bf{padding:0 22px;border-left:1px solid rgba(255,255,255,.25)}
+
+.bfacts .fk{font-size:11px;opacity:.7}
+.bfacts .fv{font-size:14px;font-weight:600;margin-top:2px}
