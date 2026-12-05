@@ -14,7 +14,8 @@ const sectionHead = (title, id, extra) => `<div class="hd"><h2>${esc(title)}</h2
 
 function draw() {
   const B = c.pages.brief || {};
-  const facts = (B.facts || []).map((f) => `<div><div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div></div>`).join("");
+  // "Name - Job title" shows the name, with the job title on a smaller line underneath
+  const facts = (B.facts || []).map((f) => { const [v, sub] = String(f.v || "").split(/\s+[-–·]\s+/, 2); return `<div><div class="fk">${esc(f.k)}</div><div class="fv">${esc(v)}</div>${sub ? `<div style="font-size:12px;opacity:.85;margin-top:2px;line-height:1.35">${esc(sub)}</div>` : ""}</div>`; }).join("");
   const need = (n) => [1, 2, 3, 4, 5].map((v) => `<span style="width:22px;height:22px;border-radius:6px;display:inline-block;${v <= n ? `background:color-mix(in srgb,var(--brand) ${20 + v * 14}%,#fff)` : "border:1px solid var(--line);background:#fff"};${v === n ? "outline:2px dashed var(--accent);outline-offset:2px" : ""}"></span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "brief")}
   <section class="band">
@@ -72,7 +73,7 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-jd]")) o
 
 // Staff editing: each section edits its own part of the brief
 const after = () => draw();
-Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "mission", label: "One-line mission", type: "textarea" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }], after);
+Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "mission", label: "One-line mission", type: "textarea" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value (for a person: Name - Job title)", type: "text" }] }], after);
 Y.editPages(c, "why", "Why the role exists", "brief", [{ k: "why", label: "Paragraphs", type: "lines" }], after);
 Y.editPages(c, "success", "What success looks like", "brief", [{ k: "success", label: "Milestones", type: "items", add: "Add a milestone", fields: [{ k: "when", label: "When", type: "text" }, { k: "items", label: "Outcomes", type: "lines" }] }], after);
 Y.editPages(c, "comps", "Scorecard", "brief", [{ k: "comps", label: "Scorecard areas", type: "items", add: "Add an area", fields: [{ k: "k", label: "Name", type: "text" }, { k: "w", label: "Weighting (e.g. 16%)", type: "text" }, { k: "d", label: "One line on what it means", type: "text" }, { k: "need", label: "Level the role needs (1 to 5)", type: "number" }] }], after, "These also set the columns and target row on the shortlist.");
