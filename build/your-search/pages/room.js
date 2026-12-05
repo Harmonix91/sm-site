@@ -109,7 +109,7 @@ async function draw() {
   return seen;
 }
 
-await Y.shell(c, { back: { href: ROOT + "client/", label: "All searches" }, crumb: `${esc(c.client.name)} · <b>Search room</b>` });
+await Y.shell(c, { back: { href: ROOT + "client/", label: "All searches" }, crumb: Y.crumbFor(c, "Search room") });
 await draw();
 Y.markSeen(c);
 })();

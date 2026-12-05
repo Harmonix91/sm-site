@@ -153,3 +153,12 @@ a.tile:hover{box-shadow:0 14px 34px rgba(18,48,62,.12);transform:translateY(-1px
 
 /* Page name above the band, matching the tile you clicked */
 .pagetitle{font-size:34px;line-height:1.15;font-weight:700;color:var(--brand-ink);letter-spacing:-.01em;margin:6px 0 -6px}
+
+/* Page tabs in the top bar */
+.ptabs{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.ptab{display:inline-flex;align-items:center;gap:5px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}
+.ptab:hover{background:var(--tint);color:var(--ink)}
+.ptab.on{color:var(--brand-ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--brand);border-radius:9px 9px 0 0}
+.ptab.off{color:var(--mut);opacity:.6;cursor:default}
+.ptab.off:hover{background:none}
+.ptab svg{width:12px;height:12px}
