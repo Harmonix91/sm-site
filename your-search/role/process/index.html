@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612051214">
+<link rel="stylesheet" href="/your-search/app.css?v=202612051240">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612051214"></script>
-<script src="/your-search/app.js?v=202612051214"></script>
+<script src="/your-search/portal.js?v=202612051240"></script>
+<script src="/your-search/app.js?v=202612051240"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -50,7 +50,7 @@ async function draw() {
     ${P.quiet_note ? `<p class="small muted">${esc(P.quiet_note)}</p>` : ""}
   </section>
   <section class="card"><div class="hd"><h2>How the search runs</h2><span style="display:flex;gap:6px">${Y.editBtn(c, "phases")}${Y.commentBtn("How the search runs")}</span></div>
-    <div class="g4">${(P.phases || []).map((p) => { const s = STATUS[p.status] || STATUS.next; return `<div style="border:${p.status === "now" ? "2px solid var(--accent)" : "1px solid var(--line)"};border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${esc(p.k)}</b><span class="chip ${s[1]}">${s[0]}</span></div><div class="small muted">${esc(p.when || "")}</div><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:3px">${(p.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`; }).join("")}</div></section>
+    <div class="g4">${(P.phases || []).map((p) => { const s = STATUS[p.status] || STATUS.next; return `<div style="${p.status === "now" ? "border:2px solid var(--accent);background:#fff" : "border:2px solid transparent;background:var(--tint)"};border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${esc(p.k)}</b><span class="chip ${s[1]}">${s[0]}</span></div><div class="small muted">${esc(p.when || "")}</div><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:3px">${(p.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`; }).join("")}</div></section>
   <div class="cols">
     <section class="card"><div class="hd"><h2>Agreed actions</h2><span style="display:flex;gap:8px;align-items:center"><span class="small muted">${open} open</span>${Y.editBtn(c, "actions")}</span></div>
       <div>${(acts || []).map((a) => { const done = a.status === "Done"; return `<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)"><span style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;${done ? "background:var(--ok);color:#fff" : "border:2px solid #B7C7CD"}">${done ? "✓" : ""}</span><div><div style="font-size:13.5px;${done ? "color:var(--mut);text-decoration:line-through" : "font-weight:500"}">${esc(a.action)}</div><div class="small muted">${esc(a.owner || "")}</div></div><span class="chip ${done ? "ok" : a.status === "In progress" ? "brand" : "acc"}">${esc(a.status || "Open")}</span></div>`; }).join("") || `<p class="muted">No actions yet.</p>`}</div>

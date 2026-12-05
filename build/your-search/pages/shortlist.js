@@ -9,7 +9,7 @@ document.title = "Shortlist | " + c.search.title;
 await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Shortlist"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!Y.pageOpen(c, "shortlist")) return Y.showLocked(c, "The shortlist");
 
-const DEC = { interview: ["Interview", "#2B8A3E", "#E3F1E6"], hold: ["Hold", "#9A6700", "#FFF4DB"], no: ["Not for us", "#5E7680", "#F3F5F6"] };
+const DEC = { interview: ["Interview", "#1E6B2F", "#E3F1E6"], hold: ["Hold", "#8A6000", "#FFF4DB"], no: ["Not for us", "#4F6670", "#F3F5F6"] };
 let cands = [], decs = [], members = [], profiles = [], view = "heat", openId = null, photos = {};
 
 async function load() {
@@ -54,7 +54,7 @@ function teamPill(t) {
   return `<span class="chip" style="${st}">${esc(t.label)}</span>`;
 }
 function teamDots(t) {
-  return `<span style="display:flex;gap:3px">${t.ppl.map((p) => { const d = p.v ? DEC[p.v] : null; return `<span title="${esc(p.name + ": " + (d ? d[0] : "not yet"))}" style="width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;${d ? `background:${d[2]};color:${d[1]};border:1.5px solid ${d[1]}` : "background:#fff;color:#9FB7C0;border:1.5px dashed #B7C7CD"}">${esc(Y.initials(p.name))}</span>`; }).join("")}</span>`;
+  return `<span style="display:flex;gap:3px">${t.ppl.map((p) => { const d = p.v ? DEC[p.v] : null; return `<span title="${esc(p.name + ": " + (d ? d[0] : "not yet"))}" style="width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;${d ? `background:${d[2]};color:${d[1]};border:1.5px solid ${d[1]}` : "background:#fff;color:var(--mut);border:1.5px dashed #94A9B2"}">${esc(Y.initials(p.name))}</span>`; }).join("")}</span>`;
 }
 
 function draw() {
@@ -76,7 +76,7 @@ function draw() {
     const m = /£(\d+)k/.exec(x.package || ""); const over = bh && m && +m[1] > bh; const longN = /6/.test(x.notice || "");
     const cells = view === "heat" ? (x.scores || []).map((v) => { const h = heat(+v); return `<td><div class="cell" style="background:${h.bg};color:${h.fg}">${esc(v)}</div></td>`; }).join("") + `<td style="text-align:right;padding:4px 8px"><b style="font-size:18px">${total(x)}</b></td>`
       : `<td colspan="${C.length + 1}"><div style="display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center"><div style="display:flex;height:30px;border-radius:8px;overflow:hidden;background:#F3F5F6;border:1px solid #E3E9EB">${(x.scores || []).map((v, j) => `<span title="${esc((C[j] || "") + ": " + v)}" style="width:${(v / (C.length * 5) * 100).toFixed(2)}%;background:${SEG[j % SEG.length]};border-right:1px solid #fff"></span>`).join("")}</div><b style="font-size:18px;text-align:right">${total(x)}</b></div></td>`;
-    return `<tr class="cr" data-open="${esc(x.id)}"><td style="padding:8px 8px 8px 0"><div style="display:flex;align-items:center;gap:10px"><b style="width:16px;text-align:right;font-size:15px;color:var(--brand-ink)">${i + 1}</b>${avatar(x, 34)}<span style="line-height:1.3"><b style="display:block">${esc(x.full_name)}</b><span style="display:block;font-size:11px;color:#2C424D">${esc(x.role_title || "")}</span><span style="display:block;font-size:11px;color:#2C424D">${esc(x.company || "")}</span>${x.location ? `<span style="display:flex;align-items:center;gap:3px;font-size:11px;color:#6B8590">${Y.ICON.pin}${esc(x.location)}</span>` : ""}</span></div></td>${cells}
+    return `<tr class="cr" data-open="${esc(x.id)}"><td style="padding:8px 8px 8px 0"><div style="display:flex;align-items:center;gap:10px"><b style="width:16px;text-align:right;font-size:15px;color:var(--brand-ink)">${i + 1}</b>${avatar(x, 34)}<span style="line-height:1.3"><b style="display:block">${esc(x.full_name)}</b><span style="display:block;font-size:11px;color:#2C424D">${esc(x.role_title || "")}</span><span style="display:block;font-size:11px;color:#2C424D">${esc(x.company || "")}</span>${x.location ? `<span style="display:flex;align-items:center;gap:3px;font-size:11px;color:var(--mut)">${Y.ICON.pin}${esc(x.location)}</span>` : ""}</span></div></td>${cells}
       <td style="padding:4px 8px;font-size:12px;white-space:nowrap;${over ? "color:#A33A12;font-weight:600" : ""}">${esc(x.package || "")}</td><td style="padding:4px 8px;font-size:12px;white-space:nowrap;${longN ? "color:#A33A12;font-weight:600" : ""}">${esc(x.notice || "")}</td>
       <td style="padding:4px 8px"><div style="display:grid;gap:5px;justify-items:start">${teamPill(t)}${teamDots(t)}</div></td><td style="text-align:right;padding:4px 0 4px 4px"><button type="button" class="b sm" data-open="${esc(x.id)}">View →</button></td></tr>`;
   };

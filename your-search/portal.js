@@ -46,7 +46,7 @@
     if (a) {
       r.setProperty("--accent", toHex(a));
       r.setProperty("--on-accent", contrast(a, WHITE) < 3 ? toHex(INK) : "#FFFFFF");
-      r.setProperty("--accent-ink", toHex(darkenUntil(a, WHITE, 4.5)));
+      r.setProperty("--accent-ink", toHex(darkenUntil(a, WHITE, 5.2)));
     }
   }
 
