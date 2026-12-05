@@ -83,11 +83,13 @@
 
   /* ---------- Page shell ---------- */
   async function shell(c, o) {
-    const back = o.back ? `<a class="b" href="${esc(o.back.href)}">← ${esc(o.back.label)}</a>` : "";
+    // With page tabs showing, "Search room" is a tab, so its back button is not needed
+    const tabs = (o.crumb || "").includes('class="ptabs"');
+    const back = o.back && !(tabs && o.back.label === "Search room") ? `<a class="b" href="${esc(o.back.href)}">← ${esc(o.back.label)}</a>` : "";
     let mono = "";
     if (c.client) {
       const url = await logoUrl(c.client);
-      mono = `<span class="mono" aria-hidden="true">${url ? `<img src="${esc(url)}" alt="">` : esc(initials(c.client.name))}</span>`;
+      mono = `<span class="mono" aria-hidden="true" title="${esc(c.client.name + (c.search ? " · " + c.search.title : ""))}">${url ? `<img src="${esc(url)}" alt="">` : esc(initials(c.client.name))}</span>`;
     }
     const menu = `<div class="me"><button type="button" id="mebtn" aria-haspopup="true" aria-expanded="false" aria-label="Account: ${esc(c.name)}">${esc(initials(c.name))}</button>
       <div class="menu" id="memenu" hidden><div class="who"><b>${esc(c.name)}</b>${esc(c.user.email || "")}</div>
@@ -105,7 +107,18 @@
     if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); location.reload(); });
   }
 
-  const crumbFor = (c, here) => `${esc(c.client ? c.client.name : "")} · ${esc(c.search ? c.search.title : "")}${here ? ` · <b>${esc(here)}</b>` : ""}`;
+  // Page tabs across the top bar: one click to any page, the current one underlined.
+  // Pages not open yet show greyed with a padlock; Our Agreement only for company admins.
+  const TABS = [["room", "Search room"], ["brief", "The Brief"], ["process", "The Process"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["agreement", "Our Agreement"]];
+  const crumbFor = (c, here) => {
+    if (!c.search) return `<b>${esc(here || "")}</b>`;
+    const items = TABS.filter(([k]) => k !== "agreement" || c.isAdmin).map(([k, label]) => {
+      const cur = label === here;
+      if (k !== "room" && !pageOpen(c, k)) return `<span class="ptab off" title="Not open yet">${ICON.lock}${esc(label)}</span>`;
+      return `<a class="ptab${cur ? " on" : ""}" href="${esc(searchUrl(c, k === "room" ? "" : k))}"${cur ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+    }).join("");
+    return `<nav class="ptabs" aria-label="Pages in this search">${items}</nav>`;
+  };
   const searchUrl = (c, sub) => `${ROOT}role/${sub ? sub + "/" : ""}?id=${encodeURIComponent(c.search.id)}`;
 
   function showError(msg) {

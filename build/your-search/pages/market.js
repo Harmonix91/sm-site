@@ -6,7 +6,7 @@ const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
 if (c.error) { await Y.shell(c, { back: back(), crumb: "Market Intelligence" }); return Y.showError(c.error); }
 document.title = "Market Intelligence | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>${Y.pageOpen(c, "shortlist") ? `<a class="b acc" href="${esc(Y.searchUrl(c, "shortlist"))}">Go to the shortlist →</a>` : ""}` });
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "Market Intelligence");
 
 const mix = (p) => `color-mix(in srgb,var(--brand) ${p}%,#fff)`;

@@ -6,7 +6,7 @@ const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
 if (c.error) { await Y.shell(c, { back: back(), crumb: "The Brief" }); return Y.showError(c.error); }
 document.title = "The Brief | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Brief"), actions: `<button type="button" class="b line" data-jd>View the full job description</button>${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Brief"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!Y.pageOpen(c, "brief")) return Y.showLocked(c, "The Brief");
 
 const TAGC = (t) => /essential/i.test(t) ? "acc" : /learn/i.test(t) ? "" : "brand";
