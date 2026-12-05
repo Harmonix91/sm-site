@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052138">
+<link rel="stylesheet" href="/your-search/app.css?v=202612052139">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052138"></script>
-<script src="/your-search/app.js?v=202612052138"></script>
+<script src="/your-search/portal.js?v=202612052139"></script>
+<script src="/your-search/app.js?v=202612052139"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -73,7 +73,7 @@ function draw() {
   const G = groups().map((g) => ({ ...g, st: g.cos.flatMap((x) => x.st) })).sort((a, b) => b.st.length - a.st.length);
   const all = G.flatMap((g) => g.st), N = count(all);
   const atLeast = (k) => all.filter((x) => RANK[x] >= RANK[k]).length;
-  const autoTake = all.length ? `${all.length} people mapped${G.length > 1 ? " across " + G.length + " sectors" : ""}.${atLeast("presented") ? ` ${atLeast("presented")} presented from ${atLeast("spoken")} conversations.` : ""}` : "";
+  const autoTake = all.length ? `${all.length} people mapped.${atLeast("presented") ? ` ${atLeast("presented")} presented from ${atLeast("spoken")} conversations.` : ""}` : "";
   const max = Math.max(1, ...G.map((g) => g.st.length));
   const R = M.reasons || [];
   // Pay: one overall range with the budget and the median

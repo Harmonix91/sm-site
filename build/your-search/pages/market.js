@@ -55,7 +55,7 @@ function draw() {
   const G = groups().map((g) => ({ ...g, st: g.cos.flatMap((x) => x.st) })).sort((a, b) => b.st.length - a.st.length);
   const all = G.flatMap((g) => g.st), N = count(all);
   const atLeast = (k) => all.filter((x) => RANK[x] >= RANK[k]).length;
-  const autoTake = all.length ? `${all.length} people mapped${G.length > 1 ? " across " + G.length + " sectors" : ""}.${atLeast("presented") ? ` ${atLeast("presented")} presented from ${atLeast("spoken")} conversations.` : ""}` : "";
+  const autoTake = all.length ? `${all.length} people mapped.${atLeast("presented") ? ` ${atLeast("presented")} presented from ${atLeast("spoken")} conversations.` : ""}` : "";
   const max = Math.max(1, ...G.map((g) => g.st.length));
   const R = M.reasons || [];
   // Pay: one overall range with the budget and the median
