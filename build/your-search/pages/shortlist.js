@@ -82,6 +82,7 @@ function draw() {
   };
   const seg = C.map((k, j) => `<span style="white-space:nowrap"><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[j % SEG.length]};margin-right:5px;vertical-align:-1px"></i>${esc(k)}</span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "shortlist")}
+  <h1 class="pagetitle">Shortlist</h1>
   <section class="band" style="grid-template-columns:minmax(0,1fr)">
     <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Our recommendation</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(headline)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ""}</div>
   </section>

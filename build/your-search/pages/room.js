@@ -7,12 +7,12 @@ if (c.error) { await Y.shell(c, { back: { href: ROOT + "client/", label: "All se
 document.title = c.search.title + " | Search room";
 
 const TILES = [
-  ["brief", "The brief", "brief", "The role, the package and how we assess.", "Read the brief"],
-  ["process", "The process", "process", "How the search runs, and the key dates.", "See the plan"],
-  ["candidate", "Candidate briefing", null, "What candidates see about you and the role.", "Preview"],
-  ["market", "Market intelligence", "market", "Who we mapped, what they earn, how they see you.", "Explore"],
+  ["brief", "The Brief", "brief", "The role, the package and how we assess.", "Read the brief"],
+  ["process", "The Process", "process", "How the search runs, and the key dates.", "See the plan"],
+  ["candidate", "Candidate Briefing", null, "What candidates see about you and the role.", "Preview"],
+  ["market", "Market Intelligence", "market", "Who we mapped, what they earn, how they see you.", "Explore"],
   ["shortlist", "Shortlist", "shortlist", "Who we recommend, and your decisions.", "Open shortlist"],
-  ["interviews", "Client interviews", null, "Your feedback, through to offer.", "Open"]
+  ["interviews", "Client Interviews", null, "Your feedback, through to offer.", "Open"]
 ];
 // Default tile pictures for every search. A picture set in a search's edit view replaces these.
 const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", candidate: "/your-search/img/candidate.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
@@ -32,7 +32,7 @@ async function draw() {
   const seen = seenRow ? new Date(seenRow.seen_at) : null;
   const ids = await Y.staffIds();
   const candName = Object.fromEntries((cands || []).map((x) => [x.id, x.full_name]));
-  const PAGE_LABEL = { room: "Search room", brief: "The brief", process: "The process", market: "Market intelligence", shortlist: "Shortlist", agreement: "Our agreement", candidate: "Candidate briefing", interviews: "Client interviews" };
+  const PAGE_LABEL = { room: "Search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "Shortlist", agreement: "Our agreement", candidate: "Candidate Briefing", interviews: "Client Interviews" };
   const PAGE_URL = (p) => (p === "room" ? Y.searchUrl(c) : Y.searchUrl(c, p));
 
   // What's new since the last visit
@@ -102,7 +102,7 @@ async function draw() {
   Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
     title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",
-    fields: [["brief", "The brief"], ["process", "The process"], ["candidate", "Candidate briefing"], ["market", "Market intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
+    fields: [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Briefing"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
     value: Object.assign({}, c.search.page_access, { _stage: String(c.search.stage || 0) }),
     onSave: async (v) => { const st = parseInt(v._stage, 10) || 0; delete v._stage; const { error } = await sb.from("searches").update({ page_access: v, stage: st }).eq("id", c.search.id); if (error) throw error; c.search.page_access = v; c.search.stage = st; draw(); }
   }));

@@ -4,10 +4,10 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "The process" }); return Y.showError(c.error); }
-document.title = "The process | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The process"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
-if (!Y.pageOpen(c, "process")) return Y.showLocked(c, "The process");
+if (c.error) { await Y.shell(c, { back: back(), crumb: "The Process" }); return Y.showError(c.error); }
+document.title = "The Process | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Process"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (!Y.pageOpen(c, "process")) return Y.showLocked(c, "The Process");
 
 const KIND = { us: ["var(--brand)", "#fff", "var(--brand)"], leep: ["var(--accent)", "var(--on-accent)", "var(--accent)"], report: ["#fff", "var(--accent-ink)", "#E0A47A"] };
 
@@ -21,8 +21,9 @@ async function draw() {
   const gantt = (P.gantt || []).map((g) => { const k = KIND[g.kind] || KIND.us; return `<span style="grid-column:1;padding:7px 0">${esc(g.label)}</span><span style="grid-column:${(+g.from || 0) + 2} / ${(+g.to || 1) + 2};height:28px;border-radius:7px;background:${k[0]};color:${k[1]};border:1px solid ${k[2]};font-size:11.5px;font-weight:600;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden">${esc(g.text || "")}</span>`; }).join("");
   const open = (acts || []).filter((a) => a.status !== "Done").length;
   main.innerHTML = `${Y.exampleBanner(c, "process")}
+  <h1 class="pagetitle">The Process</h1>
   <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">The process</span>${P.status ? `<span class="pill">${esc(P.status)}</span>` : ""}${Y.editBtn(c, "top")}</div>
+    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${P.status ? `<span class="pill">${esc(P.status)}</span>` : ""}${Y.editBtn(c, "top")}</div>
       <h1>${esc(P.headline || "")}</h1><p class="sub">${esc(P.sub || "")}</p></div>
   </section>
   <section class="card">
@@ -56,5 +57,5 @@ Y.onEdit("actions", async () => {
   });
 });
 await draw();
-Y.initDiscuss(c, "process", "The process");
+Y.initDiscuss(c, "process", "The Process");
 })();

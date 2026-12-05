@@ -4,11 +4,11 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "Our agreement" }); return Y.showError(c.error); }
-document.title = "Our agreement | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Our agreement"), actions: `<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (c.error) { await Y.shell(c, { back: back(), crumb: "Our Agreement" }); return Y.showError(c.error); }
+document.title = "Our Agreement | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Our Agreement"), actions: `<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!c.isAdmin) { main.innerHTML = `<div class="locked"><span class="chip">${Y.ICON.lock} Company admins only</span><h1>This page is for company admins</h1><p class="muted">Ask your company admin if you need to see the terms of this search.</p><a class="b" href="${esc(Y.searchUrl(c))}">Back to the search room</a></div>`; return; }
-if (!Y.pageOpen(c, "agreement")) return Y.showLocked(c, "Our agreement");
+if (!Y.pageOpen(c, "agreement")) return Y.showLocked(c, "Our Agreement");
 
 const ST = { paid: ["Paid", "ok", "var(--ok)"], due: ["Due next", "acc", "var(--accent)"], later: ["Later", "", "#EEF2F3"] };
 let A = {}, seers = [];
@@ -27,9 +27,10 @@ async function load() {
 async function draw() {
   const docs = await Promise.all((A.docs || []).map(async (d) => ({ ...d })));
   main.innerHTML = `
+  <h1 class="pagetitle">Our Agreement</h1>
   <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">Our agreement</span><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
-      <h1>${esc(A.title || "Our agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
+    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
+      <h1>${esc(A.title || "Our Agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
   </section>
   <div class="cols">
     <div class="stack">
@@ -59,5 +60,5 @@ ed("docs", "Documents", [{ k: "docs", label: "Documents", type: "items", add: "A
 
 await load();
 await draw();
-Y.initDiscuss(c, "agreement", "Our agreement");
+Y.initDiscuss(c, "agreement", "Our Agreement");
 })();

@@ -150,3 +150,6 @@ a.tile:hover{box-shadow:0 14px 34px rgba(18,48,62,.12);transform:translateY(-1px
 /* Comment buttons: icon only until you point at the section */
 .cmt .cl{display:none}
 .card:hover .cmt .cl,.cmt:focus-visible .cl{display:inline}
+
+/* Page name above the band, matching the tile you clicked */
+.pagetitle{font-size:34px;line-height:1.15;font-weight:700;color:var(--brand-ink);letter-spacing:-.01em;margin:6px 0 -6px}

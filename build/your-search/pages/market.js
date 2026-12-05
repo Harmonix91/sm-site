@@ -4,10 +4,10 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "Market intelligence" }); return Y.showError(c.error); }
-document.title = "Market intelligence | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>${Y.pageOpen(c, "shortlist") ? `<a class="b acc" href="${esc(Y.searchUrl(c, "shortlist"))}">Go to the shortlist →</a>` : ""}` });
-if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "Market intelligence");
+if (c.error) { await Y.shell(c, { back: back(), crumb: "Market Intelligence" }); return Y.showError(c.error); }
+document.title = "Market Intelligence | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>${Y.pageOpen(c, "shortlist") ? `<a class="b acc" href="${esc(Y.searchUrl(c, "shortlist"))}">Go to the shortlist →</a>` : ""}` });
+if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "Market Intelligence");
 
 const mix = (p) => `color-mix(in srgb,var(--brand) ${p}%,#fff)`;
 const STG = [
@@ -50,8 +50,9 @@ function draw() {
   const TABS = [["overview", "Overview", "Who we found and how far they got", ""], ["map", "Market map", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], ["pay", "Salary survey", "What the market pays", "From the people we spoke to: base salary, bonus and notice."], ["brand", "Brand perception", "What the market thinks of " + c.client.name, "Gathered in every conversation, using the same questions."]];
   const cur = TABS.find((t) => t[0] === tab) || TABS[0];
   main.innerHTML = `${Y.exampleBanner(c, "market")}
+  <h1 class="pagetitle">Market Intelligence</h1>
   <section class="band" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)">
-    <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Market intelligence</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(M.headline || all.length + " people mapped")}</h1></div>
+    <div><div style="display:flex;gap:10px;align-items:center">${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(M.headline || all.length + " people mapped")}</h1></div>
     <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">${funnel}</div>
   </section>
   <section class="card" style="min-height:760px">
@@ -139,5 +140,5 @@ Y.editPages(c, "brand", "Brand perception", "market.brand", [{ k: "aware_pct", l
 
 await load();
 draw();
-Y.initDiscuss(c, "market", "Market intelligence");
+Y.initDiscuss(c, "market", "Market Intelligence");
 })();
