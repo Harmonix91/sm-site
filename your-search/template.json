@@ -55,33 +55,6 @@
     "Leep has grown quickly and the Board wants independent assurance that keeps pace. Until now, audit work has been bought in project by project. This is the first in-house role: someone to set up a risk-based audit plan across the whole business, run the audits themselves, and report to the Audit Committee every six months.",
     "It is a builder’s job. There is no team to inherit, and the person will shape what assurance looks like at Leep for years to come."
    ],
-   "heard_title": "What Vicky and Alison told us",
-   "heard": [
-    {
-     "b": "A function to build, not inherit.",
-     "t": "Build it, run it, keep it lean."
-    },
-    {
-     "b": "From the weeds to the stars.",
-     "t": "Writes the strategy and does the testing."
-    },
-    {
-     "b": "Method over familiarity.",
-     "t": "A logical approach to an unfamiliar audit."
-    },
-    {
-     "b": "Presence in front of the Board.",
-     "t": "Where earlier candidates fell short."
-    },
-    {
-     "b": "Relationships without going soft.",
-     "t": "Puts people at ease, still holds them to account."
-    },
-    {
-     "b": "Water quality can be taught.",
-     "t": "The sampling manager can train them."
-    }
-   ],
    "success": [
     {
      "when": "First 90 days",
@@ -143,15 +116,18 @@
    "prio": [
     {
      "t": "Business-wide, risk-based internal audit",
-     "tag": "Essential"
+     "tag": "Essential",
+     "d": "From the weeds to the stars: writes the strategy and does the testing. A logical approach to an unfamiliar audit."
     },
     {
      "t": "Credibility in front of the Board",
-     "tag": "Essential"
+     "tag": "Essential",
+     "d": "Where earlier candidates fell short."
     },
     {
      "t": "Drive to build and run a function alone",
-     "tag": "Essential"
+     "tag": "Essential",
+     "d": "A function to build, not inherit: run it, keep it lean. Puts people at ease, still holds them to account."
     },
     {
      "t": "A regulated environment",
@@ -159,7 +135,8 @@
     },
     {
      "t": "Quality and document governance",
-     "tag": "Learnable"
+     "tag": "Learnable",
+     "d": "Water quality can be taught: the sampling manager can train them."
     }
    ],
    "people": [
