@@ -381,7 +381,7 @@
    ]
   },
   "market": {
-   "headline": "90 people mapped across six sectors",
+   "headline": "",
    "sectors": [
     {
      "name": "Water utilities",
@@ -576,7 +576,8 @@
       "pct": 16
      }
     ],
-    "note": "Your £70k to £90k band sits across the middle of the market, so most people we spoke to are affordable. The strongest utility and energy candidates are at the top of it. Flexing to £95k for an exceptional candidate would keep the best of them in reach."
+    "note": "Your £70k to £90k band sits across the middle of the market, so most people we spoke to are affordable. The strongest utility and energy candidates are at the top of it. Flexing to £95k for an exceptional candidate would keep the best of them in reach.",
+    "take": "Median £79k. Your £70k to £90k band sits in the middle."
    },
    "brand": {
     "aware_pct": 68,
@@ -639,8 +640,10 @@
      "Lead with the chance to build the function. It was the strongest pull for the people Leep most wants.",
      "Put a clear path to Head of Audit in the candidate briefing. It answers the most common worry.",
      "Tell the regulated-business story to financial services candidates, who know little about Leep."
-    ]
-   }
+    ],
+    "take": "68% knew Leep. The chance to build a function is the big pull."
+   },
+   "where_take": "Water and energy gave us four of the six."
   },
   "shortlist": {
    "headline": "",

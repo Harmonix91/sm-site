@@ -17,7 +17,7 @@ const STG = [
 const RANK = Object.fromEntries(STG.map((s, i) => [s[0], i]));
 const SAMPLE = { R: "recommended", P: "presented", E: "assessed", S: "spoken", A: "approached", M: "mapped" };
 const FIT = { top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
-let tab = new URLSearchParams(location.search).get("tab") || "overview", filter = 0, fit = "all", q = "";
+let pop = new URLSearchParams(location.search).get("tab") || "", fit = "all", q = "";
 let people = [], salaries = [], exampleDots = false;
 
 async function load() {
@@ -40,41 +40,73 @@ function groups() {
   return (M.sectors || []).map((s) => ({ name: s.name, cos: (s.cos || []).map(([n, code]) => ({ name: n, st: String(code).split("").map((k) => SAMPLE[k] || "mapped") })) }));
 }
 
+// Stage colours for the bars, furthest stage first
+const SEG = { recommended: "var(--accent)", presented: "color-mix(in srgb,var(--accent) 55%,#fff)", assessed: "var(--brand)", spoken: mix(62), approached: "#9FB7C0", mapped: "#D5DFE2" };
+const ORDER = ["recommended", "presented", "assessed", "spoken", "approached", "mapped"];
+const LBL = Object.fromEntries(STG.map(([k, l]) => [k, l]));
+const count = (list) => { const n = {}; list.forEach((x) => { n[x] = (n[x] || 0) + 1; }); return n; };
+const bar = (n, total, h) => `<div style="display:flex;height:${h}px;border-radius:${h / 2}px;overflow:hidden;background:#EEF2F3">${ORDER.map((k) => n[k] ? `<span title="${esc(LBL[k])}: ${n[k]}" style="width:${(n[k] / total * 100).toFixed(2)}%;background:${SEG[k]}"></span>` : "").join("")}</div>`;
+const legend = (n) => `<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)">${ORDER.filter((k) => n[k]).map((k) => `<span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[k]};margin-right:6px;vertical-align:-1px"></i>${esc(LBL[k])} ${n[k]}</span>`).join("")}</div>`;
+// Section heading: a small label with a one-line takeaway, or just a heading when there is no takeaway yet
+const head = (label, take, edit, open) => `<div class="hd" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;flex:1">${take ? `<div class="small muted" style="font-weight:500">${esc(label)}</div><div style="font-size:19px;font-weight:600;line-height:1.35;margin-top:2px">${esc(take)}</div>` : `<h2>${esc(label)}</h2>`}</div><span style="display:flex;gap:6px;align-items:center;flex:none">${edit || ""}${open ? `<button type="button" class="b" data-pop="${open[0]}">${esc(open[1])} →</button>` : ""}</span></div>`;
+
 function draw() {
-  const M = c.pages.market || {};
-  const G = groups();
-  const all = G.flatMap((g) => g.cos.flatMap((x) => x.st));
-  const atLeast = (r) => all.filter((s) => RANK[s] >= r).length;
-  const fun = STG.map((s, i) => [i, i === 0 ? all.length : atLeast(i), i === 0 ? "mapped" : s[1].toLowerCase()]);
-  const funnel = fun.map(([i, n, l]) => `<button type="button" data-f="${i}" aria-pressed="${filter === i && tab === "overview"}" style="font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:12px 12px 10px;background:rgba(255,255,255,${filter === i && tab === "overview" ? ".28" : (0.06 + i * 0.04).toFixed(2)});border:${filter === i && tab === "overview" ? "2px solid #fff" : "1px solid rgba(255,255,255,.25)"}"><div style="font-size:26px;font-weight:600">${n}</div><div style="font-size:11px;opacity:.9">${esc(l)}</div></button>`).join("");
-  const TABS = [["overview", "Overview", "Who we found and how far they got", ""], ["map", "Market map", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], ["pay", "Salary survey", "What the market pays", "From the people we spoke to: base salary, bonus and notice."], ["brand", "Brand perception", "What the market thinks of " + c.client.name, "Gathered in every conversation, using the same questions."]];
-  const cur = TABS.find((t) => t[0] === tab) || TABS[0];
+  const M = c.pages.market || {}, P = M.pay || {}, B = M.brand || {};
+  const G = groups().map((g) => ({ ...g, st: g.cos.flatMap((x) => x.st) })).sort((a, b) => b.st.length - a.st.length);
+  const all = G.flatMap((g) => g.st), N = count(all);
+  const atLeast = (k) => all.filter((x) => RANK[x] >= RANK[k]).length;
+  const autoTake = all.length ? `${all.length} people mapped${G.length > 1 ? " across " + G.length + " sectors" : ""}.${atLeast("presented") ? ` ${atLeast("presented")} presented from ${atLeast("spoken")} conversations.` : ""}` : "";
+  const max = Math.max(1, ...G.map((g) => g.st.length));
+  const R = M.reasons || [];
+  // Pay: one overall range with the budget and the median
+  const rows = P.rows || [];
+  const lo = rows.length ? Math.min(...rows.map((r) => +r.lo)) : 0, hi = rows.length ? Math.max(...rows.map((r) => +r.hi)) : 0;
+  const wsum = rows.reduce((t, r) => t + (+r.n || 1), 0), med = rows.length ? rows.reduce((t, r) => t + r.med * (+r.n || 1), 0) / wsum : 0;
+  const pos = (v) => hi > lo ? Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)) : 0;
+  const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
+  const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
   main.innerHTML = `${Y.exampleBanner(c, "market")}
   <h1 class="pagetitle">Market Intelligence</h1>
-  <section class="band" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)">
-    <div><div style="display:flex;gap:10px;align-items:center">${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(M.headline || all.length + " people mapped")}</h1></div>
-    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">${funnel}</div>
-  </section>
-  <section class="card" style="min-height:760px">
-    <div class="hd"><div><h2>${esc(cur[2])}</h2>${cur[3] ? `<p class="small muted">${esc(cur[3])}</p>` : ""}</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${Y.commentBtn(cur[1])}<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(l)}</button>`).join("")}</div></div></div>
-    ${tab === "overview" ? overview(G, M) : tab === "map" ? mapTab() : tab === "pay" ? payTab(M.pay || {}) : brandTab(M.brand || {})}
-  </section>`;
+  ${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example figures. Set each person’s stage in “See all” and the page fills in with the real picture. Clients see the real picture.</div>` : ""}
+  <section class="card">${head("The search so far", M.headline || autoTake, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length || all.length} people`])}
+    ${all.length ? `<div style="margin-top:6px">${bar(N, all.length, 22)}</div>${legend(N)}` : `<p class="muted">Nobody mapped yet.</p>`}</section>
+  <div class="cols" style="align-items:stretch">
+    <section class="card">${head("Where we looked", M.where_take, Y.editBtn(c, "where") + Y.commentBtn("Where we looked"))}
+      <div style="display:grid;gap:4px">${G.map((g) => { const n = count(g.st); return `<div style="display:grid;grid-template-columns:190px minmax(0,1fr) 34px;gap:16px;align-items:center;padding:7px 0"><b style="font-size:13.5px">${esc(g.name)}</b><div style="width:${(g.st.length / max * 100).toFixed(1)}%">${bar(n, g.st.length, 14)}</div><span class="small muted" style="text-align:right">${g.st.length}</span></div>`; }).join("")}</div>
+      ${M.origin ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin)}</p>` : ""}</section>
+    <section class="card">${head("Why people said no", M.reasons_title, Y.editBtn(c, "reasons") + Y.commentBtn("Why people said no"))}
+      <div style="display:grid;gap:10px">${R.map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding-bottom:10px;border-bottom:1px solid var(--line)"><span>${esc(r.k)}</span><b>${esc(r.n)}</b></div>`).join("")}</div></section>
+  </div>
+  <div class="cols" style="align-items:stretch">
+    <section class="card">${head("What the market pays", P.take, Y.editBtn(c, "paytake") + Y.commentBtn("What the market pays"), ["pay", "Salary survey"])}
+      ${rows.length ? `<div style="position:relative;height:44px;margin-top:8px"><div style="position:absolute;top:18px;left:0;right:0;height:8px;background:#E6ECEE;border-radius:4px"></div>
+        ${P.budget_lo ? `<div title="Your budget" style="position:absolute;top:11px;height:22px;left:${pos(P.budget_lo).toFixed(1)}%;width:${(pos(P.budget_hi) - pos(P.budget_lo)).toFixed(1)}%;border:2px dashed var(--accent);border-radius:6px"></div>` : ""}
+        <div title="Median" style="position:absolute;top:8px;left:calc(${pos(med).toFixed(1)}% - 1.5px);width:3px;height:28px;background:var(--brand);border-radius:2px"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>£${esc(lo)}k lowest</span>${P.budget_lo ? `<span><i class="dot" style="width:16px;height:9px;border-radius:3px;border:2px dashed var(--accent);vertical-align:-1px;margin-right:6px"></i>Your budget £${esc(P.budget_lo)}k to £${esc(P.budget_hi)}k</span>` : ""}<span>£${esc(hi)}k highest</span></div>` : `<p class="muted">No salary survey yet.</p>`}</section>
+    <section class="card">${head("What they think of " + c.client.name, B.take, Y.editBtn(c, "brandtake") + Y.commentBtn("What they think of " + c.client.name), ["brand", "Brand perception"])}
+      ${tot ? `<div style="display:flex;height:20px;border-radius:10px;overflow:hidden;margin-top:8px">${sen.map(([, n, bg]) => n ? `<span style="width:${(n / tot * 100).toFixed(1)}%;background:${bg}"></span>` : "").join("")}</div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--soft);flex-wrap:wrap">${sen.map(([l, n, bg]) => `<span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${bg};margin-right:6px;vertical-align:-1px"></i>${l} ${n}</span>`).join("")}${B.aware_pct ? `<span style="margin-left:auto">${esc(B.aware_pct)}% had heard of ${esc(c.client.name)}</span>` : ""}</div>` : `<p class="muted">No brand feedback yet.</p>`}</section>
+  </div>`;
 }
 
-function overview(G, M) {
-  const legend = STG.map(([, l, st]) => `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i class="dot" style="${st}"></i>${esc(l)}</span>`).join("");
-  const cards = G.map((g) => {
-    let shown = 0, total = 0;
-    const cos = g.cos.map((co) => `<div style="display:grid;gap:6px;padding-top:10px;border-top:1px solid #E3E9EB"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="font-weight:500">${esc(co.name)}</span></div><div style="display:flex;flex-wrap:wrap;gap:5px">${co.st.map((s) => { const hit = RANK[s] >= filter; total++; if (hit) shown++; const d = STG[RANK[s]] || STG[0]; return `<i class="dot" title="${esc(d[1])}" style="${d[2]};opacity:${hit ? 1 : .15}"></i>`; }).join("")}</div></div>`).join("");
-    return `<div class="inner" style="padding:16px;display:grid;gap:12px;align-content:start"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px;color:var(--brand-ink)">${esc(g.name)}</b><span class="small muted"><b style="color:var(--ink)">${shown}</b>${filter ? ` of ${total}` : ""}</span></div>${cos}</div>`;
-  }).join("");
-  const R = M.reasons || [];
-  const max = Math.max(1, ...R.map((r) => r.n || 0));
-  return `${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example dots. Set each person’s stage in the Market map tab and this view fills in with the real picture. Clients see the real picture.</div>` : ""}<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);padding:10px 14px;background:#F8FAFA;border:1px solid var(--line);border-radius:12px"><b style="color:var(--brand-ink)">Each dot is one person, coloured by how far they got</b>${legend}${filter ? `<span style="flex:1"></span><button type="button" class="b sm" data-f="0">Show everyone ×</button>` : ""}</div>
-    <div class="g3">${cards || `<p class="muted">Nobody mapped yet.</p>`}</div>
-    <div class="g2" style="gap:14px"><div class="inner" style="padding:16px;display:grid;gap:10px"><div style="display:flex;justify-content:space-between"><b style="font-size:14px;color:var(--brand-ink)">${esc(M.reasons_title || "Why people ruled themselves out")}</b>${Y.editBtn(c, "reasons")}</div>${R.map((r) => `<div style="display:grid;grid-template-columns:200px minmax(0,1fr) 26px;gap:10px;align-items:center;font-size:12.5px"><span>${esc(r.k)}</span><div style="height:12px;border-radius:6px;background:#EEF2F3;overflow:hidden"><div style="height:100%;width:${(r.n / max * 100).toFixed(1)}%;background:var(--brand);border-radius:6px"></div></div><b style="text-align:right">${esc(r.n)}</b></div>`).join("")}</div>
-    <div class="inner" style="padding:16px;display:grid;gap:10px;align-content:start"><div style="display:flex;justify-content:space-between"><b style="font-size:14px;color:var(--brand-ink)">Where the shortlist came from</b>${Y.editBtn(c, "origin")}</div><p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin || "")}</p></div></div>`;
+// Pop-outs: the full detail for each section, sliding in from the right
+const POPS = { map: ["The search so far", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], pay: ["What the market pays", "Salary survey", "From the people we spoke to: base salary, bonus and notice."], brand: ["What they think of " + c.client.name, "Brand perception", "Gathered in every conversation, using the same questions."] };
+function openPop(kind) {
+  const d = POPS[kind]; if (!d) return;
+  const M = c.pages.market || {};
+  const keep = document.querySelector(".panel.pop .pb");
+  const top = keep ? keep.scrollTop : 0;
+  document.querySelectorAll(".scrim,.panel").forEach((n) => n.remove());
+  pop = kind;
+  const scrim = document.createElement("div"); scrim.className = "scrim";
+  const p = document.createElement("aside"); p.className = "panel wide pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", d[1]);
+  p.innerHTML = `<div class="ph" style="padding:22px 28px"><div style="flex:1;min-width:0"><div class="small muted" style="font-weight:500">${esc(d[0])}</div><div style="font-size:22px;font-weight:600">${esc(d[1])}</div><p class="small muted">${esc(d[2])}</p></div>${Y.commentBtn(d[1])}<button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="pb" style="padding:20px 28px 28px;gap:16px">${kind === "map" ? mapTab() : kind === "pay" ? payTab(M.pay || {}) : brandTab(M.brand || {})}</div>`;
+  document.body.append(scrim, p);
+  p.querySelector(".pb").scrollTop = top;
+  const close = () => { scrim.remove(); p.remove(); pop = ""; };
+  scrim.addEventListener("click", close);
+  p.querySelector("[data-close]").addEventListener("click", close);
 }
 
 function mapTab() {
@@ -118,27 +150,30 @@ function brandTab(B) {
   <div class="inner side-note" style="padding:18px;display:grid;gap:8px;align-content:start"><b style="font-size:14px">What we would suggest</b><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--soft)">${(B.suggest || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div></div>`;
 }
 
-main.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; draw(); }
-  const f = e.target.closest("[data-f]"); if (f) { filter = +f.dataset.f; tab = "overview"; draw(); }
-  const ft = e.target.closest("[data-fit]"); if (ft) { fit = ft.dataset.fit; draw(); }
+document.addEventListener("click", (e) => {
+  const o = e.target.closest("[data-pop]"); if (o) return openPop(o.dataset.pop);
+  const ft = e.target.closest(".pop [data-fit]"); if (ft) { fit = ft.dataset.fit; openPop("map"); }
 });
-main.addEventListener("input", (e) => { if (e.target.id === "mq") { q = e.target.value.toLowerCase(); const pos = e.target.selectionStart; draw(); const i = $("mq"); i.focus(); i.setSelectionRange(pos, pos); } });
-main.addEventListener("change", async (e) => {
+document.addEventListener("input", (e) => { if (e.target.id === "mq") { q = e.target.value.toLowerCase(); const at = e.target.selectionStart; openPop("map"); const i = $("mq"); i.focus(); i.setSelectionRange(at, at); } });
+document.addEventListener("change", async (e) => {
   const s = e.target.closest("[data-stage]"); if (!s) return;
   const { error } = await sb.from("search_profiles").update({ stage: s.value }).eq("id", s.dataset.stage);
   if (error) return alert("Could not save: " + error.message);
   const p = people.find((x) => x.id === s.dataset.stage); if (p) p.stage = s.value;
+  draw();
 });
 
-const after = () => draw();
-Y.editPages(c, "top", "Heading", "market", [{ k: "headline", label: "Headline", type: "text" }], after);
-Y.editPages(c, "reasons", "Why people ruled themselves out", "market", [{ k: "reasons_title", label: "Heading", type: "text" }, { k: "reasons", label: "Reasons", type: "items", add: "Add a reason", fields: [{ k: "k", label: "Reason", type: "text" }, { k: "n", label: "How many people", type: "number" }] }], after);
-Y.editPages(c, "origin", "Where the shortlist came from", "market", [{ k: "origin", label: "Note", type: "textarea" }], after);
+const after = () => { const was = pop; draw(); if (was) openPop(was); };
+Y.editPages(c, "top", "The search so far", "market", [{ k: "headline", label: "Takeaway line (leave blank to use the live counts)", type: "text" }], after);
+Y.editPages(c, "where", "Where we looked", "market", [{ k: "where_take", label: "Takeaway line", type: "text" }, { k: "origin", label: "Note under the sectors (optional)", type: "textarea" }], after);
+Y.editPages(c, "paytake", "What the market pays", "market.pay", [{ k: "take", label: "Takeaway line", type: "text" }], after);
+Y.editPages(c, "brandtake", "What they think of the client", "market.brand", [{ k: "take", label: "Takeaway line", type: "text" }], after);
+Y.editPages(c, "reasons", "Why people said no", "market", [{ k: "reasons_title", label: "Takeaway line", type: "text" }, { k: "reasons", label: "Reasons", type: "items", add: "Add a reason", fields: [{ k: "k", label: "Reason", type: "text" }, { k: "n", label: "How many people", type: "number" }] }], after);
 Y.editPages(c, "pay", "Salary survey", "market.pay", [{ k: "stats", label: "Headline figures", type: "items", add: "Add a figure", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Figure", type: "text" }, { k: "d", label: "Detail", type: "text" }] }, { k: "rows", label: "Groups (in £k)", type: "items", add: "Add a group", fields: [{ k: "k", label: "Group", type: "text" }, { k: "n", label: "People", type: "number" }, { k: "lo", label: "Lowest base", type: "number" }, { k: "med", label: "Median base", type: "number" }, { k: "hi", label: "Highest base", type: "number" }] }, { k: "budget_lo", label: "Budget from (£k)", type: "number" }, { k: "budget_hi", label: "Budget to (£k)", type: "number" }, { k: "scale_lo", label: "Chart starts at (£k)", type: "number" }, { k: "scale_hi", label: "Chart ends at (£k)", type: "number" }, { k: "notice", label: "Notice periods", type: "items", add: "Add a notice period", fields: [{ k: "k", label: "Notice", type: "text" }, { k: "pct", label: "Percentage", type: "number" }] }, { k: "note", label: "What this means", type: "textarea" }], after);
 Y.editPages(c, "brand", "Brand perception", "market.brand", [{ k: "aware_pct", label: "Awareness (%)", type: "number" }, { k: "aware_note", label: "Awareness note", type: "textarea" }, { k: "senti.pos", label: "Positive (people)", type: "number" }, { k: "senti.neu", label: "Neutral (people)", type: "number" }, { k: "senti.neg", label: "Negative (people)", type: "number" }, { k: "themes", label: "Themes", type: "items", add: "Add a theme", fields: [{ k: "k", label: "Theme", type: "text" }, { k: "n", label: "People who raised it", type: "number" }, { k: "tone", label: "Tone", type: "select", options: [["pos", "Positive"], ["neu", "Neutral"], ["neg", "A concern"]] }] }, { k: "quotes", label: "Quotes", type: "items", add: "Add a quote", fields: [{ k: "t", label: "What they said", type: "textarea" }, { k: "who", label: "Who (role and sector, no names)", type: "text" }, { k: "tone", label: "Tone", type: "select", options: [["pos", "Positive"], ["neu", "Neutral"], ["neg", "A concern"]] }] }, { k: "suggest", label: "What we would suggest", type: "lines" }], after);
 
 await load();
 draw();
+if (pop) openPop(pop);
 Y.initDiscuss(c, "market", "Market Intelligence");
 })();
