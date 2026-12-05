@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052049">
+<link rel="stylesheet" href="/your-search/app.css?v=202612052057">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052049"></script>
-<script src="/your-search/app.js?v=202612052049"></script>
+<script src="/your-search/portal.js?v=202612052057"></script>
+<script src="/your-search/app.js?v=202612052057"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -22,11 +22,11 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "Our agreement" }); return Y.showError(c.error); }
-document.title = "Our agreement | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Our agreement"), actions: `<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (c.error) { await Y.shell(c, { back: back(), crumb: "Our Agreement" }); return Y.showError(c.error); }
+document.title = "Our Agreement | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Our Agreement"), actions: `<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
 if (!c.isAdmin) { main.innerHTML = `<div class="locked"><span class="chip">${Y.ICON.lock} Company admins only</span><h1>This page is for company admins</h1><p class="muted">Ask your company admin if you need to see the terms of this search.</p><a class="b" href="${esc(Y.searchUrl(c))}">Back to the search room</a></div>`; return; }
-if (!Y.pageOpen(c, "agreement")) return Y.showLocked(c, "Our agreement");
+if (!Y.pageOpen(c, "agreement")) return Y.showLocked(c, "Our Agreement");
 
 const ST = { paid: ["Paid", "ok", "var(--ok)"], due: ["Due next", "acc", "var(--accent)"], later: ["Later", "", "#EEF2F3"] };
 let A = {}, seers = [];
@@ -45,9 +45,10 @@ async function load() {
 async function draw() {
   const docs = await Promise.all((A.docs || []).map(async (d) => ({ ...d })));
   main.innerHTML = `
+  <h1 class="pagetitle">Our Agreement</h1>
   <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">Our agreement</span><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
-      <h1>${esc(A.title || "Our agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
+    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
+      <h1>${esc(A.title || "Our Agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
   </section>
   <div class="cols">
     <div class="stack">
@@ -77,7 +78,7 @@ ed("docs", "Documents", [{ k: "docs", label: "Documents", type: "items", add: "A
 
 await load();
 await draw();
-Y.initDiscuss(c, "agreement", "Our agreement");
+Y.initDiscuss(c, "agreement", "Our Agreement");
 })();
 
 </script>

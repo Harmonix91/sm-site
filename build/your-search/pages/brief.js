@@ -4,10 +4,10 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "The brief" }); return Y.showError(c.error); }
-document.title = "The brief | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The brief"), actions: `<button type="button" class="b line" data-jd>View the full job description</button>${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
-if (!Y.pageOpen(c, "brief")) return Y.showLocked(c, "The brief");
+if (c.error) { await Y.shell(c, { back: back(), crumb: "The Brief" }); return Y.showError(c.error); }
+document.title = "The Brief | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Brief"), actions: `<button type="button" class="b line" data-jd>View the full job description</button>${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (!Y.pageOpen(c, "brief")) return Y.showLocked(c, "The Brief");
 
 const TAGC = (t) => /essential/i.test(t) ? "acc" : /learn/i.test(t) ? "" : "brand";
 const sectionHead = (title, id, extra) => `<div class="hd"><h2>${esc(title)}</h2><span style="display:flex;gap:6px;align-items:center">${Y.editBtn(c, id)}${Y.commentBtn(title)}${extra || ""}</span></div>`;
@@ -18,9 +18,10 @@ function draw() {
   const facts = (B.facts || []).map((f) => { const [v, sub] = String(f.v || "").split(/\s+[-–·]\s+/, 2); return `<div><div class="fk">${esc(f.k)}</div><div class="fv">${esc(v)}</div>${sub ? `<div style="font-size:12px;opacity:.85;margin-top:2px;line-height:1.35">${esc(sub)}</div>` : ""}</div>`; }).join("");
   const need = (n) => [1, 2, 3, 4, 5].map((v) => `<span style="width:22px;height:22px;border-radius:6px;display:inline-block;${v <= n ? `background:color-mix(in srgb,var(--brand) ${20 + v * 14}%,#fff)` : "border:1px solid var(--line);background:#fff"};${v === n ? "outline:2px dashed var(--accent);outline-offset:2px" : ""}"></span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "brief")}
+  <h1 class="pagetitle">The Brief</h1>
   <section class="band">
     <div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="k">The brief</span>${B.agreed ? `<span class="pill">${esc(B.agreed)}</span>` : ""}${Y.editBtn(c, "top", "Edit")}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${B.agreed ? `<span class="pill">${esc(B.agreed)}</span>` : ""}${Y.editBtn(c, "top", "Edit")}</div>
       <h1>${esc(c.search.title)}</h1>
       ${B.mission ? `<p style="margin-top:14px;font-size:18px;line-height:1.45;font-weight:500;border-left:3px solid var(--accent-on-brand);padding-left:14px">“${esc(B.mission)}”</p>` : ""}
     </div>
@@ -83,5 +84,5 @@ Y.editPages(c, "interview", "The interviews", "brief", [{ k: "interview", label:
 Y.editPages(c, "jd", "Job description", "brief.jd", [{ k: "title", label: "Title", type: "text" }, { k: "meta", label: "Line under the title", type: "text" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value", type: "text" }] }, { k: "sections", label: "Sections", type: "items", add: "Add a section", fields: [{ k: "h", label: "Heading", type: "text" }, { k: "p", label: "Paragraph", type: "textarea" }, { k: "li", label: "Bullet points", type: "lines" }] }], () => { draw(); Y.closePanels(); openJd(); });
 
 draw();
-Y.initDiscuss(c, "brief", "The brief");
+Y.initDiscuss(c, "brief", "The Brief");
 })();
