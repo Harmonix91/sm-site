@@ -15,7 +15,7 @@ const TILES = [
   ["interviews", "Client interviews", null, "Your feedback, through to offer.", "Open"]
 ];
 // Default tile pictures for every search. A picture set in a search's edit view replaces these.
-const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
+const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
 const LOCK_NOTE = { brief: "Opens after the briefing", process: "Opens after the briefing", candidate: "Opens before approaches", market: "Opens as the market is mapped", shortlist: "Opens when the shortlist is ready", interviews: "Opens when interviews are booked" };
 const STAGE_NAMES = ["Identify", "Attract", "Assess", "Appoint"];
 
