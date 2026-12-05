@@ -274,7 +274,7 @@
       const a = e.target.closest("[data-discuss-on]"); if (a) open(a.dataset.discussOn);
     });
   }
-  const commentBtn = (anchor) => `<button type="button" class="cmt" data-discuss-on="${esc(anchor)}" aria-label="Comment on ${esc(anchor)}">${ICON.chat}Comment</button>`;
+  const commentBtn = (anchor) => `<button type="button" class="cmt" data-discuss-on="${esc(anchor)}" title="Comment" aria-label="Comment on ${esc(anchor)}">${ICON.chat}<span class="cl">Comment</span></button>`;
 
 
   /* ---------- Files: <client>/<search>/<folder>/<name> in the private bucket ---------- */

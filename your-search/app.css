@@ -1,9 +1,9 @@
 /* Your Search v2: one shared style sheet for every page.
    Client brand colours are set as CSS variables by portal.js (applyBrand). */
 :root{
-  --brand:#0F4A5E;--brand-ink:#0F4A5E;--on-brand:#fff;--accent:#DB6F2A;--accent-ink:#B5541A;--on-accent:#fff;--accent-on-brand:#DB6F2A;
-  --bg:#F7F5F0;--ink:#1C2E38;--soft:#3A505B;--mut:#5E7680;--line:#DCE5E8;--line2:#C9D6DB;--tint:#F5F8F9;
-  --outer:#94A9B2;--ok:#2B8A3E;--ok-bg:#E3F1E6;--warn:#9A6700;--warn-bg:#FFF4DB;--bad:#B23A55;--bad-bg:#FBE9ED;
+  --brand:#0F4A5E;--brand-ink:#0F4A5E;--on-brand:#fff;--accent:#DB6F2A;--accent-ink:#9C4513;--on-accent:#fff;--accent-on-brand:#DB6F2A;
+  --bg:#F7F5F0;--ink:#1C2E38;--soft:#3A505B;--mut:#4F6670;--line:#DCE5E8;--line2:#C9D6DB;--tint:#F5F8F9;
+  --outer:#94A9B2;--ok:#1E6B2F;--ok-bg:#E3F1E6;--warn:#8A6000;--warn-bg:#FFF4DB;--bad:#B23A55;--bad-bg:#FBE9ED;
   --r:18px;--shadow:0 1px 2px rgba(18,48,62,.06)
 }
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ main.page{max-width:1360px;margin:0 auto;padding:24px 40px 56px;display:grid;gap
 .card{background:#fff;border:2px solid var(--outer);box-shadow:var(--shadow);border-radius:var(--r);padding:22px 24px;display:grid;gap:14px;align-content:start;min-width:0}
 .card>.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .card h2{font-size:17px}
-.inner{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.inner{border:0;background:var(--tint);border-radius:12px;padding:12px 14px}
 .muted{color:var(--mut)}
 .small{font-size:12px}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -146,3 +146,7 @@ a.tile:hover{box-shadow:0 14px 34px rgba(18,48,62,.12);transform:translateY(-1px
   body{background:#fff}
   .card{break-inside:avoid;box-shadow:none}
 }
+
+/* Comment buttons: icon only until you point at the section */
+.cmt .cl{display:none}
+.card:hover .cmt .cl,.cmt:focus-visible .cl{display:inline}
