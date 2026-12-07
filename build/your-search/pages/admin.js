@@ -106,12 +106,11 @@ function menu(needs) {
 function banner(needs) {
   const hour = new Date().getHours();
   const today = esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
-  const btns = `<button type="button" class="ds-btn pri" data-newsearch>New search room +</button><button type="button" class="ds-btn sec" data-addclient>Add client</button>`;
-  return `<section class="ds-hero"><div class="ds-in">
-    <p class="ds-eye">Your Search<span class="sep">·</span><span class="o">${today}</span></p>
-    <div class="ds-row"><div><h1 class="ds-h">Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, <span class="o">${esc((c.name || "").split(" ")[0])}.</span></h1>
-    <p class="ds-sub">${needs.length ? `${needs.length} ${needs.length === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you today."}</p></div><div class="ds-btns">${btns}</div></div>
-    <nav class="ds-tabs" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></nav></div></section>`;
+  return `<section class="hero dm-hero" style="--brand:#0F4A5E"><div class="ph" style="background-image:url('/your-search/img/process.jpg')"></div>
+    <div class="in"><div class="kick">Sonder &amp; Metric · ${today}</div><h1>Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${esc((c.name || "").split(" ")[0])}</h1>
+    <p class="sub">${needs.length ? `${needs.length} ${needs.length === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you today."}</p>
+    <div class="dm-acts"><button type="button" class="b sm" data-newsearch>+ New search room</button>
+    <div class="dm-tabs dm-tabs-on" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></div></div></div></section>`;
 }
 
 function overview(needs) {
@@ -198,7 +197,7 @@ async function draw() {
   const cl = clients.find((x) => x.id === view);
   if (!cl && view !== "board") view = "overview";
   main.classList.add("dmain"); document.body.classList.add("dash-page");
-  main.innerHTML = `${cl ? "" : banner(needs)}<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : view === "board" ? board(needs) : overview(needs)}</div></div>`;
+  main.innerHTML = `<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : banner(needs) + (view === "board" ? board(needs) : overview(needs))}</div></div>`;
 }
 
 function drawer(clientId, tab) {
