@@ -164,6 +164,7 @@
       const lab = `<label class="f" for="${id}">${esc(f.label)}`;
       if (f.type === "textarea") return `${lab}<textarea id="${id}" data-p="${esc(path)}">${esc(val || "")}</textarea></label>`;
       if (f.type === "lines") return `${lab}<span class="muted small" style="font-weight:400">One per line</span><textarea id="${id}" data-p="${esc(path)}" data-t="lines">${esc((val || []).join("\n"))}</textarea></label>`;
+      if (f.type === "date") return `${lab}<input id="${id}" type="date" data-p="${esc(path)}" value="${esc(val || "")}"></label>`;
       if (f.type === "number") return `${lab}<input id="${id}" type="number" data-p="${esc(path)}" data-t="number" value="${esc(val == null ? "" : val)}"></label>`;
       if (f.type === "bool") return `<label class="f" style="display:flex;gap:10px;align-items:center"><input id="${id}" type="checkbox" data-p="${esc(path)}" data-t="bool" ${val ? "checked" : ""} style="width:auto">${esc(f.label)}</label>`;
       if (f.type === "select") return `${lab}<select id="${id}" data-p="${esc(path)}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
@@ -352,10 +353,36 @@
       ${o.acts ? `<div class="acts">${o.acts}</div>` : ""}</section>`;
   }
 
+
+  /* ---------- Agreed actions (The Process, and "Needed from you" in the search room) ----------
+     side: "client" (theirs) or "us" (Sonder & Metric). The owner ticks it off; staff can tick anything.
+     The database records who ticked it and when (tick_action). Only that person, or staff, can untick. */
+  const dayFmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  function canTick(c, a) {
+    if (c.isStaff && !c.preview) return true;
+    if (a.side !== "client") return false;
+    return a.status !== "Done" || a.done_by === c.user.id;
+  }
+  function actionRow(c, a, o) {
+    o = o || {};
+    const done = a.status === "Done";
+    const sideName = a.side === "client" ? ((c.client && c.client.name) || "You") : "Sonder & Metric";
+    const who = [sideName, a.owner].filter(Boolean).join(" · ");
+    let due = "";
+    if (a.due_on && !done) { const days = Math.ceil((new Date(a.due_on) - new Date()) / 864e5); due = `<span class="chip ${days < 0 ? "bad" : days <= 3 ? "warn" : ""}">${days < 0 ? "Overdue · " : "Due "}${esc(dayFmt(a.due_on))}</span>`; }
+    const tick = canTick(c, a) ? `<button type="button" class="tick${done ? " on" : ""}" data-tick="${esc(a.id)}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(a.action)}">${done ? "✓" : ""}</button>` : `<span class="tick ro${done ? " on" : ""}" aria-hidden="true">${done ? "✓" : ""}</span>`;
+    return `<div class="act${done ? " done" : ""}">${tick}<div style="min-width:0"><div class="act-t">${esc(a.action)}</div><div class="act-w">${done && a.done_name ? `Done by ${esc(a.done_name)}, ${esc(dayFmt(a.done_at))}` : esc(o.hideWho ? (a.owner || "") : who)}</div></div>${due}</div>`;
+  }
+  async function tickAction(c, id, done) {
+    const { data, error } = await sb.rpc("tick_action", { p_id: id, p_done: done });
+    if (error) throw error;
+    return data;
+  }
+
   async function markSeen(c) {
     if (!c.search) return;
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG };
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick };
 })();
