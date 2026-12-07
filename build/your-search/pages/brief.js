@@ -10,7 +10,8 @@ await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Brief"), actions: `${
 if (!Y.pageOpen(c, "brief")) return Y.showLocked(c, "The Brief");
 
 const TAGC = (t) => /essential/i.test(t) ? "acc" : /learn/i.test(t) ? "" : "brand";
-const sectionHead = (title, id, extra) => `<div class="hd"><h2>${esc(title)}</h2><span style="display:flex;gap:6px;align-items:center">${Y.editBtn(c, id)}${Y.commentBtn(title)}${extra || ""}</span></div>`;
+let locked = false; // true once the brief is confirmed and unchanged since: no comment buttons on its sections
+const sectionHead = (title, id, extra) => `<div class="hd"><h2>${esc(title)}</h2><span style="display:flex;gap:6px;align-items:center">${Y.editBtn(c, id)}${locked ? "" : Y.commentBtn(title)}${extra || ""}</span></div>`;
 
 // Panels on this page. Staff can drag them into any order, in either column, or hide one ("Arrange page").
 // The layout is saved per search in brief.layout: { left: [...], right: [...], hidden: [...] }.
@@ -66,7 +67,7 @@ function confirmState() {
   else if (last) pill = `<span class="pill">Updated since ${esc(last.name)} confirmed it on ${esc(fmtDay(last.confirmed_at))}</span>`;
   else if (c.isStaff && !c.preview) pill = `<span class="pill">Not confirmed yet</span>`;
   const btn = asClient && !mineOk ? `<button type="button" class="b confirm" data-confirm>${last ? "Confirm the changes" : "Confirm the brief"}</button>` : "";
-  return { pill, btn, again: !!last && !who.length };
+  return { pill, btn, again: !!last && !who.length, confirmed: who.length > 0 };
 }
 function openConfirm(again) {
   Y.closePanels();
@@ -74,7 +75,6 @@ function openConfirm(again) {
   const m = document.createElement("div"); m.className = "modal confirm-box"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Confirm the brief");
   m.innerHTML = `<h2>${again ? "Confirm the changes to the brief?" : "Confirm the brief?"}</h2>
     <p>You are confirming that this brief is right, and that we should search against it. We will record your name and today’s date, ${esc(fmtDay(Date.now()))}, with a copy of the brief as it stands.</p>
-    <p class="muted">If anything needs changing, add a comment on that section instead and we will update it.</p>
     <div class="small" data-st></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="b" data-no>Not yet</button><button type="button" class="b pri" data-yes>Confirm</button></div>`;
   document.body.append(scrim, m);
@@ -92,6 +92,7 @@ function openConfirm(again) {
 
 function draw() {
   const B = c.pages.brief || {};
+  const cs = confirmState(); locked = cs.confirmed;
   // "Name - Job title" shows the name, with the job title on a smaller line underneath
   const facts = (B.facts || []).map((f) => { const [v, sub] = String(f.v || "").split(/\s+[-–·]\s+/, 2); return `<div class="hf"><div class="hk">${esc(f.k)}</div><div class="hv">${esc(v)}</div>${sub ? `<div class="hs">${esc(sub)}</div>` : ""}</div>`; }).join("");
   const need = (n) => [1, 2, 3, 4, 5].map((v) => `<span style="width:22px;height:22px;border-radius:6px;display:inline-block;${v <= n ? `background:color-mix(in srgb,var(--brand) ${20 + v * 14}%,#fff)` : "border:1px solid var(--line);background:#fff"};${v === n ? "outline:2px dashed var(--accent);outline-offset:2px" : ""}"></span>`).join("");
@@ -100,11 +101,11 @@ function draw() {
     prio: `<section class="card">${sectionHead("What matters most", "prio")}<ol class="clean" style="display:grid;gap:8px">${(B.prio || []).map((p, i) => `<li class="inner" style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:14px 16px"><b style="color:var(--brand-ink);font-size:14px">${i + 1}</b><div><div style="font-size:14px;font-weight:600">${esc(p.t)}</div>${p.d ? `<div style="font-size:13px;line-height:1.55;color:var(--soft);margin-top:4px">${esc(p.d)}</div>` : ""}</div>${p.tag ? `<span class="chip ${TAGC(p.tag)}">${esc(p.tag)}</span>` : ""}</li>`).join("")}</ol></section>`,
     success: `<section class="card">${sectionHead("What success looks like", "success")}<div style="display:grid;gap:8px">${(B.success || []).map((s, i) => `<div class="inner" style="padding:14px 16px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start"><span class="chip" style="justify-self:start;white-space:normal;max-width:100%;line-height:1.3;background:${i === 0 ? "var(--brand)" : i === 1 ? "color-mix(in srgb,var(--brand) 70%,#fff)" : "var(--accent)"};color:#fff;border:0">${esc(s.when)}</span><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;display:grid;gap:4px">${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></section>`,
     // Documents: the job description first, then anything else shared for this search (benefits, a pack from the hiring team)
-    jd: `<section class="card docs">
+    jd: `<div class="card docs">
       <button type="button" class="doc" data-jd>${DOC_ICON}<span><span class="doc-t">${esc((B.jd && B.jd.title) || "The job description")}</span><span class="doc-m">${esc((B.jd && B.jd.meta) || "")}</span></span><span class="doc-v">View →</span></button>
       ${(B.docs || []).filter((d) => d && (d.t || d.path)).map((d, i) => `<button type="button" class="doc" data-doc="${i}" ${d.path ? "" : "disabled"}>${DOC_ICON}<span><span class="doc-t">${esc(d.t || "Document")}</span><span class="doc-m">${esc(d.d || (d.path ? "" : "No file yet"))}</span></span><span class="doc-v">${d.path ? "View →" : ""}</span></button>`).join("")}
       ${c.canEdit ? `<div class="docs-ed">${Y.editBtn(c, "docs", "+ Add documents")}</div>` : ""}
-    </section>`,
+    </div>`,
     assess: `<section class="card">${sectionHead("How we assess", "comps")}
         <div style="display:grid;gap:8px">${(B.comps || []).map((k) => `<div class="inner" style="display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:16px;align-items:center"><div><div style="font-size:13.5px;font-weight:600">${esc(k.k)}${k.w ? ` <span style="font-weight:500;color:var(--mut)">· ${esc(k.w)}</span>` : ""}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(k.d)}</div></div><div style="display:flex;gap:4px;justify-content:flex-end">${need(k.need || 0)}</div></div>`).join("")}</div>
         ${(B.interview || []).length ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><h3 style="font-size:15px;margin:0">The interviews</h3>${Y.editBtn(c, "interview")}</div><ol class="clean" style="display:grid;gap:10px">${B.interview.map((s, i) => `<li style="display:flex;gap:12px"><span style="width:28px;height:28px;border-radius:8px;background:${i === 0 ? "var(--accent)" : "var(--brand)"};color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span><div style="font-size:13px"><b>${esc(s.t)}</b><div style="color:var(--soft)">${esc(s.d)}</div></div></li>`).join("")}</ol>` : ""}</section>`,
@@ -114,10 +115,9 @@ function draw() {
   const slot = (k) => arranging
     ? `<div class="arr-item${L.hidden.includes(k) ? " is-hidden" : ""}" draggable="true" data-panel="${k}"><div class="arr-bar"><span class="arr-grip" aria-hidden="true">⠿</span><b>${esc(PANELS[k])}</b><span style="flex:1"></span><button type="button" class="b sm" data-hide="${k}">${L.hidden.includes(k) ? "Show" : "Hide"}</button></div>${html[k]}</div>`
     : (L.hidden.includes(k) ? "" : html[k]);
-  const cs = confirmState();
   const acts = (c.canEdit ? Y.editBtn(c, "top", "Edit") + `<button type="button" class="edit" data-arrange>Arrange page</button>` : "") + cs.btn;
   main.innerHTML = `${Y.exampleBanner(c, "brief")}
-  ${Y.hero(c, { page: "brief", kick: `The Brief${B.agreed ? " · " + esc(B.agreed) : ""}`, title: c.search.title, body: (cs.pill ? `<div class="conf">${cs.pill}</div>` : "") + (facts ? `<div class="meta">${facts}</div>` : ""), acts: arranging ? "" : acts })}
+  ${Y.hero(c, { page: "brief", kick: "The Brief", title: c.search.title, body: (cs.pill ? `<div class="conf">${cs.pill}</div>` : "") + (facts ? `<div class="meta">${facts}</div>` : ""), acts: arranging ? "" : acts })}
   ${arranging ? `<div class="arr-note"><div><b>Arrange the page.</b> Drag panels into any order, in either column. Hidden panels are not shown to anyone.</div><span style="display:flex;gap:8px"><button type="button" class="b" data-arr-cancel>Cancel</button><button type="button" class="b pri" data-arr-save>Save layout</button></span></div>` : ""}
   <div class="cols${arranging ? " arranging" : ""}">
     <div class="stack" data-col="left">${L.left.map(slot).join("")}</div>
@@ -185,7 +185,7 @@ document.addEventListener("click", (e) => {
 
 // Staff editing: each section edits its own part of the brief
 const after = () => { savedBrief = c.pages.brief || {}; draw(); };
-Y.editPages(c, "top", "Heading and key facts", "brief", [{ k: "agreed", label: "Agreed label", type: "text" }, { k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value (for a person: Name - Job title)", type: "text" }] }], after);
+Y.editPages(c, "top", "Key facts", "brief", [{ k: "facts", label: "Key facts", type: "items", add: "Add a fact", fields: [{ k: "k", label: "Label", type: "text" }, { k: "v", label: "Value (for a person: Name - Job title)", type: "text" }] }], after);
 Y.editPages(c, "why", "Why the role exists", "brief", [{ k: "mission", label: "Lead statement (one line)", type: "textarea" }, { k: "why", label: "Paragraphs", type: "lines" }], after);
 Y.editPages(c, "success", "What success looks like", "brief", [{ k: "success", label: "Milestones", type: "items", add: "Add a milestone", fields: [{ k: "when", label: "When", type: "text" }, { k: "items", label: "Outcomes", type: "lines" }] }], after);
 Y.editPages(c, "comps", "Scorecard", "brief", [{ k: "comps", label: "Scorecard areas", type: "items", add: "Add an area", fields: [{ k: "k", label: "Name", type: "text" }, { k: "w", label: "Weighting (e.g. 16%)", type: "text" }, { k: "d", label: "One line on what it means", type: "text" }, { k: "need", label: "Level the role needs (1 to 5)", type: "number" }] }], after, "These also set the columns and target row on the shortlist.");
