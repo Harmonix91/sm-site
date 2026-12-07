@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612071513">
+<link rel="stylesheet" href="/your-search/app.css?v=202612072012">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612071513"></script>
-<script src="/your-search/app.js?v=202612071513"></script>
+<script src="/your-search/portal.js?v=202612072012"></script>
+<script src="/your-search/app.js?v=202612072012"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -133,7 +133,8 @@ async function draw() {
 main.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-tick]"); if (!t) return;
   t.disabled = true;
-  try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await draw(); } catch (err) { t.disabled = false; }
+  try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await draw(); }
+  catch (err) { t.disabled = false; const n = document.createElement("div"); n.className = "err"; n.textContent = "Could not save: " + (err.message || err); main.prepend(n); setTimeout(() => n.remove(), 5000); }
 });
 
 // "Update <client>": the only way the client gets an email from the portal.
@@ -223,8 +224,12 @@ async function openUpdate() {
       b.disabled = true; st.textContent = "Sending…";
       const snap = Object.assign({}, now); delete snap._acts; delete snap._cands;
       const { data, error } = await sb.functions.invoke("send-update", { body: { search_id: c.search.id, to, note, lines: chosen, snapshot: snap } });
-      if (error || (data && data.error)) { b.disabled = false; st.textContent = "Could not send: " + ((data && data.error) || error.message); return; }
-      st.textContent = "Sent."; setTimeout(close, 900);
+      if (error || (data && data.error)) {
+        let why = (data && data.error) || error.message;
+        try { const j = error && error.context && await error.context.json(); if (j && j.error) why = j.error; } catch (_) {}
+        b.disabled = false; st.textContent = "Could not send: " + why; return;
+      }
+      st.textContent = "Sent to " + to.length + (to.length === 1 ? " person." : " people."); setTimeout(close, 1200);
     }
   });
 }

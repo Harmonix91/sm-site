@@ -115,7 +115,8 @@ async function draw() {
 main.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-tick]"); if (!t) return;
   t.disabled = true;
-  try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await draw(); } catch (err) { t.disabled = false; }
+  try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await draw(); }
+  catch (err) { t.disabled = false; const n = document.createElement("div"); n.className = "err"; n.textContent = "Could not save: " + (err.message || err); main.prepend(n); setTimeout(() => n.remove(), 5000); }
 });
 
 // "Update <client>": the only way the client gets an email from the portal.
@@ -205,8 +206,12 @@ async function openUpdate() {
       b.disabled = true; st.textContent = "Sending…";
       const snap = Object.assign({}, now); delete snap._acts; delete snap._cands;
       const { data, error } = await sb.functions.invoke("send-update", { body: { search_id: c.search.id, to, note, lines: chosen, snapshot: snap } });
-      if (error || (data && data.error)) { b.disabled = false; st.textContent = "Could not send: " + ((data && data.error) || error.message); return; }
-      st.textContent = "Sent."; setTimeout(close, 900);
+      if (error || (data && data.error)) {
+        let why = (data && data.error) || error.message;
+        try { const j = error && error.context && await error.context.json(); if (j && j.error) why = j.error; } catch (_) {}
+        b.disabled = false; st.textContent = "Could not send: " + why; return;
+      }
+      st.textContent = "Sent to " + to.length + (to.length === 1 ? " person." : " people."); setTimeout(close, 1200);
     }
   });
 }

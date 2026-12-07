@@ -41,6 +41,7 @@ Q.prototype.then=function(res){
   const tbl=DB[this.t]=DB[this.t]||[];
   if(this.op==='update'){this.rows().forEach(r=>Object.assign(r,this.v));return res({data:null,error:null});}
   if(this.op==='insert'&&this.t==='brief_confirmations'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),user_id:ME,name:ME==='u2'?'Vicky Bell':'Someone',confirmed_at:new Date().toISOString(),snapshot:JSON.parse(JSON.stringify(DB.searches[0].pages.brief))},r)));return res({data:null,error:null});}
+  if(this.op==='upsert'&&[].concat(this.v).every(r=>r.id&&tbl.some(x=>x.id===r.id))){[].concat(this.v).forEach(r=>Object.assign(tbl.find(x=>x.id===r.id),r));return res({data:null,error:null});}
   if(this.op==='insert'||this.op==='upsert'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),created_at:new Date().toISOString(),author:ME,author_name:'Me'},r)));return res({data:null,error:null});}
   if(this.op==='delete'){const keep=tbl.filter(r=>!this.f.every(f=>f(r)));DB[this.t]=keep;return res({data:null,error:null});}
   let r=this.rows();
@@ -49,7 +50,9 @@ Q.prototype.then=function(res){
   res({data:this.one?(r[0]||null):r,error:null});
 };
 window.supabase={createClient:()=>({
- from:t=>new Q(t), rpc:async()=>({data:'x',error:null}),
+ from:t=>new Q(t),
+ rpc:async(fn,a)=>{if(fn==='tick_action'){const r=DB.search_actions.find(x=>x.id===a.p_id);if(!r)return{data:null,error:{message:'Action not found.'}};Object.assign(r,a.p_done?{status:'Done',done_by:ME,done_name:ME==='u2'?'Vicky Bell':'Josh Foulkes',done_at:new Date().toISOString()}:{status:'Open',done_by:null,done_name:null,done_at:null});return{data:r,error:null};}return{data:'x',error:null};},
+ functions:{invoke:async(fn,o)=>{window.SENT=(window.SENT||[]).concat([{fn,body:o.body}]);if(fn==='send-update')DB.search_updates.push({search_id:o.body.search_id,sent_at:new Date().toISOString(),snapshot:o.body.snapshot});return{data:{ok:true},error:null};}},
  auth:{getSession:async()=>({data:{session:{user:{id:ME,email:ME==='u1'?'josh@sonderandmetric.com':'vicky@leep.example'}}}}),onAuthStateChange:()=>{},signOut:async()=>{}},
  storage:{from:()=>({createSignedUrl:async()=>({data:null}),upload:async()=>({error:null})})}
 })};
