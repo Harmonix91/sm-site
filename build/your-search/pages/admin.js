@@ -9,35 +9,191 @@ if (!c.isStaff) { main.innerHTML = `<div class="locked"><h1>Admin is for Sonder 
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
 const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Briefing"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
 const BG = [["#FFFFFF", "White"], ["#F7F5F0", "Warm white"], ["#F3F5F6", "Cool grey"], ["#F5F0DC", "Bone"]];
-let clients = [], searches = [], contacts = [], members = [], recent = [];
+let clients = [], searches = [], contacts = [], members = [], recent = [], acts = [], seen = [], updates = [], confs = [], decs = [], cands = [];
+let staff = new Set();
+// View: "overview", "board" or a client id; kept in the address (#board, #c=<id>) so refresh and back work
+const VIEW_KEY = "ys-admin-menu";
+function viewFromHash() { const h = location.hash.slice(1); if (h === "board") return "board"; if (h.startsWith("c=")) return h.slice(2); return "overview"; }
+let view = viewFromHash();
+let collapsed = false; try { collapsed = localStorage.getItem(VIEW_KEY) === "closed"; } catch (_) {}
 
 async function load() {
-  const [a, b, d, e, f] = await Promise.all([
+  const [a, b, d, e, f, g, h, i, j, k, l] = await Promise.all([
     sb.from("clients").select("*").order("name"),
-    sb.from("searches").select("id,client_id,title,status,stage,page_access,updated_at,pages").order("created_at", { ascending: false }),
+    sb.from("searches").select("id,client_id,title,status,stage,page_access,updated_at,created_at,started_on,pages").order("created_at", { ascending: false }),
     sb.from("client_contacts").select("*").order("sort"),
     sb.from("search_members").select("*"),
-    sb.from("comments").select("id,search_id,page,author,author_name,body,created_at").order("created_at", { ascending: false }).limit(15)
+    sb.from("comments").select("id,search_id,page,candidate_id,author,author_name,body,created_at").order("created_at", { ascending: false }).limit(60),
+    sb.from("search_actions").select("id,search_id,action,side,owner,status,due_on,done_at,done_name"),
+    sb.from("last_seen").select("user_id,search_id,seen_at"),
+    sb.from("search_updates").select("search_id,sent_at,recipients").order("sent_at", { ascending: false }),
+    sb.from("brief_confirmations").select("search_id,user_id,name,confirmed_at"),
+    sb.from("decisions").select("candidate_id,user_id,search_id,decision,updated_at"),
+    sb.from("search_candidates").select("id,search_id,full_name")
   ]);
   clients = a.data || []; searches = b.data || []; contacts = d.data || []; members = e.data || []; recent = f.data || [];
+  acts = g.data || []; seen = h.data || []; updates = i.data || []; confs = j.data || []; decs = k.data || []; cands = l.data || [];
+  staff = await Y.staffIds();
+}
+
+// ----- Helpers -----
+const DAY = 864e5;
+const fmtDay = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const days = (d) => Math.floor((Date.now() - new Date(d)) / DAY);
+const ago = (d) => { const h = (Date.now() - new Date(d)) / 36e5; if (h < 1) return "just now"; if (h < 24) return Math.round(h) + "h ago"; const n = Math.round(h / 24); return n === 1 ? "yesterday" : n + " days ago"; };
+const clientOf = (sid) => clients.find((x) => x.id === (searches.find((s) => s.id === sid) || {}).client_id) || {};
+const short = (name) => (name || "").split(" ")[0];
+const userName = (uid) => (contacts.find((x) => x.user_id === uid) || {}).full_name || "Someone";
+const PAGE_URL = { room: "", brief: "brief/", process: "process/", market: "market/", shortlist: "shortlist/", agreement: "agreement/" };
+const PAGE_NAME = { room: "the search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "the Shortlist", agreement: "Our Agreement" };
+const roomUrl = (sid, page) => `${ROOT}role/${PAGE_URL[page] || ""}?id=${esc(sid)}&preview=0`;
+const DEC = { interview: "Interview", hold: "Hold", no: "Not for us" };
+const mono = (cl, size) => `<span class="mono" style="width:${size}px;height:${size}px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name || ""))}</span>`;
+const lastVisit = (sid) => seen.filter((v) => v.search_id === sid && !staff.has(v.user_id)).sort((x, y) => new Date(y.seen_at) - new Date(x.seen_at))[0];
+const lastUpdate = (sid) => updates.find((x) => x.search_id === sid);
+const confirmedOn = (sid) => confs.filter((x) => x.search_id === sid).sort((x, y) => new Date(y.confirmed_at) - new Date(x.confirmed_at))[0];
+
+// Everything that needs Josh or Sarah, newest first. Each item knows its client, so the menu can show a count.
+function needsList() {
+  const out = [];
+  const live = searches.filter((s) => s.status === "live");
+  // Client comments with no reply from us after them (per page / candidate thread)
+  const threads = {};
+  recent.slice().reverse().forEach((m) => { threads[m.search_id + "|" + m.page + "|" + (m.candidate_id || "")] = m; });
+  Object.values(threads).filter((m) => !staff.has(m.author)).forEach((m) => {
+    const cl = clientOf(m.search_id);
+    out.push({ cid: cl.id, t: new Date(m.created_at), dot: "acc", html: `<b>${esc(m.author_name)}</b> commented on ${esc(PAGE_NAME[m.page] || m.page)}`, sub: `“${esc(m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body)}” · ${esc(cl.name || "")} · ${ago(m.created_at)}`, cta: "Reply", href: roomUrl(m.search_id, m.page) });
+  });
+  // Shortlist decisions in the last 7 days, one line per search
+  live.forEach((s) => {
+    const ds = decs.filter((d) => d.search_id === s.id && d.decision && !staff.has(d.user_id) && d.updated_at && days(d.updated_at) <= 7); if (!ds.length) return;
+    const by = {}; ds.forEach((d) => { const n = short(userName(d.user_id)); by[n] = (by[n] || 0) + 1; });
+    const latest = ds.map((d) => new Date(d.updated_at)).sort((x, y) => y - x)[0];
+    const cl = clientOf(s.id);
+    out.push({ cid: cl.id, t: latest, dot: "brand", html: `<b>${ds.length} shortlist decision${ds.length > 1 ? "s" : ""}</b> from ${esc(cl.name || "")}`, sub: `${Object.entries(by).map(([n, k]) => `${esc(n)} ${k}`).join(", ")} · latest ${ago(latest)}`, cta: "See shortlist", href: roomUrl(s.id, "shortlist") });
+  });
+  // New requests
+  searches.filter((s) => s.status === "requested").forEach((s) => { const cl = clientOf(s.id); out.push({ cid: cl.id, t: new Date(s.created_at), dot: "acc", html: `<b>${esc(cl.name || "")}</b> requested a search: ${esc(s.title)}`, sub: `${ago(s.created_at)} · book the briefing`, cta: "Set up room", href: roomUrl(s.id, "room") }); });
+  // Our actions that are overdue
+  acts.filter((a) => a.side !== "client" && a.status !== "Done" && a.due_on && days(a.due_on) > 0).forEach((a) => { const cl = clientOf(a.search_id); out.push({ cid: cl.id, t: new Date(a.due_on), dot: "bad", html: `Overdue: ${esc(a.action)}`, sub: `Ours · ${esc(cl.name || "")} · due ${esc(fmtDay(a.due_on))}`, cta: "Actions", href: roomUrl(a.search_id, "process") }); });
+  // Briefs not confirmed, quiet clients, and no update for a week
+  live.forEach((s) => {
+    const cl = clientOf(s.id);
+    const hasPeople = contacts.some((x) => x.client_id === cl.id && x.has_access && x.user_id);
+    if ((s.page_access || {}).brief && !confirmedOn(s.id)) out.push({ cid: cl.id, t: new Date(0), dot: "", html: `Brief not confirmed by ${esc(cl.name || "")} yet`, sub: esc(s.title), cta: "Open the brief", href: roomUrl(s.id, "brief") });
+    const v = lastVisit(s.id);
+    if (hasPeople && (!v || days(v.seen_at) >= 7)) out.push({ cid: cl.id, t: new Date(0), dot: "", html: v ? `No client visit for ${days(v.seen_at)} days` : `${esc(cl.name || "")} hasn't opened the room yet`, sub: `${esc(cl.name || "")} · ${esc(s.title)}`, cta: "Open", href: roomUrl(s.id, "room") });
+    const u = lastUpdate(s.id);
+    if (!u || days(u.sent_at) >= 7) out.push({ cid: cl.id, t: new Date(0), dot: "", html: `No update sent to ${esc(cl.name || "")} ${u ? "for " + days(u.sent_at) + " days" : "yet"}`, sub: esc(s.title), cta: "Update", href: roomUrl(s.id, "room") });
+  });
+  return out.sort((x, y) => y.t - x.t);
+}
+
+// ----- Parts -----
+function menu(needs) {
+  const count = (cid) => needs.filter((n) => n.cid === cid).length;
+  const sub = (cl) => { const ss = searches.filter((s) => s.client_id === cl.id); const lv = ss.filter((s) => s.status === "live").length, rq = ss.filter((s) => s.status === "requested").length; return [lv ? lv + " live" : "", rq ? rq + " requested" : ""].filter(Boolean).join(" · ") || "No searches"; };
+  const item = (key, icon, name, subline, n, on) => `<a class="dm-it${on ? " on" : ""}" href="#${key}" title="${esc(name)}">${icon}${collapsed ? "" : `<span class="dm-txt"><b>${esc(name)}</b>${subline ? `<span>${esc(subline)}</span>` : ""}</span>`}${n ? `<span class="dm-badge">${n}</span>` : ""}</a>`;
+  return `<aside class="dm${collapsed ? " closed" : ""}">
+    <div class="dm-hd">${collapsed ? "" : "<span>Clients</span>"}<button type="button" class="dm-tog" data-menu aria-label="${collapsed ? "Show the client menu" : "Hide the client menu"}">${collapsed ? "»" : "«"}</button></div>
+    ${item("", `<span class="mono dm-home">⌂</span>`, "All searches", "", 0, view === "overview" || view === "board")}
+    ${clients.map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), count(cl.id), view === cl.id)).join("")}
+    ${collapsed ? `<button type="button" class="dm-it" data-addclient title="Add client"><span class="mono dm-add">+</span></button>` : `<button type="button" class="b sm dm-addbtn" data-addclient>+ Add client</button>`}
+  </aside>`;
+}
+
+function head(title, withTabs) {
+  return `<div class="dm-top"><div><div class="small muted dm-date">${esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}</div><h1>${title}</h1></div>
+    <div style="display:flex;gap:10px;align-items:center">${withTabs ? `<div class="dm-tabs" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></div>` : ""}<button type="button" class="b confirm" data-newsearch>+ New search room</button></div></div>`;
+}
+
+function overview(needs) {
+  const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
+    .sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : 1);
+  const live = searches.filter((s) => s.status === "live");
+  return `${head("All searches", true)}
+  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
+      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
+    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
+      <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
+  </div>
+  <section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
+    ${live.length ? `<div class="dash-tbl"><span>Search</span><span>Stage</span><span>Brief</span><span>Client last in</span><span>Last update</span><span></span>
+    ${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id);
+      return `<a class="dash-t" href="${roomUrl(s.id, "room")}"><b>${esc(cl.name || "")}</b> · ${esc(s.title)}</a><span>${esc(STG[s.stage || 0])}</span><span>${cf ? `<span style="color:var(--ok)">✓ ${esc(fmtDay(cf.confirmed_at))}</span>` : "Not confirmed"}</span><span${v && days(v.seen_at) >= 7 ? ' style="color:var(--bad)"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</span><span>${u ? ago(u.sent_at) : "None sent"}</span><span class="dash-go"><a class="b sm" href="${roomUrl(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></span>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>`;
+}
+
+function board(needs) {
+  const cols = [["requested", "Requested"]].concat(STG.map((t, i) => [String(i), t]));
+  const card = (s) => {
+    const cl = clientOf(s.id);
+    const flags = [];
+    if (s.status === "requested") flags.push(["acc", `Requested ${esc(fmtDay(s.created_at))} · book the briefing`]);
+    else {
+      const comments = needs.filter((n) => n.href.includes(s.id) && n.cta === "Reply").length;
+      if (comments) flags.push(["acc", `${comments} comment${comments > 1 ? "s" : ""} to reply to`]);
+      const cf = confirmedOn(s.id); flags.push(cf ? ["ok", `Brief confirmed ${esc(fmtDay(cf.confirmed_at))}`] : ["", "Brief not confirmed"]);
+      const over = acts.filter((a) => a.search_id === s.id && a.side !== "client" && a.status !== "Done" && a.due_on && days(a.due_on) > 0).length;
+      if (over) flags.push(["bad", `${over} of ours overdue`]);
+      const theirs = acts.filter((a) => a.search_id === s.id && a.side === "client" && a.status !== "Done").length;
+      if (theirs) flags.push(["warn", `Waiting on ${esc(cl.name || "the client")}: ${theirs}`]);
+    }
+    const v = lastVisit(s.id), u = lastUpdate(s.id);
+    const hot = flags.some((f) => f[0] === "acc" || f[0] === "bad");
+    return `<div class="bd-card${s.status === "requested" ? " req" : ""}${hot && s.status !== "requested" ? " hot" : ""}" ${s.status === "live" ? `draggable="true" data-drag="${esc(s.id)}"` : ""}>
+      <div class="bd-cl">${mono(cl, 22)}<span>${esc(cl.name || "")}</span></div>
+      <a class="bd-t" href="${roomUrl(s.id, "room")}">${esc(s.title)}</a>
+      ${flags.map(([k, t]) => `<div class="bd-flag"><i class="${k}"></i>${t}</div>`).join("")}
+      ${s.status === "requested" ? `<a class="b sm" style="justify-self:start" href="${roomUrl(s.id, "room")}">Set up room</a>` : `<div class="bd-foot">${v ? `${esc(short(userName(v.user_id)))} visited ${ago(v.seen_at)}` : "No client visit yet"} · ${u ? "update " + ago(u.sent_at) : "no update sent"}</div>`}
+    </div>`;
+  };
+  return `${head("All searches", true)}
+  <div class="bd">${cols.map(([k, t]) => { const list = searches.filter((s) => k === "requested" ? s.status === "requested" : s.status === "live" && String(s.stage || 0) === k);
+    return `<div class="bd-col" ${k !== "requested" ? `data-drop="${k}"` : ""}><h3><span>${esc(t)}</span><span>${list.length}</span></h3>${list.map(card).join("")}</div>`; }).join("")}</div>
+  <p class="small muted">Drag a card to move a search to another stage. The client's search room shows the new stage straight away.</p>`;
+}
+
+function clientView(cl, needs) {
+  const ss = searches.filter((s) => s.client_id === cl.id && s.status !== "closed");
+  const closed = searches.filter((s) => s.client_id === cl.id && s.status === "closed");
+  const people = contacts.filter((x) => x.client_id === cl.id);
+  const sids = new Set(searches.filter((s) => s.client_id === cl.id).map((s) => s.id));
+  const lastIn = (uid) => seen.filter((v) => v.user_id === uid && sids.has(v.search_id)).sort((x, y) => new Date(y.seen_at) - new Date(x.seen_at))[0];
+  const candName = (id) => (cands.find((x) => x.id === id) || {}).full_name || "a candidate";
+  const ev = [];
+  recent.filter((m) => sids.has(m.search_id)).forEach((m) => ev.push({ t: new Date(m.created_at), dot: staff.has(m.author) ? "" : "acc", html: `<b>${esc(short(m.author_name))}</b> commented on ${esc(PAGE_NAME[m.page] || m.page)}`, sub: `“${esc(m.body.length > 110 ? m.body.slice(0, 110) + "…" : m.body)}”`, href: staff.has(m.author) ? "" : roomUrl(m.search_id, m.page) }));
+  decs.filter((d) => sids.has(d.search_id) && d.decision && d.updated_at && !staff.has(d.user_id)).forEach((d) => ev.push({ t: new Date(d.updated_at), dot: "brand", html: `<b>${esc(short(userName(d.user_id)))}</b> chose ${esc(DEC[d.decision] || d.decision)} for ${esc(candName(d.candidate_id))}` }));
+  acts.filter((a) => sids.has(a.search_id) && a.status === "Done" && a.done_at).forEach((a) => ev.push({ t: new Date(a.done_at), dot: "ok", html: `<b>${esc(short(a.done_name || ""))}</b> ticked off “${esc(a.action)}”` }));
+  confs.filter((x) => sids.has(x.search_id)).forEach((x) => ev.push({ t: new Date(x.confirmed_at), dot: "ok", html: `<b>${esc(short(x.name))}</b> confirmed the brief` }));
+  updates.filter((u) => sids.has(u.search_id)).forEach((u) => ev.push({ t: new Date(u.sent_at), dot: "", html: `Update sent to ${esc((u.recipients || []).map((e) => short((people.find((p) => (p.email || "").toLowerCase() === e.toLowerCase()) || {}).full_name || e)).join(" and "))}` }));
+  searches.filter((s) => sids.has(s.id) && s.status === "requested").forEach((s) => ev.push({ t: new Date(s.created_at), dot: "acc", html: `New search requested: ${esc(s.title)}` }));
+  ev.sort((x, y) => y.t - x.t);
+  const when = (t) => days(t) < 1 ? ago(t) : days(t) === 1 ? "Yesterday" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/your-search/img/brief.jpg')"></div>
+    <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}</h1>
+    <div class="dm-acts"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage access</button><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></section>
+  <div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+    <div class="stack">
+      <section class="card"><div class="hd"><h2>Searches</h2><button type="button" class="b sm" data-newsearch="${esc(cl.id)}">+ New search room</button></div>
+        ${ss.map((s) => { if (s.status === "requested") return `<a class="dm-s req" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="chip brand">Requested ${esc(fmtDay(s.created_at))}</span></div><div class="small muted">Book the briefing, then set up the room</div></a>`;
+          const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id);
+          return `<a class="dm-s" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="small muted">${esc(STG[s.stage || 0])}</span></div><div class="small muted">${[cf ? "Brief confirmed " + fmtDay(cf.confirmed_at) : "Brief not confirmed", v ? short(userName(v.user_id)) + " visited " + ago(v.seen_at) : "No client visit yet", u ? "update " + ago(u.sent_at) : "no update sent"].map(esc).join(" · ")}</div></a>`; }).join("") || `<p class="muted small">No searches yet.</p>`}
+        ${closed.length ? `<div class="small muted">${closed.length} closed: ${closed.map((s) => esc(s.title)).join(", ")}</div>` : ""}</section>
+      <section class="card"><div class="hd"><h2>People</h2><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage</button></div>
+        ${people.map((p) => { const li = p.user_id && lastIn(p.user_id); return `<div class="dm-p"><span class="av">${esc(Y.initials(p.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc([p.title, p.role === "admin" ? "company admin" : "hiring team"].filter(Boolean).join(" · "))}</div></div><span class="small muted">${!p.has_access ? "No access" : !p.email ? "No email yet" : !p.user_id ? "Not signed in yet" : li ? "Last in " + ago(li.seen_at) : "Signed in, no visits"}</span></div>`; }).join("") || `<p class="muted small">Nobody added yet.</p>`}</section>
+    </div>
+    <section class="card"><div class="hd"><h2>Activity</h2></div>
+      ${ev.slice(0, 20).map((e) => `<div class="dm-ev"><span class="d">${esc(when(e.t))}</span><i class="dash-dot ${e.dot}"></i><div style="min-width:0"><div style="font-size:13px">${e.html}</div>${e.sub ? `<div class="small muted">${e.sub}</div>` : ""}${e.href ? `<a class="small dash-cta" href="${e.href}">Reply →</a>` : ""}</div></div>`).join("") || `<p class="muted small">Nothing yet.</p>`}</section>
+  </div>`;
 }
 
 async function draw() {
-  const staff = await Y.staffIds();
-  const week = Date.now() - 7 * 864e5;
-  const waiting = recent.filter((m) => !staff.has(m.author) && new Date(m.created_at) > week).length;
-  const live = searches.filter((s) => s.status === "live").length;
-  const sName = Object.fromEntries(searches.map((s) => [s.id, s.title]));
-  main.innerHTML = `
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><div class="small muted">${esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))} · Your Search admin</div><h1 style="font-size:30px">Clients</h1></div><button type="button" class="b pri" data-addclient>+ Add client</button></div>
-  <div class="g3">${[["Clients on the platform", clients.length, ""], ["Live searches", live, "across " + clients.length + " clients"], ["Comments from clients", waiting, "in the last 7 days"]].map(([k, v, d]) => `<div class="card" style="gap:4px"><div class="small muted">${k}</div><div style="font-size:30px;font-weight:600">${v} <span class="small muted" style="font-weight:400">${esc(d)}</span></div></div>`).join("")}</div>
-  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-    <div class="g2" style="gap:18px;align-content:start">${clients.map((cl) => { const ss = searches.filter((s) => s.client_id === cl.id && s.status !== "closed"); return `<div class="card">
-      <div style="display:flex;gap:12px;align-items:center"><span class="mono" style="width:44px;height:44px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name))}</span><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600">${esc(cl.name)}</div><div class="small muted">${esc(cl.owner_name || "")}</div></div></div>
-      ${ss.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="min-width:0"><b style="font-size:13.5px;font-weight:500">${esc(s.title)}</b><span class="small muted" style="display:block">${s.status === "requested" ? "Requested · awaiting briefing" : "Stage " + ((s.stage || 0) + 1) + " · " + STG[s.stage || 0]}</span></span><span style="display:flex;gap:3px">${STG.map((_, i) => `<i style="width:16px;height:4px;border-radius:2px;background:${i < s.stage ? "#0F4A5E" : i === s.stage ? "#DB6F2A" : "#DCE5E8"}"></i>`).join("")}</span></a>`).join("") || `<p class="small muted">No live searches.</p>`}
-      <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm pri" data-manage="${esc(cl.id)}">Manage</button></div></div>`; }).join("")}</div>
-    <section class="card"><h2>Latest comments</h2>${recent.map((m) => `<a href="${ROOT}role/${m.page === "room" ? "" : m.page + "/"}?id=${esc(m.search_id)}" style="display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><div class="small"><b>${esc(m.author_name)}</b> <span class="muted">on ${esc(sName[m.search_id] || "")} · ${esc(Y.fmtWhen(m.created_at))}</span></div><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</div></a>`).join("") || `<p class="small muted">No comments yet.</p>`}</section>
-  </div>`;
+  const needs = needsList();
+  const cl = clients.find((x) => x.id === view);
+  if (!cl && view !== "board") view = "overview";
+  main.classList.add("dmain");
+  main.innerHTML = `<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : view === "board" ? board(needs) : overview(needs)}</div></div>`;
 }
 
 function drawer(clientId, tab) {
@@ -131,8 +287,22 @@ function drawer(clientId, tab) {
   });
 }
 
-main.addEventListener("click", (e) => {
-  const m = e.target.closest("[data-manage]"); if (m) return drawer(m.dataset.manage);
+window.addEventListener("hashchange", () => { view = viewFromHash(); draw(); window.scrollTo(0, 0); });
+main.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-menu]")) { collapsed = !collapsed; try { localStorage.setItem(VIEW_KEY, collapsed ? "closed" : "open"); } catch (_) {} return draw(); }
+  const t = e.target.closest("[data-tick]");
+  if (t) { t.disabled = true; try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await load(); await draw(); } catch (err) { t.disabled = false; alert(err.message || err); } return; }
+  const ns = e.target.closest("[data-newsearch]");
+  if (ns) return Y.openEditor({ title: "New search room", help: "Creates the room with no client access. Fill it in, then switch pages on in Manage.",
+    fields: [{ k: "client_id", label: "Client", type: "select", options: clients.map((x) => [x.id, x.name]) }, { k: "title", label: "Role title", type: "text" }, { k: "location", label: "Location (optional)", type: "text" }],
+    value: { client_id: ns.dataset.newsearch || (clients.find((x) => x.id === view) || clients[0] || {}).id },
+    onSave: async (v) => {
+      if (!(v.title || "").trim()) throw new Error("Add a role title");
+      const { data, error } = await sb.from("searches").insert({ client_id: v.client_id, title: v.title.trim(), location: (v.location || "").trim() || null, status: "live", stage: 0, pages: {}, page_access: {} }).select("id").single();
+      if (error) throw error;
+      location.href = roomUrl(data.id, "room");
+    } });
+  const m = e.target.closest("[data-manage]"); if (m) return drawer(m.dataset.manage, m.dataset.tab);
   if (e.target.closest("[data-addclient]")) Y.openEditor({ title: "Add a client", fields: [{ k: "name", label: "Company name", type: "text" }, { k: "owner_name", label: "Owner or backer", type: "text" }, { k: "brand_primary", label: "Main colour (#0F4A5E)", type: "text" }, { k: "brand_accent", label: "Accent colour (#DB6F2A)", type: "text" }], value: {}, onSave: async (v) => {
     if (!(v.name || "").trim()) throw new Error("Add a company name");
     const hex = (x) => /^#[0-9a-f]{6}$/i.test((x || "").trim()) ? x.trim().toUpperCase() : null;
@@ -140,6 +310,18 @@ main.addEventListener("click", (e) => {
   } });
 });
 
+// Board: drag a live search to another stage
+main.addEventListener("dragstart", (e) => { const d = e.target.closest("[data-drag]"); if (!d) return; e.dataTransfer.setData("text/plain", d.dataset.drag); d.classList.add("dragging"); });
+main.addEventListener("dragend", (e) => { const d = e.target.closest("[data-drag]"); if (d) d.classList.remove("dragging"); main.querySelectorAll(".bd-col.over").forEach((x) => x.classList.remove("over")); });
+main.addEventListener("dragover", (e) => { const col = e.target.closest("[data-drop]"); if (!col) return; e.preventDefault(); main.querySelectorAll(".bd-col.over").forEach((x) => x !== col && x.classList.remove("over")); col.classList.add("over"); });
+main.addEventListener("drop", async (e) => {
+  const col = e.target.closest("[data-drop]"); if (!col) return; e.preventDefault();
+  const id = e.dataTransfer.getData("text/plain"); const s = searches.find((x) => x.id === id); const stage = +col.dataset.drop;
+  if (!s || (s.stage || 0) === stage) return draw();
+  const { error } = await sb.from("searches").update({ stage }).eq("id", id);
+  if (error) { alert("Could not move it: " + error.message); return draw(); }
+  s.stage = stage; draw();
+});
 await load();
 await draw();
 })();
