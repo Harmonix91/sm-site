@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612072115">
+<link rel="stylesheet" href="/your-search/app.css?v=202612072121">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612072115"></script>
-<script src="/your-search/app.js?v=202612072115"></script>
+<script src="/your-search/portal.js?v=202612072121"></script>
+<script src="/your-search/app.js?v=202612072121"></script>
 <script>
 (async () => {
 const { sb, esc, $, fmtDate, ROOT } = window.YS;
@@ -27,17 +27,23 @@ if (!c.isStaff) { main.innerHTML = `<div class="locked"><h1>Admin is for Sonder 
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
 const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Briefing"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
 const BG = [["#FFFFFF", "White"], ["#F7F5F0", "Warm white"], ["#F3F5F6", "Cool grey"], ["#F5F0DC", "Bone"]];
-let clients = [], searches = [], contacts = [], members = [], recent = [];
+let clients = [], searches = [], contacts = [], members = [], recent = [], acts = [], seen = [], updates = [], confs = [], decs = [];
 
 async function load() {
-  const [a, b, d, e, f] = await Promise.all([
+  const [a, b, d, e, f, g, h, i, j, k] = await Promise.all([
     sb.from("clients").select("*").order("name"),
     sb.from("searches").select("id,client_id,title,status,stage,page_access,updated_at,pages").order("created_at", { ascending: false }),
     sb.from("client_contacts").select("*").order("sort"),
     sb.from("search_members").select("*"),
-    sb.from("comments").select("id,search_id,page,author,author_name,body,created_at").order("created_at", { ascending: false }).limit(15)
+    sb.from("comments").select("id,search_id,page,candidate_id,author,author_name,body,created_at").order("created_at", { ascending: false }).limit(40),
+    sb.from("search_actions").select("id,search_id,action,side,owner,status,due_on"),
+    sb.from("last_seen").select("user_id,search_id,seen_at"),
+    sb.from("search_updates").select("search_id,sent_at").order("sent_at", { ascending: false }),
+    sb.from("brief_confirmations").select("search_id,name,confirmed_at"),
+    sb.from("decisions").select("candidate_id,user_id,search_id,decision,updated_at")
   ]);
   clients = a.data || []; searches = b.data || []; contacts = d.data || []; members = e.data || []; recent = f.data || [];
+  acts = g.data || []; seen = h.data || []; updates = i.data || []; confs = j.data || []; decs = k.data || [];
 }
 
 async function draw() {
@@ -46,16 +52,63 @@ async function draw() {
   const waiting = recent.filter((m) => !staff.has(m.author) && new Date(m.created_at) > week).length;
   const live = searches.filter((s) => s.status === "live").length;
   const sName = Object.fromEntries(searches.map((s) => [s.id, s.title]));
+  // ----- Agency dashboard: what needs you, then every live search at a glance -----
+  const ago = (d) => { const h = (Date.now() - new Date(d)) / 36e5; return h < 1 ? "just now" : h < 24 ? Math.round(h) + "h ago" : Math.round(h / 24) + (Math.round(h / 24) === 1 ? " day ago" : " days ago"); };
+  const days = (d) => Math.floor((Date.now() - new Date(d)) / 864e5);
+  const cName = (id) => (clients.find((x) => x.id === id) || {}).name || "";
+  const userName = (uid) => (contacts.find((x) => x.user_id === uid) || {}).full_name || "Someone";
+  const liveS = searches.filter((s) => s.status === "live");
+  const PAGE_URL = { room: "", brief: "brief/", process: "process/", market: "market/", shortlist: "shortlist/", agreement: "agreement/" };
+  const link = (s, page) => `${ROOT}role/${PAGE_URL[page] || ""}?id=${esc(s)}&preview=0`;
+  const DEC = { interview: "Interview", hold: "Hold", no: "Not for us" };
+
+  // Needs you: client comments with no reply from us since, client decisions, unconfirmed briefs, our overdue actions, quiet searches
+  const needs = [];
+  const threads = {};
+  recent.slice().reverse().forEach((m) => { const k = m.search_id + "|" + m.page + "|" + (m.candidate_id || ""); threads[k] = m; });
+  Object.values(threads).filter((m) => !staff.has(m.author)).forEach((m) => needs.push({ t: new Date(m.created_at), dot: "acc", html: `<b>${esc(m.author_name)}</b> commented on ${esc((PAGE_URL[m.page] !== undefined ? { room: "the search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "the Shortlist", agreement: "Our Agreement" }[m.page] : m.page))}`, sub: `“${esc(m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body)}” · ${esc(cName((searches.find((s) => s.id === m.search_id) || {}).client_id))} · ${ago(m.created_at)}`, cta: "Reply", href: link(m.search_id, m.page) }));
+  // Shortlist decisions in the last 7 days: one line per search, not one per click
+  liveS.forEach((s) => { const ds = decs.filter((d) => d.search_id === s.id && d.decision && !staff.has(d.user_id) && d.updated_at && days(d.updated_at) <= 7); if (!ds.length) return;
+    const by = {}; ds.forEach((d) => { const n = userName(d.user_id).split(" ")[0]; by[n] = (by[n] || 0) + 1; });
+    const latest = ds.map((d) => new Date(d.updated_at)).sort((x, y) => y - x)[0];
+    needs.push({ t: latest, dot: "brand", html: `<b>${ds.length} shortlist decision${ds.length > 1 ? "s" : ""}</b> from ${esc(cName(s.client_id))}`, sub: `${Object.entries(by).map(([n, k]) => `${esc(n)} ${k}`).join(", ")} · latest ${ago(latest)}`, cta: "See shortlist", href: link(s.id, "shortlist") }); });
+  liveS.filter((s) => (s.page_access || {}).brief && !confs.some((x) => x.search_id === s.id)).forEach((s) => needs.push({ t: new Date(0), dot: "", html: `Brief not confirmed by ${esc(cName(s.client_id))} yet`, sub: esc(s.title), cta: "Open the brief", href: link(s.id, "brief") }));
+  acts.filter((a) => a.side !== "client" && a.status !== "Done" && a.due_on && days(a.due_on) > 0).forEach((a) => needs.push({ t: new Date(a.due_on), dot: "bad", html: `Overdue: ${esc(a.action)}`, sub: `Ours · due ${esc(fmtDate(a.due_on))}`, cta: "Actions", href: link(a.search_id, "process") }));
+  liveS.forEach((s) => { const u = updates.find((x) => x.search_id === s.id); const d = u ? days(u.sent_at) : null; if (d === null || d >= 7) needs.push({ t: new Date(0), dot: "", html: `No update sent to ${esc(cName(s.client_id))} ${d === null ? "yet" : "for " + d + " days"}`, sub: esc(s.title), cta: "Update", href: link(s.id, "room") }); });
+  needs.sort((x, y) => y.t - x.t);
+
+  const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done");
+  const row = (s) => {
+    const cl = clients.find((x) => x.id === s.client_id) || {};
+    const visits = seen.filter((v) => v.search_id === s.id && !staff.has(v.user_id)).sort((x, y) => new Date(y.seen_at) - new Date(x.seen_at));
+    const v = visits[0];
+    const u = updates.find((x) => x.search_id === s.id);
+    const conf = confs.filter((x) => x.search_id === s.id).sort((x, y) => new Date(y.confirmed_at) - new Date(x.confirmed_at))[0];
+    const theirs = acts.filter((a) => a.search_id === s.id && a.side === "client" && a.status !== "Done").length;
+    const ours = acts.filter((a) => a.search_id === s.id && a.side !== "client" && a.status !== "Done").length;
+    return `<div class="dash-row">
+      <span class="mono" style="width:38px;height:38px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name || ""))}</span>
+      <div style="min-width:0"><a class="dash-t" href="${link(s.id, "room")}">${esc(s.title)}</a><div class="small muted">${esc(cl.name || "")} · ${esc(STG[s.stage || 0])}</div><span class="dash-stg">${STG.map((_, i) => `<i class="${i < s.stage ? "done" : i === s.stage ? "on" : ""}"></i>`).join("")}</span></div>
+      <div><div class="dash-k">Brief</div><div class="dash-v">${conf ? `<span style="color:var(--ok)">✓ ${esc(fmtDate(conf.confirmed_at))}</span>` : "Not confirmed"}</div></div>
+      <div><div class="dash-k">Last client visit</div><div class="dash-v">${v ? `${esc(userName(v.user_id).split(" ")[0])}, ${ago(v.seen_at)}` : "Not yet"}</div></div>
+      <div><div class="dash-k">Last update</div><div class="dash-v">${u ? ago(u.sent_at) : "None sent"}</div></div>
+      <div><div class="dash-k">Open actions</div><div class="dash-v">${esc((cl.name || "Client").split(" ")[0])} ${theirs} · Us ${ours}</div></div>
+      <div class="dash-go"><a class="b sm" href="${link(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></div>
+    </div>`;
+  };
+  const hour = new Date().getHours();
   main.innerHTML = `
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><div class="small muted">${esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))} · Your Search admin</div><h1 style="font-size:30px">Clients</h1></div><button type="button" class="b pri" data-addclient>+ Add client</button></div>
-  <div class="g3">${[["Clients on the platform", clients.length, ""], ["Live searches", live, "across " + clients.length + " clients"], ["Comments from clients", waiting, "in the last 7 days"]].map(([k, v, d]) => `<div class="card" style="gap:4px"><div class="small muted">${k}</div><div style="font-size:30px;font-weight:600">${v} <span class="small muted" style="font-weight:400">${esc(d)}</span></div></div>`).join("")}</div>
+  ${Y.hero(c, { img: "/your-search/img/process.jpg", kick: `Your Search · ${esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}`, title: `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${esc((c.name || "").split(" ")[0])}`, body: `<p class="sub">${needs.length ? needs.length + (needs.length === 1 ? " thing needs" : " things need") + " you." : "Nothing needs you right now."}</p>`, acts: `<button type="button" class="b confirm" data-addclient>+ Add client</button>` })}
   <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-    <div class="g2" style="gap:18px;align-content:start">${clients.map((cl) => { const ss = searches.filter((s) => s.client_id === cl.id && s.status !== "closed"); return `<div class="card">
-      <div style="display:flex;gap:12px;align-items:center"><span class="mono" style="width:44px;height:44px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name))}</span><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600">${esc(cl.name)}</div><div class="small muted">${esc(cl.owner_name || "")}</div></div></div>
-      ${ss.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="min-width:0"><b style="font-size:13.5px;font-weight:500">${esc(s.title)}</b><span class="small muted" style="display:block">${s.status === "requested" ? "Requested · awaiting briefing" : "Stage " + ((s.stage || 0) + 1) + " · " + STG[s.stage || 0]}</span></span><span style="display:flex;gap:3px">${STG.map((_, i) => `<i style="width:16px;height:4px;border-radius:2px;background:${i < s.stage ? "#0F4A5E" : i === s.stage ? "#DB6F2A" : "#DCE5E8"}"></i>`).join("")}</span></a>`).join("") || `<p class="small muted">No live searches.</p>`}
-      <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm pri" data-manage="${esc(cl.id)}">Manage</button></div></div>`; }).join("")}</div>
-    <section class="card"><h2>Latest comments</h2>${recent.map((m) => `<a href="${ROOT}role/${m.page === "room" ? "" : m.page + "/"}?id=${esc(m.search_id)}" style="display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><div class="small"><b>${esc(m.author_name)}</b> <span class="muted">on ${esc(sName[m.search_id] || "")} · ${esc(Y.fmtWhen(m.created_at))}</span></div><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</div></a>`).join("") || `<p class="small muted">No comments yet.</p>`}</section>
-  </div>`;
+    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
+      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
+    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
+      <div>${waitingOn.map((a) => Y.actionRow({ isStaff: true, preview: false, client: clients.find((x) => x.id === (searches.find((s) => s.id === a.search_id) || {}).client_id), user: c.user }, a, {})).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
+  </div>
+  <section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${liveS.length}</span></div>
+    <div>${liveS.map(row).join("") || `<p class="muted small">No live searches.</p>`}</div></section>
+  <section class="card"><div class="hd"><h2>Clients</h2></div>
+    <div class="dash-clients">${clients.map((cl) => { const people = contacts.filter((x) => x.client_id === cl.id); const on = people.filter((x) => x.has_access).length; const req = searches.filter((s) => s.client_id === cl.id && s.status === "requested").length; return `<div class="dash-client"><span class="mono" style="width:34px;height:34px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name))}</span><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(cl.name)}</b><div class="small muted">${on} of ${people.length} with access${req ? ` · ${req} new request${req > 1 ? "s" : ""}` : ""}</div></div><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><button type="button" class="b sm" data-manage="${esc(cl.id)}">Manage</button></div>`; }).join("")}</div></section>`;
 }
 
 function drawer(clientId, tab) {
@@ -149,7 +202,9 @@ function drawer(clientId, tab) {
   });
 }
 
-main.addEventListener("click", (e) => {
+main.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-tick]");
+  if (t) { t.disabled = true; try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await load(); await draw(); } catch (err) { t.disabled = false; alert(err.message || err); } return; }
   const m = e.target.closest("[data-manage]"); if (m) return drawer(m.dataset.manage);
   if (e.target.closest("[data-addclient]")) Y.openEditor({ title: "Add a client", fields: [{ k: "name", label: "Company name", type: "text" }, { k: "owner_name", label: "Owner or backer", type: "text" }, { k: "brand_primary", label: "Main colour (#0F4A5E)", type: "text" }, { k: "brand_accent", label: "Accent colour (#DB6F2A)", type: "text" }], value: {}, onSave: async (v) => {
     if (!(v.name || "").trim()) throw new Error("Add a company name");

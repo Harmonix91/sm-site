@@ -323,3 +323,25 @@ main.page{gap:30px}
 /* Previewing as a client (staff): the top-bar chip ends the preview; client-only buttons show but do nothing */
 .pv-stop{cursor:pointer;font-family:inherit}
 .b.confirm:disabled{opacity:.6;cursor:not-allowed}
+
+/* Agency dashboard (Admin) */
+.dash-need{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.dash-need:first-child{border-top:0}
+.dash-need:hover .dash-cta{text-decoration:underline}
+.dash-dot{width:8px;height:8px;border-radius:50%;background:#B7C7CD}
+.dash-dot.acc{background:var(--accent)}.dash-dot.brand{background:var(--brand)}.dash-dot.bad{background:var(--bad)}
+.dash-nt{font-size:13.5px}
+.dash-ns{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-cta{font-size:12.5px;font-weight:600;color:var(--brand-ink);white-space:nowrap}
+.dash-row{display:grid;grid-template-columns:38px minmax(220px,2fr) repeat(4,minmax(0,1fr)) auto;gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.dash-row:first-child{border-top:0}
+.dash-t{font-size:14.5px;font-weight:600;text-decoration:none;color:var(--ink)}
+.dash-t:hover{text-decoration:underline}
+.dash-stg{display:flex;gap:3px;margin-top:6px}
+.dash-stg i{width:22px;height:4px;border-radius:2px;background:var(--line)}
+.dash-stg i.done{background:var(--brand)}.dash-stg i.on{background:var(--accent)}
+.dash-k{font-size:11px;color:var(--mut)}
+.dash-v{font-size:13px;font-weight:500;margin-top:2px}
+.dash-go{display:flex;gap:6px}
+.dash-clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 30px}
+.dash-client{display:flex;gap:12px;align-items:center;padding:10px 0}
