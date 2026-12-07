@@ -168,12 +168,12 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
   <div class="frame" style="background-image:url(img/clip-2.jpg)"></div>
   <div class="frame" style="background-color:var(--sm)"></div>
   <span class="play">▶</span>
-  <div class="cap" id="cap">Vicky Bell on why this role matters</div>
+  <div class="cap" id="cap">Vicky Bell in conversation with Josh Foulkes</div>
   <div class="bars"><i><b></b></i><i><b></b></i><i><b></b></i></div>
   <div class="ctl"><button id="prev" aria-label="Previous clip">‹</button><span id="count">1 / 3</span><button id="next" aria-label="Next clip">›</button></div>
  </div>
- <div><div class="chap"><b>03</b>Inside the search</div><h2 class="mid" style="margin-top:14px">Three short clips, five minutes in all</h2>
-  <p style="margin-top:16px;color:var(--soft)">Vicky Bell on why the role exists and what good looks like in year one, then Josh Foulkes on how the search works.</p></div>
+ <div><div class="chap"><b>03</b>Inside the search</div><h2 class="mid" style="margin-top:14px">Meet the hiring manager</h2>
+  <p style="margin-top:16px;color:var(--soft)">Seven minutes with Vicky Bell and Josh Foulkes: why the role exists, what good looks like after a year, and who will do well in it.</p></div>
 </div></section>
 
 <!-- 04 Before you decide -->
@@ -242,8 +242,8 @@ document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
 function count(el){if(el.dataset.plain!==undefined)return;const end=+el.dataset.count,suf=el.dataset.suffix||'',t0=performance.now(),d=1600;
  (function f(t){const p=Math.min(1,(t-t0)/d),v=Math.round(end*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-GB')+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 // Story clips
-const caps=['Vicky Bell on why this role matters','Vicky Bell on what good looks like in year one','Josh Foulkes on how the search works'];
-let clip=0,start=performance.now();const LEN=6000;
+const caps=['Vicky Bell in conversation with Josh Foulkes','Vicky Bell in conversation with Josh Foulkes','Vicky Bell in conversation with Josh Foulkes'];
+let clip=0,start=performance.now();const LEN=1e12;
 function showClip(i){clip=(i+3)%3;start=performance.now();document.querySelectorAll('#story .frame').forEach((f,k)=>f.classList.toggle('on',k===clip));document.getElementById('cap').textContent=caps[clip];document.getElementById('count').textContent=(clip+1)+' / 3'}
 (function tick(t){const p=Math.min(1,(t-start)/LEN);document.querySelectorAll('.bars b').forEach((b,k)=>b.style.width=(k<clip?100:k===clip?p*100:0)+'%');if(p>=1)showClip(clip+1);requestAnimationFrame(tick)})(performance.now());
 document.getElementById('prev').onclick=()=>showClip(clip-1);document.getElementById('next').onclick=()=>showClip(clip+1);
@@ -257,6 +257,7 @@ function person(i){document.querySelectorAll('.face').forEach((f,k)=>f.classList
 document.querySelectorAll('.face').forEach(f=>f.onclick=()=>person(+f.dataset.p));person(0);
 </script>
 <style>.facts{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px;color:var(--soft);font-size:15.5px}.facts b{color:var(--navy);font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips span{font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--navy);background:#fff}.when{display:inline-block;font:600 12px Poppins,sans-serif;letter-spacing:0;color:var(--teal);background:var(--mint);border-radius:999px;padding:3px 11px;margin-left:12px;vertical-align:middle}</style>
+<style>#story .bars,#story .ctl{display:none}</style>
 <style>.story .rv{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000}.story{cursor:pointer}</style>
 <script>
 (function(){
