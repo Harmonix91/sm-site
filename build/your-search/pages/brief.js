@@ -115,14 +115,15 @@ function draw() {
   const slot = (k) => arranging
     ? `<div class="arr-item${L.hidden.includes(k) ? " is-hidden" : ""}" draggable="true" data-panel="${k}"><div class="arr-bar"><span class="arr-grip" aria-hidden="true">⠿</span><b>${esc(PANELS[k])}</b><span style="flex:1"></span><button type="button" class="b sm" data-hide="${k}">${L.hidden.includes(k) ? "Show" : "Hide"}</button></div>${html[k]}</div>`
     : (L.hidden.includes(k) ? "" : html[k]);
-  const acts = (c.canEdit ? Y.editBtn(c, "top", "Edit") + `<button type="button" class="edit" data-arrange>Arrange page</button>` : "") + cs.btn;
+  const acts = (c.canEdit ? Y.editBtn(c, "top", "Edit") + `<button type="button" class="edit" data-arrange>Arrange page</button>` : "") ;
   main.innerHTML = `${Y.exampleBanner(c, "brief")}
   ${Y.hero(c, { page: "brief", kick: "The Brief", title: c.search.title, body: (cs.pill ? `<div class="conf">${cs.pill}</div>` : "") + (facts ? `<div class="meta">${facts}</div>` : ""), acts: arranging ? "" : acts })}
   ${arranging ? `<div class="arr-note"><div><b>Arrange the page.</b> Drag panels into any order, in either column. Hidden panels are not shown to anyone.</div><span style="display:flex;gap:8px"><button type="button" class="b" data-arr-cancel>Cancel</button><button type="button" class="b pri" data-arr-save>Save layout</button></span></div>` : ""}
   <div class="cols${arranging ? " arranging" : ""}">
     <div class="stack" data-col="left">${L.left.map(slot).join("")}</div>
     <div class="stack" data-col="right">${L.right.map(slot).join("")}</div>
-  </div>`;
+  </div>
+  ${cs.btn && !arranging ? `<div class="confirm-bar"><div><b>${cs.again ? "The brief has been updated." : "Is this the right brief?"}</b> ${cs.again ? "Confirm the changes and we carry on searching against it." : "Confirm it and we search against it."}</div>${cs.btn}</div>` : ""}`;
   if (!arranging) Y.hideEmpty(c, main);
   main.querySelectorAll("[data-photo]").forEach(async (el) => { const u = await photoUrl(el.dataset.photo); if (u) el.style.backgroundImage = `url('${u}')`; });
 }
