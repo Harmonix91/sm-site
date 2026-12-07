@@ -343,7 +343,7 @@
   /* ---------- Full-width page banner ----------
      A picture fades in from the right over the client's brand colour.
      The picture is the page's search room tile picture (a search's own tile picture replaces the default). */
-  const DEFAULT_IMG = { room: "/your-search/img/interviews.jpg", brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", candidate: "/your-search/img/candidate.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg", agreement: "" };
+  const DEFAULT_IMG = { room: "/your-search/img/interviews.jpg", brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", candidate: "/your-search/img/candidate.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg", agreement: "/your-search/img/agreement.jpg" };
   const pageImg = (c, k) => { const t = (((c.pages || {}).room || {}).tiles || {})[k] || {}; return t.image || DEFAULT_IMG[k] || ""; };
   // o: { page, kick, title, body (html under the title), acts (html, top right) }
   function hero(c, o) {
