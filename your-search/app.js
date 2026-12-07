@@ -36,6 +36,8 @@
       sb.from("client_contacts").select("id, client_id, full_name, role").eq("user_id", user.id)
     ]);
     const c = { user, isStaff: !!staffRow, contacts: contacts || [], name: staffRow ? staffRow.full_name : ((contacts || [])[0] || {}).full_name || user.email };
+    // "View as client" (admin) arrives with ?preview=1 and switches preview on for this browser tab
+    if (staffRow && qs("preview") === "1") sessionStorage.setItem(PREVIEW_KEY, "1");
     c.preview = c.isStaff && sessionStorage.getItem(PREVIEW_KEY) === "1";
     c.canEdit = c.isStaff && !c.preview;
     if (opts.search) {
@@ -97,7 +99,7 @@
       <button type="button" id="outbtn">Sign out</button></div></div>`;
     const bar = document.createElement("header");
     bar.className = "bar";
-    bar.innerHTML = `<div class="in">${back}${mono}<div class="crumb">${o.crumb || ""}</div>${c.preview ? '<span class="chip acc">Previewing as a client</span>' : ""}${o.actions || ""}${menu}</div>`;
+    bar.innerHTML = `<div class="in">${back}${mono}<div class="crumb">${o.crumb || ""}</div>${c.preview ? '<button type="button" class="chip acc pv-stop" id="pvstop" title="Back to your own view">Previewing as a client · Stop</button>' : ""}${o.actions || ""}${menu}</div>`;
     document.body.prepend(bar);
     const mb = $("mebtn"), mm = $("memenu");
     mb.addEventListener("click", () => { const open = mm.hidden; mm.hidden = !open; mb.setAttribute("aria-expanded", String(open)); });
@@ -105,6 +107,8 @@
     $("outbtn").addEventListener("click", signOut);
     const pv = $("pvbtn");
     if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); location.reload(); });
+    const ps = $("pvstop");
+    if (ps) ps.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, "0"); location.reload(); });
   }
 
   // Page tabs across the top bar: one click to any page, the current one underlined.

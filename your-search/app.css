@@ -319,3 +319,7 @@ main.page{gap:30px}
 .cl-wide .cl-tile{min-height:280px}
 .cl-wide .cl-tile .tb{max-width:640px}
 .cl-wide .cl-req{min-height:0}
+
+/* Previewing as a client (staff): the top-bar chip ends the preview; client-only buttons show but do nothing */
+.pv-stop{cursor:pointer;font-family:inherit}
+.b.confirm:disabled{opacity:.6;cursor:not-allowed}
