@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052139">
+<link rel="stylesheet" href="/your-search/app.css?v=202612071415">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052139"></script>
-<script src="/your-search/app.js?v=202612052139"></script>
+<script src="/your-search/portal.js?v=202612071415"></script>
+<script src="/your-search/app.js?v=202612071415"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT, safeUrl } = window.YS;
@@ -100,10 +100,7 @@ function draw() {
   };
   const seg = C.map((k, j) => `<span style="white-space:nowrap"><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[j % SEG.length]};margin-right:5px;vertical-align:-1px"></i>${esc(k)}</span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "shortlist")}
-  <h1 class="pagetitle">Shortlist</h1>
-  <section class="band" style="grid-template-columns:minmax(0,1fr)">
-    <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Our recommendation</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(headline)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ""}</div>
-  </section>
+  ${Y.hero(c, { page: "shortlist", kick: "Shortlist · Our recommendation", title: headline, body: S.sub ? `<p class="sub">${esc(S.sub)}</p>` : "", acts: Y.editBtn(c, "top") })}
   <section class="card" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px">
     <div><div style="font-size:15px;font-weight:600">Team decisions: ${agreedN} agreed · ${differN} to talk through ${c.isStaff ? "" : `<span style="font-weight:400;color:var(--mut);font-size:13px">· you have decided on ${mineN} of ${cands.length}</span>`}</div>
       <div style="display:flex;gap:4px;margin-top:10px">${rows.map((x) => { const k = tStat[x.id].k; return `<span title="${esc(x.full_name + ": " + tStat[x.id].label)}" style="flex:1;height:8px;border-radius:4px;background:${k === "agreed" ? "var(--brand)" : k === "differ" ? "#D94F70" : k === "half" ? "color-mix(in srgb,var(--brand) 35%,#fff)" : "#E6ECEE"}"></span>`; }).join("")}</div>

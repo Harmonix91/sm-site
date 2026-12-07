@@ -66,7 +66,7 @@ function draw() {
   const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
   const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
   main.innerHTML = `${Y.exampleBanner(c, "market")}
-  <h1 class="pagetitle">Market Intelligence</h1>
+  ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
   ${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example figures. Set each person’s stage in “See all” and the page fills in with the real picture. Clients see the real picture.</div>` : ""}
   <section class="card">${head("The search so far", M.headline || autoTake, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length || all.length} people`])}
     ${all.length ? `<div style="margin-top:6px">${bar(N, all.length, 22)}</div>${legend(N)}` : `<p class="muted">Nobody mapped yet.</p>`}</section>

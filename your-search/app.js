@@ -146,7 +146,9 @@
 
   /* ---------- Generic edit panel ----------
      fields: [{ k, label, type: text|textarea|number|bool|select|lines|items, options, fields, add }]
-     "lines" is a list of strings (one per line); "items" is a list of objects with their own fields. */
+     "lines" is a list of strings (one per line); "items" is a list of objects with their own fields.
+     "checks" is a list of ticked options (options may be a function, worked out when the panel opens).
+     "image" is a picture (or, with f.file and f.accept, any file): f.upload(file) returns the stored path, f.preview(value) returns an address to show it. */
   function openEditor(o) {
     closePanels();
     let model = clone(o.value) || {};
@@ -156,7 +158,7 @@
     const close = () => { scrim.remove(); p.remove(); };
     scrim.addEventListener("click", close);
     let uid = 0;
-    const itemDefs = {};
+    const itemDefs = {}, imgDefs = {};
     const field = (f, val, path) => {
       const id = "ef" + (++uid);
       const lab = `<label class="f" for="${id}">${esc(f.label)}`;
@@ -165,6 +167,16 @@
       if (f.type === "number") return `${lab}<input id="${id}" type="number" data-p="${esc(path)}" data-t="number" value="${esc(val == null ? "" : val)}"></label>`;
       if (f.type === "bool") return `<label class="f" style="display:flex;gap:10px;align-items:center"><input id="${id}" type="checkbox" data-p="${esc(path)}" data-t="bool" ${val ? "checked" : ""} style="width:auto">${esc(f.label)}</label>`;
       if (f.type === "select") return `${lab}<select id="${id}" data-p="${esc(path)}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+      if (f.type === "checks") {
+        const opts = typeof f.options === "function" ? f.options() : (f.options || []);
+        const cur = Array.isArray(val) ? val : [];
+        return `<div class="f">${esc(f.label)}${opts.length ? `<div style="display:flex;gap:6px 14px;flex-wrap:wrap;font-weight:400">${opts.map((o) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-chk="${esc(path)}" value="${esc(o)}" ${cur.includes(o) ? "checked" : ""} style="width:auto">${esc(o)}</label>`).join("")}</div>` : `<span class="muted small" style="font-weight:400">${esc(f.empty || "Nothing to choose from yet.")}</span>`}</div>`;
+      }
+      if (f.type === "image") {
+        imgDefs[path] = f;
+        const noun = f.file ? "file" : "photo";
+        return `<div class="f">${esc(f.label)}<div style="display:flex;gap:10px;align-items:center">${f.file ? `<span class="small" style="font-weight:400;color:${val ? "var(--ok)" : "var(--mut)"}">${val ? "File attached" : "No file yet"}</span>` : `<span class="imgthumb" data-thumb="${esc(path)}" style="width:52px;height:52px;border-radius:50%;background:var(--tint) center/cover;border:1px solid var(--line2);flex:none"></span>`}<button type="button" class="b sm" data-img="${esc(path)}">${val ? "Replace " + noun : "Upload " + noun}</button>${val ? `<button type="button" class="b sm" data-imgclear="${esc(path)}">Remove</button>` : ""}<span class="small muted" data-imgst="${esc(path)}"></span></div></div>`;
+      }
       if (f.type === "items") {
         itemDefs[path] = f;
         const arr = Array.isArray(val) ? val : [];
@@ -179,6 +191,7 @@
       p.innerHTML = `<div class="ph"><div style="flex:1"><div class="small muted" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">Edit</div><div style="font-size:19px;font-weight:600">${esc(o.title)}</div>${o.help ? `<div class="small muted" style="margin-top:3px">${esc(o.help)}</div>` : ""}</div><button type="button" class="x" aria-label="Close">×</button></div>
         <div class="pb">${o.fields.map((f) => field(f, getPath(model, f.k), f.k)).join("")}</div>
         <div class="pf"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="b" data-cancel>Cancel</button><button type="button" class="b pri" data-save>Save</button></div><div class="small muted" data-status></div></div>`;
+      p.querySelectorAll("[data-thumb]").forEach(async (el) => { const f = imgDefs[el.dataset.thumb], v = getPath(model, el.dataset.thumb); if (f && v && f.preview) { const u = await f.preview(v); if (u) el.style.backgroundImage = `url('${u}')`; } });
     };
     const fieldDef = (path) => itemDefs[path];
     p.addEventListener("input", (e) => {
@@ -189,12 +202,18 @@
       if (el.dataset.t === "bool") v = el.checked;
       setPath(model, path, v);
     });
+    p.addEventListener("change", (e) => {
+      const ck = e.target.dataset.chk;
+      if (ck) { const cur = (getPath(model, ck) || []).slice(); const v = e.target.value; const i = cur.indexOf(v); if (e.target.checked && i < 0) cur.push(v); if (!e.target.checked && i >= 0) cur.splice(i, 1); setPath(model, ck, cur); }
+    });
     p.addEventListener("change", (e) => { if (e.target.dataset.t === "bool") setPath(model, e.target.dataset.p, e.target.checked); if (e.target.tagName === "SELECT") setPath(model, e.target.dataset.p, e.target.value); });
     p.addEventListener("click", async (e) => {
       const t = e.target.closest("button"); if (!t) return;
       if (t.classList.contains("x") || t.hasAttribute("data-cancel")) return close();
       if (t.dataset.add) { const arr = getPath(model, t.dataset.add) || []; const def = fieldDef(t.dataset.add); const blank = {}; (def && def.fields || []).forEach((f) => { blank[f.k] = f.type === "lines" ? [] : f.type === "number" ? null : ""; }); arr.push(blank); setPath(model, t.dataset.add, arr); return render(); }
       if (t.dataset.del) { const arr = getPath(model, t.dataset.del) || []; arr.splice(+t.dataset.i, 1); return render(); }
+      if (t.dataset.img) { const f = imgDefs[t.dataset.img]; const file = await pickFile(f.accept || "image/*"); if (!file || !f) return; const st = p.querySelector(`[data-imgst="${t.dataset.img}"]`); if (st) st.textContent = "Uploading…"; try { setPath(model, t.dataset.img, await f.upload(file)); render(); } catch (err) { if (st) st.textContent = "Upload failed: " + (err.message || err); } return; }
+      if (t.dataset.imgclear) { setPath(model, t.dataset.imgclear, ""); return render(); }
       if (t.dataset.up) { const arr = getPath(model, t.dataset.up) || []; const i = +t.dataset.i; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; return render(); }
       if (t.hasAttribute("data-save")) {
         const st = p.querySelector("[data-status]"); t.disabled = true; st.textContent = "Saving…";
@@ -319,10 +338,24 @@
     scrim.addEventListener("click", close); m.querySelector(".x").addEventListener("click", close);
   }
 
+
+  /* ---------- Full-width page banner ----------
+     A picture fades in from the right over the client's brand colour.
+     The picture is the page's search room tile picture (a search's own tile picture replaces the default). */
+  const DEFAULT_IMG = { room: "/your-search/img/interviews.jpg", brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", candidate: "/your-search/img/candidate.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg", agreement: "" };
+  const pageImg = (c, k) => { const t = (((c.pages || {}).room || {}).tiles || {})[k] || {}; return t.image || DEFAULT_IMG[k] || ""; };
+  // o: { page, kick, title, body (html under the title), acts (html, top right) }
+  function hero(c, o) {
+    const img = o.img !== undefined ? o.img : pageImg(c, o.page);
+    return `<section class="hero${img ? "" : " noimg"}">${img ? `<div class="ph" style="background-image:url('${esc(img)}')"></div>` : ""}
+      <div class="in"><div class="kick">${o.kick || ""}</div><h1>${esc(o.title || "")}</h1>${o.body || ""}</div>
+      ${o.acts ? `<div class="acts">${o.acts}</div>` : ""}</section>`;
+  }
+
   async function markSeen(c) {
     if (!c.search) return;
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc };
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG };
 })();

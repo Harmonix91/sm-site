@@ -21,11 +21,7 @@ async function draw() {
   const gantt = (P.gantt || []).map((g) => { const k = KIND[g.kind] || KIND.us; return `<span style="grid-column:1;padding:7px 0">${esc(g.label)}</span><span style="grid-column:${(+g.from || 0) + 2} / ${(+g.to || 1) + 2};height:28px;border-radius:7px;background:${k[0]};color:${k[1]};border:1px solid ${k[2]};font-size:11.5px;font-weight:600;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden">${esc(g.text || "")}</span>`; }).join("");
   const open = (acts || []).filter((a) => a.status !== "Done").length;
   main.innerHTML = `${Y.exampleBanner(c, "process")}
-  <h1 class="pagetitle">The Process</h1>
-  <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${P.status ? `<span class="pill">${esc(P.status)}</span>` : ""}${Y.editBtn(c, "top")}</div>
-      <h1>${esc(P.headline || "")}</h1><p class="sub">${esc(P.sub || "")}</p></div>
-  </section>
+  ${Y.hero(c, { page: "process", kick: `The Process${P.status ? ` <span class="pill">${esc(P.status)}</span>` : ""}`, title: P.headline || "", body: P.sub ? `<p class="sub">${esc(P.sub)}</p>` : "", acts: Y.editBtn(c, "top") })}
   <section class="card">
     <div class="hd"><h2>The plan, week by week</h2><span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)"><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Sonder &amp; Metric</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px"></i>With you</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;border:1px solid #E0A47A;margin-right:6px;vertical-align:-1px"></i>Report for you</span>${Y.editBtn(c, "plan")}${Y.commentBtn("The plan")}</span></div>
     <div style="overflow-x:auto"><div style="min-width:820px;display:grid;grid-template-columns:200px repeat(${Math.max(1, weeks.length)},minmax(0,1fr));gap:6px 4px;font-size:13px;align-items:center"><span></span>${wk}${gantt}</div></div>

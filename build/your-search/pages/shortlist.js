@@ -82,10 +82,7 @@ function draw() {
   };
   const seg = C.map((k, j) => `<span style="white-space:nowrap"><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${SEG[j % SEG.length]};margin-right:5px;vertical-align:-1px"></i>${esc(k)}</span>`).join("");
   main.innerHTML = `${Y.exampleBanner(c, "shortlist")}
-  <h1 class="pagetitle">Shortlist</h1>
-  <section class="band" style="grid-template-columns:minmax(0,1fr)">
-    <div><div style="display:flex;gap:10px;align-items:center"><span class="k">Our recommendation</span>${Y.editBtn(c, "top")}</div><h1 style="font-size:26px">${esc(headline)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ""}</div>
-  </section>
+  ${Y.hero(c, { page: "shortlist", kick: "Shortlist · Our recommendation", title: headline, body: S.sub ? `<p class="sub">${esc(S.sub)}</p>` : "", acts: Y.editBtn(c, "top") })}
   <section class="card" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px">
     <div><div style="font-size:15px;font-weight:600">Team decisions: ${agreedN} agreed · ${differN} to talk through ${c.isStaff ? "" : `<span style="font-weight:400;color:var(--mut);font-size:13px">· you have decided on ${mineN} of ${cands.length}</span>`}</div>
       <div style="display:flex;gap:4px;margin-top:10px">${rows.map((x) => { const k = tStat[x.id].k; return `<span title="${esc(x.full_name + ": " + tStat[x.id].label)}" style="flex:1;height:8px;border-radius:4px;background:${k === "agreed" ? "var(--brand)" : k === "differ" ? "#D94F70" : k === "half" ? "color-mix(in srgb,var(--brand) 35%,#fff)" : "#E6ECEE"}"></span>`; }).join("")}</div>

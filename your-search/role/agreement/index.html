@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052139">
+<link rel="stylesheet" href="/your-search/app.css?v=202612071415">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052139"></script>
-<script src="/your-search/app.js?v=202612052139"></script>
+<script src="/your-search/portal.js?v=202612071415"></script>
+<script src="/your-search/app.js?v=202612071415"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -45,11 +45,7 @@ async function load() {
 async function draw() {
   const docs = await Promise.all((A.docs || []).map(async (d) => ({ ...d })));
   main.innerHTML = `
-  <h1 class="pagetitle">Our Agreement</h1>
-  <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
-      <h1>${esc(A.title || "Our Agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
-  </section>
+  ${Y.hero(c, { page: "agreement", kick: `Our Agreement <span class="pill">${Y.ICON.lock} Company admins only</span>`, title: A.title || "Our Agreement", body: `<p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p>`, acts: Y.editBtn(c, "top") })}
   <div class="cols">
     <div class="stack">
       <section class="card"><div class="hd"><h2>Fees and invoices</h2><span style="display:flex;gap:8px;align-items:center">${A.fee_est ? `<span class="small muted">Estimated fee ${esc(A.fee_est)}</span>` : ""}${Y.editBtn(c, "fees")}</span></div>

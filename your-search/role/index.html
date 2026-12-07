@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052139">
+<link rel="stylesheet" href="/your-search/app.css?v=202612071415">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052139"></script>
-<script src="/your-search/app.js?v=202612052139"></script>
+<script src="/your-search/portal.js?v=202612071415"></script>
+<script src="/your-search/app.js?v=202612071415"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -33,7 +33,7 @@ const TILES = [
   ["interviews", "Client Interviews", null, "Your feedback, through to offer.", "Open"]
 ];
 // Default tile pictures for every search. A picture set in a search's edit view replaces these.
-const DEFAULT_IMG = { brief: "/your-search/img/brief.jpg", process: "/your-search/img/process.jpg", candidate: "/your-search/img/candidate.jpg", market: "/your-search/img/market.jpg", shortlist: "/your-search/img/shortlist.jpg", interviews: "/your-search/img/interviews.jpg" };
+const DEFAULT_IMG = Y.DEFAULT_IMG;
 const LOCK_NOTE = { brief: "Opens after the briefing", process: "Opens after the briefing", candidate: "Opens before approaches", market: "Opens as the market is mapped", shortlist: "Opens when the shortlist is ready", interviews: "Opens when interviews are booked" };
 const STAGE_NAMES = ["Identify", "Attract", "Assess", "Appoint"];
 
@@ -68,7 +68,7 @@ async function draw() {
   const newsHtml = !seen ? `<span class="muted">Welcome. This is your first visit, so everything here is new.</span>` : news.length ? news.map(([t, href, dot]) => `<a href="${esc(href)}" class="chip" style="font-size:12.5px;font-weight:500;color:var(--ink);background:#FAFBFB;text-decoration:none;padding:6px 12px"><i class="dot" style="width:8px;height:8px;background:${dot}"></i>${esc(t)}</a>`).join("") : `<span class="muted">Nothing new since you last looked.</span>`;
 
   const now = Math.max(0, Math.min(3, c.search.stage || 0));
-  const stages = (P.stages || STAGE_NAMES).map((l, i) => `<div><div style="height:6px;border-radius:3px;background:${i < now ? "#fff" : i === now ? "var(--accent-on-brand)" : "rgba(255,255,255,.25)"}"></div><div style="font-size:12px;margin-top:8px;font-weight:${i === now ? 600 : 400};opacity:${i <= now ? 1 : .7}">${i === now ? "Now · " : ""}${esc(l)}</div></div>`).join("");
+  const stages = `<div class="stg">${(P.stages || STAGE_NAMES).map((l, i) => `<div class="${i < now ? "done" : i === now ? "on" : ""}">${i === now ? "Now · " : ""}${esc(l)}</div>`).join("")}</div>`;
 
   const tiles = TILES.map(([k, title, sub, desc, cta]) => {
     const cfg = tilesCfg[k] || {};
@@ -101,11 +101,7 @@ async function draw() {
 
 
   main.innerHTML = `${Y.exampleBanner(c, "room")}
-  <section class="band" style="align-items:end">
-    <div><h1>${esc(c.search.title)}</h1></div>
-    <div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${stages}</div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">${Y.editBtn(c, "room", "Edit tiles")}${Y.editBtn(c, "access", "Pages the client can open")}</div></div>
-  </section>
+  ${Y.hero(c, { page: "room", kick: `${esc((c.client && c.client.name) || "")}${c.client && c.client.name ? " · " : ""}Search room`, title: c.search.title, body: stages, acts: Y.editBtn(c, "room", "Edit tiles") + Y.editBtn(c, "access", "Pages the client can open") })}
   ${seen && news.length ? `<section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
     <div style="font-size:15px;font-weight:600">What’s new</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${newsHtml}</div>
@@ -115,7 +111,7 @@ async function draw() {
   ${inbox ? `<section class="card"><div class="hd"><h2 style="font-size:15px">Conversation</h2>${unreadN ? `<span class="small"><b style="color:var(--accent-ink)">${unreadN} unread</b></span>` : ""}</div><div>${inbox}</div></section>` : ""}`;
 
   // Staff editing
-  const tileFields = [];
+  const tileFields = [{ k: "tiles.room.image", label: "Search room banner: image address (leave blank for the default picture)", type: "text" }];
   TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (leave blank for the default picture)", type: "text" }); });
   Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
