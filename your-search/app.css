@@ -264,3 +264,7 @@ main.page{gap:30px}
 .tiles{gap:26px}
 .cols{gap:30px}
 .stack{gap:30px}
+
+/* Remove a person (admin, Manage > Access): inline confirm, no browser dialog */
+.rm-confirm{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bad-bg);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
+.b.danger{background:var(--bad);border-color:var(--bad);color:#fff}
