@@ -20,6 +20,8 @@ const DB = {
  last_seen:[{user_id:ME,search_id:SR,seen_at:'2026-12-03T09:00:00Z'}]
 };
 if (ME!=='u1') DB.staff=[];
+// Brief confirmations: window.CONFIRMED = 'now' (matches the brief) or 'old' (brief changed since)
+DB.brief_confirmations = window.CONFIRMED ? [{id:'bc1',search_id:SR,user_id:'u2',name:'Vicky Bell',confirmed_at:'2026-12-08T10:00:00Z',snapshot:window.CONFIRMED==='old'?{mission:'An older version'}:JSON.parse(JSON.stringify(T.pages.brief))}] : [];
 if (window.ALLMAPPED) DB.search_profiles.forEach(p=>p.stage='mapped');
 if (window.EMPTY) { DB.searches[0].pages={}; DB.search_candidates=[]; }
 function Q(t){this.t=t;this.f=[];this.op='select';}
@@ -37,6 +39,7 @@ Q.prototype.rows=function(){return (DB[this.t]||[]).filter(r=>this.f.every(f=>f(
 Q.prototype.then=function(res){
   const tbl=DB[this.t]=DB[this.t]||[];
   if(this.op==='update'){this.rows().forEach(r=>Object.assign(r,this.v));return res({data:null,error:null});}
+  if(this.op==='insert'&&this.t==='brief_confirmations'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),user_id:ME,name:ME==='u2'?'Vicky Bell':'Someone',confirmed_at:new Date().toISOString(),snapshot:JSON.parse(JSON.stringify(DB.searches[0].pages.brief))},r)));return res({data:null,error:null});}
   if(this.op==='insert'||this.op==='upsert'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),created_at:new Date().toISOString(),author:ME,author_name:'Me'},r)));return res({data:null,error:null});}
   if(this.op==='delete'){const keep=tbl.filter(r=>!this.f.every(f=>f(r)));DB[this.t]=keep;return res({data:null,error:null});}
   let r=this.rows();

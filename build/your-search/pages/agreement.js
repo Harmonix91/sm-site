@@ -27,11 +27,7 @@ async function load() {
 async function draw() {
   const docs = await Promise.all((A.docs || []).map(async (d) => ({ ...d })));
   main.innerHTML = `
-  <h1 class="pagetitle">Our Agreement</h1>
-  <section class="band">
-    <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill">${Y.ICON.lock} Company admins only</span>${Y.editBtn(c, "top")}</div>
-      <h1>${esc(A.title || "Our Agreement")}</h1><p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p></div>
-  </section>
+  ${Y.hero(c, { page: "agreement", kick: `Our Agreement <span class="pill">${Y.ICON.lock} Company admins only</span>`, title: A.title || "Our Agreement", body: `<p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p>`, acts: Y.editBtn(c, "top") })}
   <div class="cols">
     <div class="stack">
       <section class="card"><div class="hd"><h2>Fees and invoices</h2><span style="display:flex;gap:8px;align-items:center">${A.fee_est ? `<span class="small muted">Estimated fee ${esc(A.fee_est)}</span>` : ""}${Y.editBtn(c, "fees")}</span></div>

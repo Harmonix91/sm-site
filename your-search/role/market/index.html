@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612052139">
+<link rel="stylesheet" href="/your-search/app.css?v=202612071427">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612052139"></script>
-<script src="/your-search/app.js?v=202612052139"></script>
+<script src="/your-search/portal.js?v=202612071427"></script>
+<script src="/your-search/app.js?v=202612071427"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -84,7 +84,7 @@ function draw() {
   const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
   const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
   main.innerHTML = `${Y.exampleBanner(c, "market")}
-  <h1 class="pagetitle">Market Intelligence</h1>
+  ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
   ${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example figures. Set each person’s stage in “See all” and the page fills in with the real picture. Clients see the real picture.</div>` : ""}
   <section class="card">${head("The search so far", M.headline || autoTake, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length || all.length} people`])}
     ${all.length ? `<div style="margin-top:6px">${bar(N, all.length, 22)}</div>${legend(N)}` : `<p class="muted">Nobody mapped yet.</p>`}</section>
