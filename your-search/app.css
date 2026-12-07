@@ -294,3 +294,25 @@ main.page{gap:30px}
 .upd-mail-hd{background:#0F4A5E;color:#fff;padding:12px 20px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .upd-mail p{margin:0}
 .upd-btn{display:inline-block;background:#DB6F2A;color:#fff;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px}
+
+/* Client list (/your-search/client/): banner, then one picture tile per search */
+.cl-tile{min-height:300px}
+.cl-tile .cl-k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.cl-tile .cl-t{font-size:20px;line-height:1.25;display:block}
+.cl-tile .small{margin:0}
+.cl-stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.cl-stg div{font-size:11.5px;opacity:.7}
+.cl-stg div::before{content:"";display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin-bottom:6px}
+.cl-stg div.done::before{background:#fff}
+.cl-stg div.on{opacity:1;font-weight:600}
+.cl-stg div.on::before{background:var(--accent-on-brand)}
+.cl-need{position:absolute;top:14px;left:14px;z-index:2;background:#fff;color:var(--accent-ink);font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
+.cl-req{border:1px dashed #B7C7CD;border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:300px;background:#fff}
+.cl-req .chip{align-self:flex-start;margin-bottom:auto}
+.cl-req .cl-t{font-size:20px;line-height:1.25}
+.cl-people{display:grid;gap:12px}
+.cl-logo{max-height:40px;max-width:200px;object-fit:contain;background:#fff;border-radius:8px;padding:4px 8px}
+.tiles.cl-wide{grid-template-columns:minmax(0,1fr)}
+.cl-wide .cl-tile{min-height:280px}
+.cl-wide .cl-tile .tb{max-width:640px}
+.cl-wide .cl-req{min-height:0}

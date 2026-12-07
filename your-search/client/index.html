@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612072012">
+<link rel="stylesheet" href="/your-search/app.css?v=202612072021">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612072012"></script>
-<script src="/your-search/app.js?v=202612072012"></script>
+<script src="/your-search/portal.js?v=202612072021"></script>
+<script src="/your-search/app.js?v=202612072021"></script>
 <script>
 (async () => {
 const { sb, esc, $, qs, fmtDate, applyBrand, logoUrl, ROOT } = window.YS;
@@ -41,30 +41,26 @@ const S = searches || [];
 const me = c.contacts.find((x) => x.client_id === client.id);
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
 const live = S.filter((s) => s.status === "live"), req = S.filter((s) => s.status === "requested"), closed = S.filter((s) => s.status === "closed");
-const card = (s) => `<a class="card" href="${ROOT}role/?id=${esc(s.id)}" style="text-decoration:none;color:inherit;gap:16px">
-  <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0">${s.department ? `<div class="small" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)">${esc(s.department)}</div>` : ""}<div style="font-size:20px;font-weight:600;line-height:1.25;margin-top:4px">${esc(s.title)}</div><div class="small muted" style="margin-top:4px">${[s.location, s.started_on ? "Started " + fmtDate(s.started_on) : "", "Updated " + fmtDate(s.updated_at)].filter(Boolean).map(esc).join(" · ")}</div></div><span class="b line sm">Open search room →</span></div>
-  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${STG.map((t, i) => `<div><div style="height:6px;border-radius:3px;background:${i < s.stage ? "var(--brand)" : i === s.stage ? "var(--accent)" : "var(--line)"}"></div><div class="small" style="margin-top:6px;font-weight:${i === s.stage ? 600 : 400};color:${i <= s.stage ? "var(--ink)" : "var(--mut)"}">${i === s.stage ? "Now · " : ""}${t}</div></div>`).join("")}</div>
-  ${s.pages && s.pages.room && s.pages.room.next ? `<div class="note"><b>Next:</b> ${esc(s.pages.room.next)}</div>` : ""}</a>`;
+// Open actions for the client, per search, so each tile can say what is waiting on them
+const { data: acts } = live.length ? await sb.from("search_actions").select("search_id, side, status").in("search_id", live.map((s) => s.id)) : { data: [] };
+const need = {}; (acts || []).forEach((a) => { if (a.side === "client" && a.status !== "Done") need[a.search_id] = (need[a.search_id] || 0) + 1; });
+const imgOf = (s) => ((((s.pages || {}).room || {}).tiles || {}).room || {}).image || Y.DEFAULT_IMG.room;
+const stageBar = (s) => `<div class="cl-stg">${STG.map((t, i) => `<div class="${i < s.stage ? "done" : i === s.stage ? "on" : ""}">${i === s.stage ? "Now · " : ""}${t}</div>`).join("")}</div>`;
+const needChip = (s) => need[s.id] ? `<span class="cl-need">${need[s.id]} needed from you</span>` : "";
+const liveTile = (s) => `<a class="tile cl-tile" href="${ROOT}role/?id=${esc(s.id)}">${needChip(s)}<div class="img" style="background-image:url('${esc(imgOf(s))}')"></div>
+  <div class="tb">${s.department ? `<div class="cl-k">${esc(s.department)}</div>` : ""}<b class="cl-t">${esc(s.title)}</b>${s.location ? `<p class="small">${esc(s.location)}</p>` : ""}${stageBar(s)}</div></a>`;
+const reqTile = (s) => `<div class="cl-req"><span class="chip brand">Awaiting briefing</span><b class="cl-t">${esc(s.title)}</b><p class="small muted">Requested ${esc(fmtDate(s.created_at))}. We will be in touch to book a briefing call.</p></div>`;
+const team = `<section class="card"><div class="hd"><h2>Your team</h2></div><div class="cl-people">${(contacts || []).filter((x) => x.has_access).map((x) => `<div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div><b style="font-size:13.5px">${esc(x.full_name)}</b><div class="small muted">${esc([x.title, x.role === "admin" ? "Company admin" : "Hiring team"].filter(Boolean).join(" · "))}</div></div></div>`).join("") || `<p class="muted small">Nobody has a login yet.</p>`}</div>
+  ${!me || me.role === "admin" ? `<a class="b sm" style="justify-self:start" href="mailto:josh@sonderandmetric.com?subject=${encodeURIComponent("Your Search login for a colleague")}&body=${encodeURIComponent("Name:\nEmail:\nCompany admin or hiring team:\nWhich searches they should see:")}">Request a login for a colleague</a>` : ""}</section>`;
+const us = `<section class="card"><div class="hd"><h2>Sonder &amp; Metric</h2></div><div class="cl-people">${(staff && staff.length ? staff : [{ full_name: "Josh Foulkes", title: "Founder", email: "josh@sonderandmetric.com" }]).map((p) => `<div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(p.full_name))}</span><div><b style="font-size:13.5px">${esc(p.full_name)}</b><div class="small muted">${esc(p.title || "")}${p.email ? ` · <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ""}</div></div></div>`).join("")}</div><div class="small muted">+44 (0)161 327 3511</div></section>`;
+const prev = closed.length ? `<section class="card"><div class="hd"><h2>Previous searches</h2></div>${closed.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:inherit"><span><b>${esc(s.title)}</b><span class="small muted" style="display:block">${esc(fmtDate(s.started_on))}${s.outcome ? " · " + esc(s.outcome) : ""}</span></span><span class="small" style="font-weight:600;color:var(--brand-ink)">View →</span></a>`).join("")}</section>` : "";
+const heroKick = logo ? `<img src="${esc(logo)}" alt="" class="cl-logo">` : "Your searches";
 main.innerHTML = `
-  <section class="band" style="grid-template-columns:minmax(0,1fr) auto">
-    <div>${logo ? `<img src="${esc(logo)}" alt="${esc(client.name)}" style="max-height:44px;max-width:200px;object-fit:contain;background:#fff;border-radius:8px;padding:4px 8px">` : `<span class="k">Your searches</span>`}<h1>${esc(client.name)}</h1><p class="sub">Your searches with Sonder &amp; Metric. Open a role to see the brief, the plan, the market and the shortlist.</p></div>
-    <a class="b acc" href="${ROOT}new/?c=${esc(client.id)}" style="min-height:48px;font-size:14px">Start a new search +</a>
-  </section>
+  ${Y.hero(c, { img: "/your-search/img/brief.jpg", kick: heroKick, title: client.name, acts: `<a class="b confirm" href="${ROOT}new/?c=${esc(client.id)}">Start a new search +</a>` })}
   ${qs("sent") ? `<div class="card side-note"><b>Thank you.</b> Your request is with us and we will be in touch to book a briefing call.</div>` : ""}
-  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-    <div class="stack">
-      <div class="hd" style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:19px">Live searches</h2><span class="small muted">${live.length} live${req.length ? " · " + req.length + " awaiting briefing" : ""}</span></div>
-      ${live.map(card).join("") || `<div class="card"><p class="muted">No live searches at the moment.</p></div>`}
-      ${req.map((s) => `<div class="card" style="border-style:dashed;grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><div class="small muted">New request · sent ${esc(fmtDate(s.created_at))}</div><div style="font-size:17px;font-weight:600">${esc(s.title)}</div><div class="small muted">We will be in touch to book a briefing call.</div></div><span class="chip brand">Awaiting briefing</span></div>`).join("")}
-      ${closed.length ? `<div class="card"><h2>Previous searches</h2>${closed.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:inherit"><span><b>${esc(s.title)}</b><span class="small muted" style="display:block">${esc(fmtDate(s.started_on))}${s.outcome ? " · " + esc(s.outcome) : ""}</span></span><span class="small" style="font-weight:600;color:var(--brand-ink)">View →</span></a>`).join("")}</div>` : ""}
-    </div>
-    <div class="stack">
-      <section class="card"><h2>${esc(client.name)}</h2>${[["Owner", client.owner_name], ["Offices", client.offices]].filter((r) => r[1]).map(([k, v]) => `<div><div class="small muted">${k}</div><div>${esc(v)}</div></div>`).join("")}</section>
-      <section class="card"><h2>Your team</h2>${(contacts || []).filter((x) => x.has_access).map((x) => `<div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div><b style="font-size:13.5px">${esc(x.full_name)}</b><div class="small muted">${esc([x.title, x.role === "admin" ? "Company admin" : "Hiring team"].filter(Boolean).join(" · "))}</div></div></div>`).join("") || `<p class="muted small">Nobody has a login yet.</p>`}
-        ${!me || me.role === "admin" ? `<a class="b sm" style="justify-self:start" href="mailto:josh@sonderandmetric.com?subject=${encodeURIComponent("Your Search login for a colleague")}&body=${encodeURIComponent("Name:\nEmail:\nCompany admin or hiring team:\nWhich searches they should see:")}">Request a login for a colleague</a>` : ""}</section>
-      <section class="card" style="background:var(--brand);color:var(--on-brand);border-color:var(--brand)"><h2>Sonder &amp; Metric</h2>${(staff && staff.length ? staff : [{ full_name: "Josh Foulkes", title: "Founder", email: "josh@sonderandmetric.com" }]).map((p) => `<div><b>${esc(p.full_name)}</b><div class="small" style="opacity:.8">${esc([p.title, p.email].filter(Boolean).join(" · "))}</div></div>`).join("")}<div class="small" style="opacity:.8">+44 (0)161 327 3511</div></section>
-    </div>
-  </div>`;
+  ${window.LAYOUT === "b"
+    ? `<div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div class="stack"><div class="tiles cl-wide">${live.map(liveTile).join("")}${req.map(reqTile).join("")}</div>${!S.length ? `<div class="card"><p class="muted">No searches yet.</p></div>` : ""}${prev}</div><div class="stack">${team}${us}</div></div>`
+    : `<div class="tiles cl-tiles">${live.map(liveTile).join("")}${req.map(reqTile).join("")}</div>${!S.length ? `<div class="card"><p class="muted">No searches yet.</p></div>` : ""}${prev}<div class="cols">${team}${us}</div>`}`;
 })();
 
 </script>
