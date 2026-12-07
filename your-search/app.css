@@ -257,3 +257,10 @@ a.tile:hover{border-color:var(--brand);box-shadow:0 10px 26px rgba(18,48,62,.10)
 .confirm-box h2{font-size:19px}
 .confirm-box p{font-size:13.5px;line-height:1.6}
 .card>.hd+div>a:first-child{border-top:0!important}
+
+/* More breathing room (7 Dec): a wider gap under the banner and between boxes */
+main.page{gap:30px}
+.hero{margin-bottom:14px}
+.tiles{gap:26px}
+.cols{gap:30px}
+.stack{gap:30px}
