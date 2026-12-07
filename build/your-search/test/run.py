@@ -14,7 +14,9 @@ async def main():
             pg.on('console', lambda m: m.type=='error' and errs.append(f'{name} console: {m.text}'))
             async def handle(route):
                 url=route.request.url
-                if 'supabase-js' in url:
+                if url.endswith('LEEP_FULL_WHITE_RGB.svg'):  # the shell cannot reach Leep's site: a stand-in of the same shape
+                    await route.fulfill(body=open(os.path.join(HERE,'standin-logo.svg')).read(), content_type='image/svg+xml')
+                elif 'supabase-js' in url:
                     await route.fulfill(body=pre+open(os.path.join(HERE,'mock.js')).read(), content_type='application/javascript')
                 elif url.startswith('http://local/'):
                     rel=url[len('http://local'):].split('?')[0].split('#')[0]

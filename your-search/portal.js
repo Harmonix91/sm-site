@@ -52,6 +52,7 @@
 
   async function logoUrl(client) {
     if (!client || !client.logo_path) return "";
+    if (/^https:\/\//.test(client.logo_path)) return client.logo_path; // a web address, e.g. the logo on the client's own site
     const { data } = await sb.storage.from("client-files").createSignedUrl(client.logo_path, 3600);
     return (data && data.signedUrl) || "";
   }
