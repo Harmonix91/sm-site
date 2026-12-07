@@ -23,6 +23,7 @@ const DB = {
 if (ME!=='u1') DB.staff=[];
 // Brief confirmations: window.CONFIRMED = 'now' (matches the brief) or 'old' (brief changed since)
 DB.brief_confirmations = window.CONFIRMED ? [{id:'bc1',search_id:SR,user_id:'u2',name:'Vicky Bell',confirmed_at:'2026-12-08T10:00:00Z',snapshot:window.CONFIRMED==='old'?{mission:'An older version'}:JSON.parse(JSON.stringify(T.pages.brief))}] : [];
+if (window.LEEPCOL) Object.assign(DB.clients[0],{brand_primary:'#146BA1',brand_accent:'#248D6E'}); // preview in Leep's live colours
 if (window.ALLMAPPED) DB.search_profiles.forEach(p=>p.stage='mapped');
 if (window.EMPTY) { DB.searches[0].pages={}; DB.search_candidates=[]; }
 function Q(t){this.t=t;this.f=[];this.op='select';}
