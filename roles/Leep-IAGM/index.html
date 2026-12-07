@@ -112,7 +112,7 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 </div>
 
 <!-- 01 Leep -->
-<section style="background:var(--paper);margin-top:48px" class="reveal"><div class="w">
+<section style="margin-top:48px" class="reveal leep-green"><div class="w">
  <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>About Leep</div>
   <div><h2 class="mid">Last-mile networks for the UK’s biggest developments</h2>
    <p style="margin-top:20px;font-size:18px;color:var(--soft)">Leep adopts and runs water, electricity, heat and high-voltage networks for developers, masterplans and data centres, from MediaCityUK to Battersea Power Station. Founded in 2017 in the North West, Leep is owned by infrastructure investor Ancala.</p></div></div>
@@ -240,7 +240,7 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 const io=new IntersectionObserver((es)=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}),{threshold:.2});
 document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
 function count(el){if(el.dataset.plain!==undefined)return;const end=+el.dataset.count,suf=el.dataset.suffix||'',t0=performance.now(),d=1600;
- (function f(t){const p=Math.min(1,(t-t0)/d),v=Math.round(end*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-GB')+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+ (function f(t){const p=Math.max(0,Math.min(1,(t-t0)/d)),v=Math.round(end*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-GB')+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 // Story clips
 const caps=['Vicky Bell in conversation with Josh Foulkes','Vicky Bell in conversation with Josh Foulkes','Vicky Bell in conversation with Josh Foulkes'];
 let clip=0,start=performance.now();const LEN=1e12;
@@ -256,6 +256,7 @@ const P=[["Vicky Bell","Director of Regulation & Compliance","The role reports t
 function person(i){document.querySelectorAll('.face').forEach((f,k)=>f.classList.toggle('on',k===i));const b=document.getElementById('bio');b.style.opacity=0;setTimeout(()=>{b.innerHTML=`<h3>${P[i][0]}</h3><div class="role">${P[i][1]}</div><p>${P[i][2]}</p>`;b.style.transition='opacity .4s';b.style.opacity=1},150)}
 document.querySelectorAll('.face').forEach(f=>f.onclick=()=>person(+f.dataset.p));person(0);
 </script>
+<style>.leep-green{background:linear-gradient(165deg,rgba(26,206,115,.93) 0%,rgba(13,182,161,.93) 100%),url(img/hero.jpg) center/cover;color:#fff}.leep-green .chap,.leep-green .chap b,.leep-green h2,.leep-green p,.leep-green .stats b,.leep-green .stats span{color:#fff!important}.leep-green .chap,.leep-green .stats span{opacity:.92}</style>
 <style>.facts{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px;color:var(--soft);font-size:15.5px}.facts b{color:var(--navy);font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips span{font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--navy);background:#fff}.when{display:inline-block;font:600 12px Poppins,sans-serif;letter-spacing:0;color:var(--teal);background:var(--mint);border-radius:999px;padding:3px 11px;margin-left:12px;vertical-align:middle}</style>
 <style>#story .bars,#story .ctl{display:none}</style>
 <style>.story .rv{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#000}.story{cursor:pointer}</style>
