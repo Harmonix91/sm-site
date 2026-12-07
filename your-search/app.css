@@ -311,9 +311,8 @@ main.page{gap:30px}
 .cl-req .chip{align-self:flex-start;margin-bottom:auto}
 .cl-req .cl-t{font-size:20px;line-height:1.25}
 .cl-people{display:grid;gap:12px}
-.hero h1:empty{display:none}
-.hero .cl-logo{margin:6px 0 0}
-.hero .cl-logo img{display:block;height:56px;width:auto;max-width:420px;object-fit:contain;object-position:left}
+.hero .cl-logo{align-self:end;margin-top:22px}
+.hero .cl-logo img{display:block;height:36px;width:auto;max-width:260px;object-fit:contain;object-position:left}
 .tiles.cl-wide{grid-template-columns:minmax(0,1fr)}
 .cl-wide .cl-tile{min-height:280px}
 .cl-wide .cl-tile .tb{max-width:640px}
