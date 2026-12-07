@@ -89,38 +89,6 @@ function needsList() {
   return out.sort((x, y) => y.t - x.t);
 }
 
-// ----- Banner motif: the main site's line-drawn hourglass, on its side, slowly pouring -----
-let hgCanvas = null, hgT = 0, hgLast = 0;
-function hourglass(canvas) {
-  hgCanvas = canvas; if (!canvas || hourglass.running) return; hourglass.running = true;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const prof = (y) => { const a = Math.abs(y); return .16 + .84 * Math.pow(a, 1.5); };
-  const CYCLE = 14, FLIP = 1.3;
-  function frame(now) {
-    requestAnimationFrame(frame);
-    const cv = hgCanvas; if (!cv || !cv.isConnected) return;
-    const dt = Math.min((now - (hgLast || now)) / 1000, .05); hgLast = now; if (!reduce) hgT += dt;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.offsetWidth, h = cv.offsetHeight; if (!w || !h) return;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-    const total = CYCLE + FLIP, cyc = hgT % total, pouring = cyc < CYCLE, p = pouring ? cyc / CYCLE : 1;
-    let rot = Math.PI / 2; if (!pouring) { const ft = (cyc - CYCLE) / FLIP; rot += Math.PI * (ft < .5 ? 4 * ft * ft * ft : 1 - Math.pow(-2 * ft + 2, 3) / 2); }
-    const H = Math.min(h * .42, w * .13), W = H * .72;
-    ctx.save(); ctx.translate(w * .8, h * .5); ctx.rotate(rot);
-    for (let i = 0; i < 22; i++) { const tt = i / 21, sc = .2 + tt * .8; ctx.beginPath(); ctx.strokeStyle = `rgba(245,240,220,${(.05 + tt * .4).toFixed(3)})`; ctx.lineWidth = .9;
-      for (let k = 0; k <= 60; k++) { const y = -1 + 2 * (k / 60), x = prof(y) * W * sc; k ? ctx.lineTo(x, y * H * sc) : ctx.moveTo(x, y * H * sc); }
-      for (let k = 60; k >= 0; k--) { const y = -1 + 2 * (k / 60); ctx.lineTo(-prof(y) * W * sc, y * H * sc); }
-      ctx.closePath(); ctx.stroke(); }
-    ctx.lineWidth = .8; ctx.strokeStyle = "rgba(245,240,220,0.3)";
-    for (let y = -(1 - p) * .86; y < -.04; y += 3.2 / H) { const x = prof(y) * W * .96; ctx.beginPath(); ctx.moveTo(-x, y * H); ctx.lineTo(x, y * H); ctx.stroke(); }
-    for (let y = .98; y > 1 - p * .86; y -= 3.2 / H) { const x = prof(y) * W * .96; ctx.beginPath(); ctx.moveTo(-x, y * H); ctx.lineTo(x, y * H); ctx.stroke(); }
-    ctx.restore();
-    const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.5, "rgba(0,0,0,0)"); g.addColorStop(.66, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,1)");
-    ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "source-over";
-  }
-  requestAnimationFrame(frame);
-}
-
 // ----- Parts -----
 function menu(needs) {
   const count = (cid) => needs.filter((n) => n.cid === cid).length;
@@ -134,23 +102,23 @@ function menu(needs) {
   </aside>`;
 }
 
-// Full-width banner in the main site's style: solid colour, big tight type, line-drawn hourglass on its side
+// Full-width banner in the main site's style: solid colour, big tight type, square buttons on the right
 function banner(needs, cl) {
   const hour = new Date().getHours();
   const today = esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
   const btns = `<button type="button" class="ds-btn pri" data-newsearch="${cl ? esc(cl.id) : ""}">New search room +</button>${cl ? "" : `<button type="button" class="ds-btn sec" data-addclient>Add client</button>`}`;
   if (cl) {
     const mine = needs.filter((n) => n.cid === cl.id).length;
-    return `<section class="ds-hero" style="--ds-bg:${esc(cl.brand_primary || "#0F4A5E")}"><canvas class="ds-canvas" aria-hidden="true"></canvas><div class="ds-in">
-      <p class="ds-eye">Client${cl.owner_name ? `<span class="sep">·</span><span class="soft">${esc(cl.owner_name)}</span>` : ""}</p>
+    return `<section class="ds-hero" style="--ds-bg:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ds-in">
+      <div class="ds-row"><div><p class="ds-eye">Client${cl.owner_name ? `<span class="sep">·</span><span class="soft">${esc(cl.owner_name)}</span>` : ""}</p>
       ${cl._logo ? `<h1 class="ds-h ds-logo"><img src="${esc(cl._logo)}" alt="${esc(cl.name)}"></h1>` : `<h1 class="ds-h">${esc(cl.name)}</h1>`}
-      <div class="ds-base"><p class="ds-sub">${mine ? `${mine} ${mine === 1 ? "thing needs" : "things need"} you for ${esc(cl.name)}.` : `Nothing needs you for ${esc(cl.name)} right now.`}</p>
-      <div class="ds-btns"><a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="access">Access</button><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button>${btns}</div></div></div></section>`;
+      <p class="ds-sub">${mine ? `${mine} ${mine === 1 ? "thing needs" : "things need"} you for ${esc(cl.name)}.` : `Nothing needs you for ${esc(cl.name)} right now.`}</p></div>
+      <div class="ds-btns">${btns}<a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="access">Access</button><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></div></section>`;
   }
-  return `<section class="ds-hero"><canvas class="ds-canvas" aria-hidden="true"></canvas><div class="ds-in">
+  return `<section class="ds-hero"><div class="ds-in">
     <p class="ds-eye">Your Search<span class="sep">·</span><span class="o">${today}</span></p>
-    <h1 class="ds-h">Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, <span class="o">${esc((c.name || "").split(" ")[0])}.</span></h1>
-    <div class="ds-base"><p class="ds-sub">${needs.length ? `${needs.length} ${needs.length === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you today."}</p><div class="ds-btns">${btns}</div></div>
+    <div class="ds-row"><div><h1 class="ds-h">Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, <span class="o">${esc((c.name || "").split(" ")[0])}.</span></h1>
+    <p class="ds-sub">${needs.length ? `${needs.length} ${needs.length === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you today."}</p></div><div class="ds-btns">${btns}</div></div>
     <nav class="ds-tabs" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></nav></div></section>`;
 }
 
@@ -237,7 +205,6 @@ async function draw() {
   main.classList.add("dmain"); document.body.classList.add("dash-page");
   if (cl && cl._logo === undefined) cl._logo = await logoUrl(cl);
   main.innerHTML = `${banner(needs, cl)}<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : view === "board" ? board(needs) : overview(needs)}</div></div>`;
-  hourglass(main.querySelector(".ds-canvas"));
 }
 
 function drawer(clientId, tab) {

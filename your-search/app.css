@@ -399,16 +399,16 @@ main.page.dmain{max-width:none;padding:0;display:block}
 
 /* Dashboard banner (Admin), in the main site's style: full width, solid colour, big tight type, square buttons */
 .ds-hero{position:relative;overflow:hidden;background:var(--ds-bg,#0F4A5E);color:#fff;isolation:isolate}
-.ds-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .ds-in{position:relative;z-index:1;padding:46px 6% 0;display:grid;gap:0}
 .ds-eye{font-size:clamp(15px,1.25vw,19px);font-weight:500;letter-spacing:-.01em;margin-bottom:26px}
 .ds-eye .sep{color:rgba(255,255,255,.45);margin:0 .4em}
 .ds-eye .o,.ds-h .o{color:#DB6F2A}
 .ds-h{font-size:clamp(34px,3.6vw,60px);font-weight:600;line-height:1.04;letter-spacing:-.045em}
 .ds-logo img{display:block;height:clamp(52px,4.4vw,72px);width:auto;max-width:520px}
-.ds-base{display:grid;gap:22px;justify-items:start;margin-top:20px;max-width:62%}
+.ds-row{display:flex;justify-content:space-between;align-items:flex-end;gap:30px 40px;flex-wrap:wrap}
+.ds-row .ds-sub{margin-top:18px}
 .ds-sub{font-size:16px;font-weight:300;color:rgba(255,255,255,.8)}
-.ds-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ds-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:860px}
 .ds-btn{font:600 11.5px Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:13px 20px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;border-radius:0;white-space:nowrap}
 .ds-btn:hover{border-color:#fff}
 .ds-btn.pri{background:#DB6F2A;border-color:#DB6F2A}
