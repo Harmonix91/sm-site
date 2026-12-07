@@ -1,5 +1,5 @@
 (async () => {
-const { sb, esc, $, fmtDate, ROOT, logoUrl } = window.YS;
+const { sb, esc, $, fmtDate, ROOT } = window.YS;
 const Y = window.YS2;
 const c = await Y.context(); if (!c) return;
 const main = $("main");
@@ -103,18 +103,10 @@ function menu(needs) {
 }
 
 // Full-width banner in the main site's style: solid colour, big tight type, square buttons on the right
-function banner(needs, cl) {
+function banner(needs) {
   const hour = new Date().getHours();
   const today = esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
-  const btns = `<button type="button" class="ds-btn pri" data-newsearch="${cl ? esc(cl.id) : ""}">New search room +</button>${cl ? "" : `<button type="button" class="ds-btn sec" data-addclient>Add client</button>`}`;
-  if (cl) {
-    const mine = needs.filter((n) => n.cid === cl.id).length;
-    return `<section class="ds-hero" style="--ds-bg:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ds-in">
-      <div class="ds-row"><div><p class="ds-eye">Client${cl.owner_name ? `<span class="sep">·</span><span class="soft">${esc(cl.owner_name)}</span>` : ""}</p>
-      ${cl._logo ? `<h1 class="ds-h ds-logo"><img src="${esc(cl._logo)}" alt="${esc(cl.name)}"></h1>` : `<h1 class="ds-h">${esc(cl.name)}</h1>`}
-      <p class="ds-sub">${mine ? `${mine} ${mine === 1 ? "thing needs" : "things need"} you for ${esc(cl.name)}.` : `Nothing needs you for ${esc(cl.name)} right now.`}</p></div>
-      <div class="ds-btns">${btns}<a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="ds-btn sec" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="access">Access</button><button type="button" class="ds-btn sec" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></div></section>`;
-  }
+  const btns = `<button type="button" class="ds-btn pri" data-newsearch>New search room +</button><button type="button" class="ds-btn sec" data-addclient>Add client</button>`;
   return `<section class="ds-hero"><div class="ds-in">
     <p class="ds-eye">Your Search<span class="sep">·</span><span class="o">${today}</span></p>
     <div class="ds-row"><div><h1 class="ds-h">Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, <span class="o">${esc((c.name || "").split(" ")[0])}.</span></h1>
@@ -183,14 +175,17 @@ function clientView(cl, needs) {
   searches.filter((s) => sids.has(s.id) && s.status === "requested").forEach((s) => ev.push({ t: new Date(s.created_at), dot: "acc", html: `New search requested: ${esc(s.title)}` }));
   ev.sort((x, y) => y.t - x.t);
   const when = (t) => days(t) < 1 ? ago(t) : days(t) === 1 ? "Yesterday" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return `<div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+  return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/your-search/img/brief.jpg')"></div>
+    <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}</h1>
+    <div class="dm-acts"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage access</button><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></section>
+  <div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
     <div class="stack">
-      <section class="card"><div class="hd"><h2>Searches</h2></div>
+      <section class="card"><div class="hd"><h2>Searches</h2><button type="button" class="b sm" data-newsearch="${esc(cl.id)}">+ New search room</button></div>
         ${ss.map((s) => { if (s.status === "requested") return `<a class="dm-s req" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="chip brand">Requested ${esc(fmtDay(s.created_at))}</span></div><div class="small muted">Book the briefing, then set up the room</div></a>`;
           const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id);
           return `<a class="dm-s" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="small muted">${esc(STG[s.stage || 0])}</span></div><div class="small muted">${[cf ? "Brief confirmed " + fmtDay(cf.confirmed_at) : "Brief not confirmed", v ? short(userName(v.user_id)) + " visited " + ago(v.seen_at) : "No client visit yet", u ? "update " + ago(u.sent_at) : "no update sent"].map(esc).join(" · ")}</div></a>`; }).join("") || `<p class="muted small">No searches yet.</p>`}
         ${closed.length ? `<div class="small muted">${closed.length} closed: ${closed.map((s) => esc(s.title)).join(", ")}</div>` : ""}</section>
-      <section class="card"><div class="hd"><h2>People</h2></div>
+      <section class="card"><div class="hd"><h2>People</h2><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage</button></div>
         ${people.map((p) => { const li = p.user_id && lastIn(p.user_id); return `<div class="dm-p"><span class="av">${esc(Y.initials(p.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc([p.title, p.role === "admin" ? "company admin" : "hiring team"].filter(Boolean).join(" · "))}</div></div><span class="small muted">${!p.has_access ? "No access" : !p.email ? "No email yet" : !p.user_id ? "Not signed in yet" : li ? "Last in " + ago(li.seen_at) : "Signed in, no visits"}</span></div>`; }).join("") || `<p class="muted small">Nobody added yet.</p>`}</section>
     </div>
     <section class="card"><div class="hd"><h2>Activity</h2></div>
@@ -203,8 +198,7 @@ async function draw() {
   const cl = clients.find((x) => x.id === view);
   if (!cl && view !== "board") view = "overview";
   main.classList.add("dmain"); document.body.classList.add("dash-page");
-  if (cl && cl._logo === undefined) cl._logo = await logoUrl(cl);
-  main.innerHTML = `${banner(needs, cl)}<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : view === "board" ? board(needs) : overview(needs)}</div></div>`;
+  main.innerHTML = `${cl ? "" : banner(needs)}<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : view === "board" ? board(needs) : overview(needs)}</div></div>`;
 }
 
 function drawer(clientId, tab) {

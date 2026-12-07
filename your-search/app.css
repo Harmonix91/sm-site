@@ -424,3 +424,7 @@ body.dash-page .bar{background:#0F4A5E;border-bottom:1px solid rgba(255,255,255,
 body.dash-page .bar .crumb,body.dash-page .bar .crumb b{color:#fff}
 body.dash-page .bar .crumb{color:rgba(255,255,255,.65)}
 body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+
+/* More room between the dashboard banner and the content (7 Dec) */
+.dm-main{padding-top:64px}
+.dm{padding-top:58px}
