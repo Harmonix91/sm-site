@@ -7,7 +7,7 @@ await Y.shell(c, { crumb: "Your Search · <b>Admin</b>" });
 if (!c.isStaff) { main.innerHTML = `<div class="locked"><h1>Admin is for Sonder &amp; Metric</h1><a class="b" href="${ROOT}client/">Go to your searches</a></div>`; return; }
 
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
-const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Briefing"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
+const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
 const BG = [["#FFFFFF", "White"], ["#F7F5F0", "Warm white"], ["#F3F5F6", "Cool grey"], ["#F5F0DC", "Bone"]];
 let clients = [], searches = [], contacts = [], members = [], recent = [], acts = [], seen = [], updates = [], confs = [], decs = [], cands = [];
 let staff = new Set();

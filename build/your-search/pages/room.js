@@ -9,7 +9,7 @@ document.title = c.search.title + " | Search room";
 const TILES = [
   ["brief", "The Brief", "brief", "The role, the package and how we assess.", "Read the brief"],
   ["process", "The Process", "process", "How the search runs, and the key dates.", "See the plan"],
-  ["candidate", "Candidate Briefing", null, "What candidates see about you and the role.", "Preview"],
+  ["candidate", "Candidate Attraction", null, "What candidates see about you and the role.", "Preview"],
   ["market", "Market Intelligence", "market", "Who we mapped, what they earn, how they see you.", "Explore"],
   ["shortlist", "Shortlist", "shortlist", "Who we recommend, and your decisions.", "Open shortlist"],
   ["interviews", "Client Interviews", null, "Your feedback, through to offer.", "Open"]
@@ -35,7 +35,7 @@ async function draw() {
   const seen = seenRow ? new Date(seenRow.seen_at) : null;
   const ids = await Y.staffIds();
   const candName = Object.fromEntries((cands || []).map((x) => [x.id, x.full_name]));
-  const PAGE_LABEL = { room: "Search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "Shortlist", agreement: "Our agreement", candidate: "Candidate Briefing", interviews: "Client Interviews" };
+  const PAGE_LABEL = { room: "Search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "Shortlist", agreement: "Our agreement", candidate: "Candidate Attraction", interviews: "Client Interviews" };
   const PAGE_URL = (p) => (p === "room" ? Y.searchUrl(c) : Y.searchUrl(c, p));
 
   // What's new since the last visit
@@ -57,16 +57,17 @@ async function draw() {
 
   const tiles = TILES.map(([k, title, sub, desc, cta]) => {
     const cfg = tilesCfg[k] || {};
-    const built = !!sub;
+    const ext = k === "candidate" && /^https?:\/\//.test(cfg.url || "") ? cfg.url : "";
+    const built = !!sub || !!ext;
     const open = Y.pageOpen(c, k) && built;
-    const href = open ? Y.searchUrl(c, sub) : null;
+    const href = open ? (ext || Y.searchUrl(c, sub)) : null;
     const note = !built ? "Page coming soon" : LOCK_NOTE[k];
     const pic = cfg.image || DEFAULT_IMG[k];
     const img = pic ? `<div class="img" style="background-image:url('${esc(pic)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
     const staffOff = c.isStaff && !c.preview && c.search.page_access && !c.search.page_access[k];
     const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}</b></div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p></div>`;
     const lockChip = !open ? `<span class="chip lock" title="${esc(note)}" aria-label="${esc(note)}" style="background:#fff;color:var(--soft);border-color:var(--line2)">${Y.ICON.lock}</span>` : staffOff ? `<span class="chip lock acc">Hidden from the client</span>` : "";
-    return open ? `<a class="tile" href="${esc(href)}">${lockChip}${inner}</a>` : `<div class="tile off" aria-disabled="true">${lockChip}${inner}</div>`;
+    return open ? `<a class="tile" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${lockChip}${inner}</a>` : `<div class="tile off" aria-disabled="true">${lockChip}${inner}</div>`;
   }).join("");
 
   const agreement = c.isAdmin && Y.pageOpen(c, "agreement") ? `<a class="tile" href="${esc(Y.searchUrl(c, "agreement"))}" style="flex-direction:row;align-items:center;gap:16px;padding:16px 20px">
@@ -99,11 +100,11 @@ async function draw() {
 
   // Staff editing
   const tileFields = [{ k: "tiles.room.image", label: "Search room banner: image address (leave blank for the default picture)", type: "text" }];
-  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (leave blank for the default picture)", type: "text" }); });
+  TILES.forEach(([k, title]) => { tileFields.push({ k: "tiles." + k + ".desc", label: title + ": one-line description", type: "text" }, { k: "tiles." + k + ".image", label: title + ": image address (leave blank for the default picture)", type: "text" }); if (k === "candidate") tileFields.push({ k: "tiles.candidate.url", label: "Candidate Attraction: role page address (opens in a new tab)", type: "text" }); });
   Y.editPages(c, "room", "Search room tiles", "room", tileFields, draw);
   Y.onEdit("access", () => Y.openEditor({
     title: "Pages the client can open", help: "Pages switched off show greyed out with a lock. The agreement is only ever shown to company admins.",
-    fields: [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Briefing"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
+    fields: [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement"]].map(([k, l]) => ({ k, label: l, type: "bool" })).concat([{ k: "_stage", label: "Stage shown in the heading", type: "select", options: [["0", "1 · Identify"], ["1", "2 · Attract"], ["2", "3 · Assess"], ["3", "4 · Appoint"]] }]),
     value: Object.assign({}, c.search.page_access, { _stage: String(c.search.stage || 0) }),
     onSave: async (v) => { const st = parseInt(v._stage, 10) || 0; delete v._stage; const { error } = await sb.from("searches").update({ page_access: v, stage: st }).eq("id", c.search.id); if (error) throw error; c.search.page_access = v; c.search.stage = st; draw(); }
   }));
@@ -122,7 +123,7 @@ main.addEventListener("click", async (e) => {
 // "Update <client>": the only way the client gets an email from the portal.
 // The draft compares how the search stands now with a snapshot saved at the last update,
 // so anything changed and changed back since then does not appear.
-const PAGE_NAMES = { brief: "The Brief", process: "The Process", candidate: "Candidate Briefing", market: "Market Intelligence", shortlist: "Shortlist", interviews: "Client Interviews" };
+const PAGE_NAMES = { brief: "The Brief", process: "The Process", candidate: "Candidate Attraction", market: "Market Intelligence", shortlist: "Shortlist", interviews: "Client Interviews" };
 async function snapshotNow() {
   const [{ data: acts }, { data: cands }] = await Promise.all([
     sb.from("search_actions").select("id, action, side, owner, status, due_on").eq("search_id", c.search.id),
