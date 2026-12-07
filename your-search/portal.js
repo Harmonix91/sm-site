@@ -57,10 +57,40 @@
     return (data && data.signedUrl) || "";
   }
 
+  /* ----- Inactivity sign-out -----
+     After 30 minutes with no mouse, keyboard, scroll or touch in any Your Search tab, the person is signed out
+     and has to sign in again with a new email code. Coming back to a tab left open for longer signs out at once.
+     The last-activity time is shared between tabs, so working in one tab keeps the others signed in. */
+  const IDLE_MINUTES = 30, IDLE_KEY = "ys-last-active";
+  const lastActive = () => { try { return +localStorage.getItem(IDLE_KEY) || 0; } catch (_) { return 0; } };
+  function markActive() { try { localStorage.setItem(IDLE_KEY, String(Date.now())); } catch (_) {} }
+  const idleTooLong = () => { const t = lastActive(); return t > 0 && Date.now() - t > IDLE_MINUTES * 60e3; };
+  async function idleSignOut() {
+    try { localStorage.removeItem(IDLE_KEY); } catch (_) {}
+    await sb.auth.signOut();
+    location.replace(ROOT + "?timeout=1");
+  }
+  let idleWatching = false;
+  // Call once a session is known. Returns false (and signs out) if the session has been idle too long.
+  async function idleGate() {
+    if (idleTooLong()) { await idleSignOut(); return false; }
+    markActive();
+    if (!idleWatching) {
+      idleWatching = true;
+      let lastMark = Date.now();
+      const onActivity = () => { const now = Date.now(); if (now - lastMark > 15e3) { lastMark = now; markActive(); } };
+      ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "wheel"].forEach((ev) => window.addEventListener(ev, onActivity, { passive: true, capture: true }));
+      setInterval(() => { if (idleTooLong()) idleSignOut(); }, 30e3);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && idleTooLong()) idleSignOut(); });
+    }
+    return true;
+  }
+
   /* ----- Session ----- */
   async function requireSession() {
     const { data } = await sb.auth.getSession();
     if (!data.session) { location.replace(ROOT); return null; }
+    if (!(await idleGate())) return null;
     const user = data.session.user;
     const { data: staffRow } = await sb.from("staff").select("full_name").eq("user_id", user.id).maybeSingle();
     let name = staffRow ? staffRow.full_name : "";
@@ -71,7 +101,7 @@
     return { user, isStaff: !!staffRow, name };
   }
 
-  async function signOut() { await sb.auth.signOut(); location.replace(ROOT); }
+  async function signOut() { try { localStorage.removeItem(IDLE_KEY); } catch (_) {} await sb.auth.signOut(); location.replace(ROOT); }
 
   function topbar({ who, back, backHref }) {
     return `<div class="topbar"><div class="wrap">
@@ -98,5 +128,5 @@
     return { client: list.find((c) => c.id === wanted) || list[0] || null, all: list };
   }
 
-  window.YS = { sb, esc, $, safeUrl, fmtDate, qs, applyBrand, logoUrl, requireSession, signOut, topbar, wireSignout, footer, resolveClient, ROOT };
+  window.YS = { idleGate, markActive, IDLE_MINUTES, sb, esc, $, safeUrl, fmtDate, qs, applyBrand, logoUrl, requireSession, signOut, topbar, wireSignout, footer, resolveClient, ROOT };
 })();

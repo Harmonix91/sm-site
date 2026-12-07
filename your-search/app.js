@@ -30,6 +30,7 @@
     opts = opts || {};
     const { data: s } = await sb.auth.getSession();
     if (!s.session) { location.replace(ROOT); return null; }
+    if (!(await window.YS.idleGate())) return null;
     const user = s.session.user;
     const [{ data: staffRow }, { data: contacts }] = await Promise.all([
       sb.from("staff").select("full_name").eq("user_id", user.id).maybeSingle(),

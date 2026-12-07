@@ -74,10 +74,10 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
 <footer class="ft"><span>Confidential client area</span><span>Sonder &amp; Metric · Manchester · +44 (0)161 327 3511</span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612042351"></script>
+<script src="/your-search/portal.js?v=202612072217"></script>
 <script>
 (async () => {
-  const { sb, $ } = window.YS;
+  const { sb, $, markActive, IDLE_MINUTES } = window.YS;
   // Returning from a sign-in link, or already signed in: go straight through.
   const go = () => location.replace("/your-search/client/");
   const warn = (msg) => { $("warn").textContent = msg; $("warn").hidden = !msg; };
@@ -91,9 +91,17 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
     history.replaceState(null, "", location.pathname);
   }
 
-  sb.auth.onAuthStateChange((ev, session) => { if (session) go(); });
+  // Signed out for inactivity: say so
+  if (new URLSearchParams(location.search).get("timeout")) {
+    warn(`You were signed out after ${IDLE_MINUTES} minutes without activity. Enter your email for a new code.`);
+    history.replaceState(null, "", location.pathname);
+  }
+
+  // Already signed in: go straight through, unless the session has been idle too long (idleGate then signs out)
+  const through = () => setTimeout(async () => { if (await window.YS.idleGate()) go(); }, 0);
+  sb.auth.onAuthStateChange((ev, session) => { if (session) through(); });
   const { data } = await sb.auth.getSession();
-  if (data.session) return go();
+  if (data.session) return through();
 
   let email = "";
   $("f").addEventListener("submit", async (e) => {
@@ -121,6 +129,7 @@ body{background:var(--brand);color:#fff;min-height:100vh;display:flex;flex-direc
     const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
     $("cgo").disabled = false;
     if (error) return warn("That code did not work. Check you are using the newest email, or try again for a new code.");
+    markActive();
     go();
   });
 })();
