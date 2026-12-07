@@ -88,8 +88,8 @@
     const back = o.back && !(tabs && o.back.label === "Search room") ? `<a class="b" href="${esc(o.back.href)}">← ${esc(o.back.label)}</a>` : "";
     let mono = "";
     if (c.client) {
-      const url = await logoUrl(c.client);
-      mono = `<span class="mono" aria-hidden="true" title="${esc(c.client.name + (c.search ? " · " + c.search.title : ""))}">${url ? `<img src="${esc(url)}" alt="">` : esc(initials(c.client.name))}</span>`;
+      // Initials only: the client's logo is a wordmark and sits in the client page banner instead
+      mono = `<span class="mono" aria-hidden="true" title="${esc(c.client.name + (c.search ? " · " + c.search.title : ""))}">${esc(initials(c.client.name))}</span>`;
     }
     const menu = `<div class="me"><button type="button" id="mebtn" aria-haspopup="true" aria-expanded="false" aria-label="Account: ${esc(c.name)}">${esc(initials(c.name))}</button>
       <div class="menu" id="memenu" hidden><div class="who"><b>${esc(c.name)}</b>${esc(c.user.email || "")}</div>
