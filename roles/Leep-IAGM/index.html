@@ -132,18 +132,26 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
   <span class="arrows"><button data-step="-1" aria-label="Previous">←</button><button data-step="1" aria-label="Next">→</button></span>
  </div>
  <div class="panel on"><div class="two" style="display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start">
-  <div><p class="lead">Build Leep’s internal audit and assurance function from the ground up, and give the Board evidence-based confidence as the business grows.</p>
-   <p style="margin-top:20px;color:var(--soft)">Today the risk register reflects where the senior team sees the risks. This role tests it independently: confirming what is right, finding what is new, and showing the Board where to focus.</p></div>
+  <div style="padding-top:28px"><p class="lead">Build Leep’s internal audit and assurance function from the ground up, and give the Board evidence-based confidence as the business grows.</p>
+   <p style="margin-top:36px;color:var(--soft)">Today the risk register reflects where the senior team sees the risks. This role tests it independently: confirming what is right, finding what is new, and showing the Board where to focus.</p></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
    <div class="area" style="border:2px solid var(--blue)"><span class="tag" style="background:var(--blue);color:#fff">First priority</span><h3>Internal audit</h3><p>A risk-based plan across the whole business. You scope it, test it and see every action through.</p></div>
    <div class="area"><span class="tag">Close second</span><h3>Enterprise risk</h3><p>Own the risk register and report the material risks to the Board.</p></div>
    <div class="area"><span class="tag" style="background:#EEF2F5;color:var(--mut)">Also yours</span><h3>Water-sampling quality</h3><p>Keep the ISO 17025 system audit-ready. Leep’s sampling manager will get you up to speed.</p></div>
    <div class="area"><span class="tag" style="background:#EEF2F5;color:var(--mut)">Also yours</span><h3>Document control</h3><p>Approval, versions and review cycles across Leep.</p></div>
   </div></div>
-  <div style="display:grid;justify-items:center;margin-top:56px">
-   <div style="display:grid;grid-template-columns:280px 50px 280px;align-items:center"><div class="box"><b>Vicky Bell</b><span>Director of Regulation &amp; Compliance</span></div><div style="border-top:1.5px dashed #A9BAC6"></div><div class="box" style="border-style:dashed"><b>Audit &amp; Risk Committee</b><span>You present to them directly</span></div></div>
-   <div style="height:30px;border-left:1.5px solid #A9BAC6;margin-right:330px"></div>
-   <div style="display:grid;grid-template-columns:280px 50px 280px;align-items:center"><div class="box" style="background:var(--mint);border-color:var(--teal)"><b style="color:var(--teal)">This role</b><span>You</span></div><div style="border-top:1.5px dashed #A9BAC6"></div><div class="box" style="border-style:dashed"><b>Water Sampling Manager</b><span>Your technical partner</span></div></div>
+  <div class="org">
+   <p class="org-h">Where you sit</p>
+   <div class="box org-top"><b>Vicky Bell</b><span>Director of Regulation &amp; Compliance</span></div>
+   <div class="org-v"><i>reports to</i></div>
+   <div class="org-row">
+    <div class="box org-dash"><b>Audit &amp; Risk Committee</b><span>You take your findings to them yourself</span></div>
+    <div class="org-link"><i>presents to</i></div>
+    <div class="box org-you"><span class="org-chip">You</span><b>Internal Audit &amp; Governance Assurance Manager</b></div>
+    <div class="org-link"><i>works with</i></div>
+    <div class="box org-dash"><b>Water Sampling Manager</b><span>Your technical partner on ISO&nbsp;17025</span></div>
+   </div>
+   <div class="org-key"><span><i class="k-solid"></i>Reporting line</span><span><i class="k-dash"></i>Works closely with</span></div>
   </div>
  </div>
  <div class="panel"><p class="lead" style="margin-bottom:28px">After twelve months, Vicky wants a risk-based audit programme that leads to real improvements, recommendations followed through to delivery, and a Board that trusts the evidence. Just as important: the business sees internal audit as valuable, independent challenge, not a compliance exercise.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px" class="two">
@@ -256,6 +264,7 @@ const P=[["Vicky Bell","Director of Regulation & Compliance","The role reports t
 function person(i){document.querySelectorAll('.face').forEach((f,k)=>f.classList.toggle('on',k===i));const b=document.getElementById('bio');b.style.opacity=0;setTimeout(()=>{b.innerHTML=`<h3>${P[i][0]}</h3><div class="role">${P[i][1]}</div><p>${P[i][2]}</p>`;b.style.transition='opacity .4s';b.style.opacity=1},150)}
 document.querySelectorAll('.face').forEach(f=>f.onclick=()=>person(+f.dataset.p));person(0);
 </script>
+<style>.org{margin-top:56px;padding-top:40px;border-top:1px solid var(--line);display:grid;justify-items:center}.org-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:18px}.org .box{width:100%;max-width:290px}.org-top{max-width:290px}.org-v{position:relative;height:46px;border-left:1.5px solid #A9BAC6}.org-v i,.org-link i{font-style:normal;font-size:11.5px;color:var(--mut);background:#fff;padding:0 6px;white-space:nowrap}.org-v i{position:absolute;left:8px;top:14px}.org-row{display:grid;grid-template-columns:1fr 92px 1fr 92px 1fr;align-items:center;width:100%;max-width:1000px}.org-row .box{justify-self:center}.org-link{border-top:1.5px dashed #A9BAC6;position:relative;height:0}.org-link i{position:absolute;left:50%;top:-10px;transform:translateX(-50%)}.org-dash{border-style:dashed!important}.org-you{background:var(--mint)!important;border:2px solid var(--teal)!important;padding:18px!important}.org-you b{color:var(--teal);font-size:17px;line-height:1.3}.org-chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff!important;background:var(--teal);border-radius:999px;padding:2px 10px;margin-bottom:8px}.org-key{display:flex;gap:22px;margin-top:22px;font-size:12.5px;color:var(--mut)}.org-key i{display:inline-block;width:22px;margin-right:7px;vertical-align:middle;border-top:1.5px solid #A9BAC6}.org-key .k-dash{border-top-style:dashed}@media (max-width:900px){.org-row{grid-template-columns:1fr;gap:12px}.org-link{display:none}.org-row .box{max-width:340px}}</style>
 <style>.leep-green{background:linear-gradient(165deg,rgba(26,206,115,.93) 0%,rgba(13,182,161,.93) 100%),url(img/hero.jpg) center/cover;color:#fff}.leep-green .chap,.leep-green .chap b,.leep-green h2,.leep-green p,.leep-green .stats b,.leep-green .stats span{color:#fff!important}.leep-green .chap,.leep-green .stats span{opacity:.92}</style>
 <style>.facts{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px;color:var(--soft);font-size:15.5px}.facts b{color:var(--navy);font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips span{font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--navy);background:#fff}.when{display:inline-block;font:600 12px Poppins,sans-serif;letter-spacing:0;color:var(--teal);background:var(--mint);border-radius:999px;padding:3px 11px;margin-left:12px;vertical-align:middle}</style>
 <style>#story .bars,#story .ctl{display:none}</style>
