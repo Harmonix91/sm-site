@@ -36,7 +36,9 @@
       sb.from("client_contacts").select("id, client_id, full_name, role").eq("user_id", user.id)
     ]);
     const c = { user, isStaff: !!staffRow, contacts: contacts || [], name: staffRow ? staffRow.full_name : ((contacts || [])[0] || {}).full_name || user.email };
-    // "View as client" (admin) arrives with ?preview=1 and switches preview on for this browser tab
+    // Admin's "View as client" arrives with ?preview=1 and "Open" with ?preview=0; the choice lasts for the browser tab.
+    // Admin itself is always your own view, so going back there ends a preview.
+    if (staffRow && (qs("preview") === "0" || /\/your-search\/admin\/?$/.test(location.pathname))) sessionStorage.setItem(PREVIEW_KEY, "0");
     if (staffRow && qs("preview") === "1") sessionStorage.setItem(PREVIEW_KEY, "1");
     c.preview = c.isStaff && sessionStorage.getItem(PREVIEW_KEY) === "1";
     c.canEdit = c.isStaff && !c.preview;
