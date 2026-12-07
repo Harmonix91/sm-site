@@ -124,9 +124,16 @@ function overview(needs) {
       <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
   </div>
   <section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
-    ${live.length ? `<div class="dash-tbl"><span>Search</span><span>Stage</span><span>Brief</span><span>Client last in</span><span>Last update</span><span></span>
-    ${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id);
-      return `<a class="dash-t" href="${roomUrl(s.id, "room")}"><b>${esc(cl.name || "")}</b> · ${esc(s.title)}</a><span>${esc(STG[s.stage || 0])}</span><span>${cf ? `<span style="color:var(--ok)">✓ ${esc(fmtDay(cf.confirmed_at))}</span>` : "Not confirmed"}</span><span${v && days(v.seen_at) >= 7 ? ' style="color:var(--bad)"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</span><span>${u ? ago(u.sent_at) : "None sent"}</span><span class="dash-go"><a class="b sm" href="${roomUrl(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></span>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>`;
+    ${live.length ? `<div class="ls-list">${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id); const st = s.stage || 0;
+      return `<div class="ls-row">
+        ${mono(cl, 42)}
+        <div class="ls-main"><a class="ls-title" href="${roomUrl(s.id, "room")}">${esc(s.title)}</a><div class="small muted">${esc(cl.name || "")}</div></div>
+        <div class="ls-stage"><div class="ls-bar">${STG.map((_, i) => `<i class="${i < st ? "done" : i === st ? "on" : ""}"></i>`).join("")}</div><span>${esc(STG[st])}</span></div>
+        <div class="ls-f"><span>Brief</span><b>${cf ? `<em class="ok">✓ ${esc(fmtDay(cf.confirmed_at))}</em>` : "Not confirmed"}</b></div>
+        <div class="ls-f"><span>Client last in</span><b${v && days(v.seen_at) >= 7 ? ' class="late"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</b></div>
+        <div class="ls-f"><span>Last update</span><b>${u ? ago(u.sent_at) : "None sent"}</b></div>
+        <div class="ls-go"><a class="b sm" href="${roomUrl(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></div>
+      </div>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>`;
 }
 
 function board(needs) {
