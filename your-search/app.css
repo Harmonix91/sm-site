@@ -435,3 +435,21 @@ body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.
 .dm-tabs-on a{color:rgba(255,255,255,.8)}
 .dm-tabs-on a.on{background:#fff;color:var(--ink)}
 .dm-acts{align-items:center}
+
+/* Live searches (dashboard Overview): one rounded row per search */
+.ls-list{display:grid;gap:10px}
+.ls-row{display:grid;grid-template-columns:42px minmax(220px,2.4fr) 110px repeat(3,minmax(110px,1fr)) auto;gap:20px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px;transition:background .15s}
+.ls-row:hover{background:#EBF1F3}
+.ls-row .mono{border-radius:10px;font-size:13px}
+.ls-main{min-width:0}
+.ls-title{font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;line-height:1.35;display:block}
+.ls-title:hover{text-decoration:underline}
+.ls-stage span{font-size:12px;font-weight:600;color:var(--ink);display:block;margin-top:6px}
+.ls-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ls-bar i{height:5px;border-radius:3px;background:#D5DEE2}
+.ls-bar i.done{background:var(--brand)}.ls-bar i.on{background:var(--accent)}
+.ls-f span{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+.ls-f b{font-size:13px;font-weight:500;white-space:nowrap}
+.ls-f em{font-style:normal}.ls-f .ok{color:var(--ok)}.ls-f .late{color:var(--bad)}
+.ls-go{display:flex;gap:6px}
+.ls-go .b{background:#fff}
