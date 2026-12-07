@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612071427">
+<link rel="stylesheet" href="/your-search/app.css?v=202612071438">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612071427"></script>
-<script src="/your-search/app.js?v=202612071427"></script>
+<script src="/your-search/portal.js?v=202612071438"></script>
+<script src="/your-search/app.js?v=202612071438"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -133,14 +133,15 @@ function draw() {
   const slot = (k) => arranging
     ? `<div class="arr-item${L.hidden.includes(k) ? " is-hidden" : ""}" draggable="true" data-panel="${k}"><div class="arr-bar"><span class="arr-grip" aria-hidden="true">⠿</span><b>${esc(PANELS[k])}</b><span style="flex:1"></span><button type="button" class="b sm" data-hide="${k}">${L.hidden.includes(k) ? "Show" : "Hide"}</button></div>${html[k]}</div>`
     : (L.hidden.includes(k) ? "" : html[k]);
-  const acts = (c.canEdit ? Y.editBtn(c, "top", "Edit") + `<button type="button" class="edit" data-arrange>Arrange page</button>` : "") + cs.btn;
+  const acts = (c.canEdit ? Y.editBtn(c, "top", "Edit") + `<button type="button" class="edit" data-arrange>Arrange page</button>` : "") ;
   main.innerHTML = `${Y.exampleBanner(c, "brief")}
   ${Y.hero(c, { page: "brief", kick: "The Brief", title: c.search.title, body: (cs.pill ? `<div class="conf">${cs.pill}</div>` : "") + (facts ? `<div class="meta">${facts}</div>` : ""), acts: arranging ? "" : acts })}
   ${arranging ? `<div class="arr-note"><div><b>Arrange the page.</b> Drag panels into any order, in either column. Hidden panels are not shown to anyone.</div><span style="display:flex;gap:8px"><button type="button" class="b" data-arr-cancel>Cancel</button><button type="button" class="b pri" data-arr-save>Save layout</button></span></div>` : ""}
   <div class="cols${arranging ? " arranging" : ""}">
     <div class="stack" data-col="left">${L.left.map(slot).join("")}</div>
     <div class="stack" data-col="right">${L.right.map(slot).join("")}</div>
-  </div>`;
+  </div>
+  ${cs.btn && !arranging ? `<div class="confirm-bar"><div><b>${cs.again ? "The brief has been updated." : "Is this the right brief?"}</b> ${cs.again ? "Confirm the changes and we carry on searching against it." : "Confirm it and we search against it."}</div>${cs.btn}</div>` : ""}`;
   if (!arranging) Y.hideEmpty(c, main);
   main.querySelectorAll("[data-photo]").forEach(async (el) => { const u = await photoUrl(el.dataset.photo); if (u) el.style.backgroundImage = `url('${u}')`; });
 }
