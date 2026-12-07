@@ -54,7 +54,9 @@ function drawer(clientId, tab) {
     body = `<p class="small muted">Company admins see every search for ${esc(cl.name)}, and the agreement. Hiring team members only see the searches ticked for them. After adding someone, invite their email address in Supabase (Authentication, Invite user) so they can sign in.</p>
     ${cs.map((x) => `<div class="inner" style="display:grid;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(x.full_name)}</b><div class="small muted">${esc([x.title, x.email].filter(Boolean).join(" · "))}${x.user_id ? " · signed up" : " · not signed up yet"}</div></div>
       <select class="in-text" style="width:auto;padding:6px 8px" data-role="${esc(x.id)}"><option value="admin" ${x.role === "admin" ? "selected" : ""}>Company admin</option><option value="hiring" ${x.role === "hiring" ? "selected" : ""}>Hiring team</option></select>
-      <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-access="${esc(x.id)}" ${x.has_access ? "checked" : ""}>Access on</label></div>
+      <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-access="${esc(x.id)}" ${x.has_access ? "checked" : ""}>Access on</label>
+      <button type="button" class="b sm" data-remove="${esc(x.id)}">Remove</button></div>
+      <div class="rm-confirm" data-rmbox="${esc(x.id)}" hidden><span>Remove ${esc(x.full_name)} from ${esc(cl.name)}? They will lose access to every search. Their past comments and decisions stay.</span><span style="display:flex;gap:6px"><button type="button" class="b sm" data-rmno="${esc(x.id)}">Cancel</button><button type="button" class="b sm danger" data-rmyes="${esc(x.id)}">Remove</button></span></div>
       ${x.role === "hiring" ? `<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted">Sees:</span>${ss.map((s) => `<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-member="${esc(x.id)}|${esc(s.id)}" ${members.some((m) => m.contact_id === x.id && m.search_id === s.id) ? "checked" : ""}>${esc(s.title)}</label>`).join("") || "no searches yet"}</div>` : ""}</div>`).join("")}
     <div class="inner" style="display:grid;gap:8px;background:#FAFBFB"><b>Add a person</b><div class="g2"><label class="f">Name<input id="np-name"></label><label class="f">Email<input id="np-email" type="email"></label><label class="f">Job title<input id="np-title"></label><label class="f">Role<select id="np-role"><option value="hiring">Hiring team</option><option value="admin">Company admin</option></select></label></div><button type="button" class="b pri" data-addperson style="justify-self:start">Add person</button></div>`;
   } else if (tab === "searches") {
@@ -82,6 +84,15 @@ function drawer(clientId, tab) {
     const b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("x")) return close();
     if (b.dataset.t) return drawer(cl.id, b.dataset.t);
+    if (b.dataset.remove) { const box = p.querySelector(`[data-rmbox="${b.dataset.remove}"]`); if (box) box.hidden = false; return; }
+    if (b.dataset.rmno) { const box = p.querySelector(`[data-rmbox="${b.dataset.rmno}"]`); if (box) box.hidden = true; return; }
+    if (b.dataset.rmyes) {
+      const who = cs.find((x) => x.id === b.dataset.rmyes);
+      b.disabled = true;
+      if (await run(sb.from("client_contacts").delete().eq("id", b.dataset.rmyes), (who ? who.full_name : "They") + " has been removed.")) { await load(); drawer(cl.id, "access"); }
+      else b.disabled = false;
+      return;
+    }
     if (b.hasAttribute("data-addperson")) {
       const name = $("np-name").value.trim(), email = $("np-email").value.trim().toLowerCase();
       if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return st("Add a name and a valid email.");
