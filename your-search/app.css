@@ -268,3 +268,29 @@ main.page{gap:30px}
 /* Remove a person (admin, Manage > Access): inline confirm, no browser dialog */
 .rm-confirm{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bad-bg);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
 .b.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Agreed actions: owners tick their own off */
+.act{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.act:first-child{border-top:0}
+.act-t{font-size:13.5px;font-weight:500}
+.act-w{font-size:12px;color:var(--mut);margin-top:2px}
+.act.done .act-t{color:var(--mut);text-decoration:line-through;font-weight:400}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #9FB3BB;background:#fff;color:#fff;font:700 13px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick:hover{border-color:var(--ok)}
+.tick.on{background:var(--ok);border-color:var(--ok)}
+.tick.ro{cursor:default;border-color:#D5DEE2}
+.tick.ro.on{background:color-mix(in srgb,var(--ok) 55%,#fff);border-color:transparent}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.act-group{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 0 2px}
+/* Needed from you (search room) */
+.need{border-left:4px solid var(--accent)}
+
+/* Update the client (staff): form beside an email preview */
+.panel.upd{width:min(980px,100%)}
+.upd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.upd-preview{background:#F5F0DC;border-radius:10px;padding:14px}
+.upd-mail{background:#fff;border:1px solid #D5DEE2;border-radius:10px;overflow:hidden;font-size:13.5px;line-height:1.55}
+.upd-mail-hd{background:#0F4A5E;color:#fff;padding:12px 20px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.upd-mail p{margin:0}
+.upd-btn{display:inline-block;background:#DB6F2A;color:#fff;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px}

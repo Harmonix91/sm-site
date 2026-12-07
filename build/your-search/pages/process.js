@@ -29,8 +29,8 @@ async function draw() {
   </section>
   <div class="cols">
     <section class="card"><div class="hd"><h2>Agreed actions</h2><span style="display:flex;gap:8px;align-items:center"><span class="small muted">${open} open</span>${Y.editBtn(c, "actions")}</span></div>
-      <div>${(acts || []).map((a) => { const done = a.status === "Done"; return `<div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)"><span style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;${done ? "background:var(--ok);color:#fff" : "border:2px solid #B7C7CD"}">${done ? "✓" : ""}</span><div><div style="font-size:13.5px;${done ? "color:var(--mut);text-decoration:line-through" : "font-weight:500"}">${esc(a.action)}</div><div class="small muted">${esc(a.owner || "")}</div></div><span class="chip ${done ? "ok" : a.status === "In progress" ? "brand" : "acc"}">${esc(a.status || "Open")}</span></div>`; }).join("") || `<p class="muted">No actions yet.</p>`}</div>
-</section>
+      ${(acts || []).length ? [["client", "For " + ((c.client && c.client.name) || "you")], ["us", "For Sonder & Metric"]].map(([side, label]) => { const list = (acts || []).filter((a) => (a.side || "us") === side); return list.length ? `<div><div class="act-group">${esc(label)}</div>${list.map((a) => Y.actionRow(c, Object.assign({ side: "us" }, a), { hideWho: true })).join("")}</div>` : ""; }).join("") : `<p class="muted">No actions yet.</p>`}
+    </section>
     <section class="card"><div class="hd"><h2>How we keep you updated</h2>${Y.editBtn(c, "updates")}</div><div style="display:grid;gap:10px">${(P.updates || []).map((u) => `<div class="inner"><div style="font-size:13.5px;font-weight:600">${esc(u.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(u.d)}</div></div>`).join("")}</div></section>
   </div>`;
   Y.hideEmpty(c, main);
@@ -42,16 +42,30 @@ Y.editPages(c, "updates", "How we keep you updated", "process", [{ k: "updates",
 Y.onEdit("actions", async () => {
   const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
   Y.openEditor({
-    title: "Agreed actions", fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [{ k: "action", label: "Action", type: "text" }, { k: "owner", label: "Who", type: "text" }, { k: "status", label: "Status", type: "select", options: [["Open", "Open"], ["In progress", "In progress"], ["Done", "Done"]] }] }],
-    value: { items: (acts || []).map((a) => ({ action: a.action, owner: a.owner, status: a.status || "Open" })) },
+    title: "Agreed actions", help: "The owner ticks their own actions off in the portal. You can tick any of them.",
+    fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [
+      { k: "action", label: "Action", type: "text" },
+      { k: "side", label: "Whose action", type: "select", options: [["client", (c.client && c.client.name) || "Client"], ["us", "Sonder & Metric"]] },
+      { k: "owner", label: "Person (optional)", type: "text" },
+      { k: "due_on", label: "Due (optional)", type: "date" }] }],
+    value: { items: (acts || []).map((a) => ({ id: a.id, action: a.action, side: a.side || "us", owner: a.owner || "", due_on: a.due_on || "" })) },
     onSave: async (v) => {
-      const rows = (v.items || []).filter((a) => (a.action || "").trim()).map((a, i) => ({ search_id: c.search.id, action: a.action.trim(), owner: a.owner || "", status: a.status || "Open", sort: i + 1 }));
-      const { error: e1 } = await sb.from("search_actions").delete().eq("search_id", c.search.id); if (e1) throw e1;
-      if (rows.length) { const { error: e2 } = await sb.from("search_actions").insert(rows); if (e2) throw e2; }
+      const items = (v.items || []).filter((a) => (a.action || "").trim());
+      const keep = new Set(items.map((a) => a.id).filter(Boolean));
+      const gone = (acts || []).filter((a) => !keep.has(a.id)).map((a) => a.id);
+      if (gone.length) { const { error } = await sb.from("search_actions").delete().in("id", gone); if (error) throw error; }
+      const rows = items.map((a, i) => Object.assign(a.id ? { id: a.id } : {}, { search_id: c.search.id, action: a.action.trim(), side: a.side === "client" ? "client" : "us", owner: (a.owner || "").trim(), due_on: a.due_on || null, sort: i + 1 }));
+      if (rows.length) { const { error } = await sb.from("search_actions").upsert(rows); if (error) throw error; }
       draw();
     }
   });
 });
+main.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-tick]"); if (!t) return;
+  t.disabled = true;
+  try { await Y.tickAction(c, t.dataset.tick, !t.classList.contains("on")); await draw(); } catch (err) { t.disabled = false; alertBox(err); }
+});
+function alertBox(err) { const n = document.createElement("div"); n.className = "err"; n.textContent = "Could not save: " + (err.message || err); main.prepend(n); setTimeout(() => n.remove(), 5000); }
 await draw();
 Y.initDiscuss(c, "process", "The Process");
 })();
