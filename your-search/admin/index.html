@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/your-search/app.css?v=202612072056">
+<link rel="stylesheet" href="/your-search/app.css?v=202612072107">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/your-search/portal.js?v=202612072056"></script>
-<script src="/your-search/app.js?v=202612072056"></script>
+<script src="/your-search/portal.js?v=202612072107"></script>
+<script src="/your-search/app.js?v=202612072107"></script>
 <script>
 (async () => {
 const { sb, esc, $, fmtDate, ROOT } = window.YS;
@@ -53,7 +53,7 @@ async function draw() {
     <div class="g2" style="gap:18px;align-content:start">${clients.map((cl) => { const ss = searches.filter((s) => s.client_id === cl.id && s.status !== "closed"); return `<div class="card">
       <div style="display:flex;gap:12px;align-items:center"><span class="mono" style="width:44px;height:44px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name))}</span><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600">${esc(cl.name)}</div><div class="small muted">${esc(cl.owner_name || "")}</div></div></div>
       ${ss.map((s) => `<a href="${ROOT}role/?id=${esc(s.id)}" class="inner" style="display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="min-width:0"><b style="font-size:13.5px;font-weight:500">${esc(s.title)}</b><span class="small muted" style="display:block">${s.status === "requested" ? "Requested · awaiting briefing" : "Stage " + ((s.stage || 0) + 1) + " · " + STG[s.stage || 0]}</span></span><span style="display:flex;gap:3px">${STG.map((_, i) => `<i style="width:16px;height:4px;border-radius:2px;background:${i < s.stage ? "#0F4A5E" : i === s.stage ? "#DB6F2A" : "#DCE5E8"}"></i>`).join("")}</span></a>`).join("") || `<p class="small muted">No live searches.</p>`}
-      <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}">View as client</a><button type="button" class="b sm pri" data-manage="${esc(cl.id)}">Manage</button></div></div>`; }).join("")}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm pri" data-manage="${esc(cl.id)}">Manage</button></div></div>`; }).join("")}</div>
     <section class="card"><h2>Latest comments</h2>${recent.map((m) => `<a href="${ROOT}role/${m.page === "room" ? "" : m.page + "/"}?id=${esc(m.search_id)}" style="display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><div class="small"><b>${esc(m.author_name)}</b> <span class="muted">on ${esc(sName[m.search_id] || "")} · ${esc(Y.fmtWhen(m.created_at))}</span></div><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.body)}</div></a>`).join("") || `<p class="small muted">No comments yet.</p>`}</section>
   </div>`;
 }

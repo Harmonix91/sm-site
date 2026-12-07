@@ -66,7 +66,11 @@ function confirmState() {
   if (who.length) pill = `<span class="pill ok">✓ Confirmed by ${who.map((x) => `${esc(x.name)} on ${esc(fmtDay(x.confirmed_at))}`).join(" and ")}</span>`;
   else if (last) pill = `<span class="pill">Updated since ${esc(last.name)} confirmed it on ${esc(fmtDay(last.confirmed_at))}</span>`;
   else if (c.isStaff && !c.preview) pill = `<span class="pill">Not confirmed yet</span>`;
-  const btn = asClient && !mineOk ? `<button type="button" class="b confirm" data-confirm>${last ? "Confirm the changes" : "Confirm the brief"}</button>` : "";
+  // Previewing staff see the button as the client does, but cannot press it
+  const label = last ? "Confirm the changes" : "Confirm the brief";
+  const btn = !asClient || mineOk ? "" : c.isStaff
+    ? `<button type="button" class="b confirm" disabled aria-disabled="true" title="Preview only: only the client can confirm the brief">${label}</button>`
+    : `<button type="button" class="b confirm" data-confirm>${label}</button>`;
   return { pill, btn, again: !!last && !who.length, confirmed: who.length > 0 };
 }
 function openConfirm(again) {
