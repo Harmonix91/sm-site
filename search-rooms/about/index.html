@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Rooms | Sonder & Metric</title>
+<meta name="description" content="Every Sonder &amp; Metric search runs in a private search room: the brief, the plan, the market and the shortlist in one place, updated as the work moves.">
+<link rel="canonical" href="https://www.sonderandmetric.com/search-rooms/about/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-style: normal; }
+  html { scroll-behavior: smooth; }
+  body { background: #0F4A5E; color: #1C2E38; font-family: 'Poppins', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body.menu-open { overflow: hidden; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1), transform 0.9s cubic-bezier(0.25, 1, 0.5, 1); transition-delay: var(--d, 0s); }
+  .revealed { opacity: 1; transform: translateY(0); }
+
+  .word-wrap { display: inline-block; overflow: hidden; vertical-align: baseline; padding-bottom: 0.18em; margin-bottom: -0.18em; }
+  .word-wrap .word { display: inline-block; transform: translateY(110%); transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1); transition-delay: var(--d, 0s); }
+  .word-wrap.revealed .word { transform: translateY(0); }
+  .word-wrap.revealed { opacity: 1; transform: none; }
+  .word-wrap.reveal { opacity: 1; transform: none; }
+
+  nav {
+    display: flex; align-items: center; padding: 0 5%;
+    background: #0F4A5E; position: sticky; top: 0; z-index: 100;
+    height: 72px; gap: 32px;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s ease, backdrop-filter 0.3s ease;
+    will-change: transform;
+  }
+  nav.scrolled { background: rgba(15, 74, 94, 0.82); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
+  nav.hidden { transform: translateY(-100%); }
+  .logo { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: 0.02em; color: #ffffff; text-decoration: none; flex-shrink: 0; }
+  .logo span { color: #ffffff; }
+  .nav-spacer { flex: 1; }
+  .nav-r { display: flex; align-items: center; gap: 26px; }
+  .nav-link { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.6); font-weight: 500; text-decoration: none; position: relative; white-space: nowrap; transition: color 0.2s; }
+  .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: #DB6F2A; transition: width 0.25s; }
+  .nav-link:hover { color: #ffffff; }
+  .nav-link:hover::after { width: 100%; }
+  .nav-link.active { color: #ffffff; }
+  .nav-link.active::after { width: 100%; }
+  .nav-cta { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #0F4A5E; background: #ffffff; padding: 12px 24px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: opacity 0.2s, transform 0.15s; }
+  .nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+  .nav-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; padding: 8px; margin: -8px; background: none; border: none; }
+  .nav-burger span { display: block; width: 24px; height: 2px; background: rgba(255,255,255,0.78); transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s, background 0.2s; transform-origin: center; }
+  .nav-burger.open span { background: #ffffff; }
+  .nav-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-burger.open span:nth-child(2) { opacity: 0; }
+  .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    position: fixed; top: 72px; left: 0; right: 0; bottom: 0;
+    background: #0F4A5E;
+    z-index: 99;
+    display: flex; flex-direction: column;
+    padding: 32px 5% 64px;
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.35s;
+  }
+  .mobile-menu.open {
+    transform: translateX(0); visibility: visible;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0s;
+  }
+  .mobile-link {
+    font-family: 'Poppins', sans-serif;
+    font-size: 22px; font-weight: 500; letter-spacing: -0.005em;
+    color: rgba(255,255,255,0.92); text-decoration: none;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    transition: color 0.2s;
+    display: block;
+  }
+  .mobile-link:hover, .mobile-link:active { color: #DB6F2A; }
+  .mobile-cta {
+    margin-top: 36px; align-self: flex-start;
+    font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600;
+    color: #ffffff; background: #DB6F2A;
+    padding: 16px 28px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 12px;
+    transition: background 0.2s;
+  }
+  .mobile-cta:hover { background: #c25f1f; }
+  @media (min-width: 769px) {
+    .mobile-menu { display: none; }
+  }
+
+  .team-hero {
+    padding: 120px 7% 100px;
+    position: relative; overflow: hidden;
+    min-height: 64vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #0F4A5E;
+  }
+  .team-hero-content { position: relative; z-index: 3; max-width: 1400px; text-align: center; }
+  .team-hero-pre { font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: #DB6F2A; margin-bottom: 28px; }
+  .team-hero-h { font-family: 'Poppins', sans-serif; font-size: clamp(36px, 5.6vw, 76px); font-weight: 500; line-height: 1.05; color: #ffffff; margin-bottom: 32px; letter-spacing: -0.028em; }
+  .team-hero-sub { font-size: clamp(16px, 1.2vw, 19px); font-weight: 400; color: rgba(255,255,255,0.78); max-width: 720px; line-height: 1.65; margin: 0 auto; }
+
+  .team-grid-wrap { background: #0F4A5E; padding: 40px 7% 140px; }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .team-card {
+    background: #093744;
+    border-top: 4px solid #DB6F2A;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .team-photo {
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(135deg, #0F4A5E 0%, #062b35 100%);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .team-photo::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 70% 30%, rgba(219, 111, 42, 0.16) 0%, transparent 55%),
+      repeating-linear-gradient(45deg, rgba(245,240,220,0.025) 0px, rgba(245,240,220,0.025) 1px, transparent 1px, transparent 14px);
+    pointer-events: none;
+  }
+  .team-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 22%;
+    display: block;
+    position: relative; z-index: 1;
+  }
+  .team-photo.has-photo::before { display: none; }
+  .team-photo.zoom-in img { transform: scale(1.15); transform-origin: center 22%; }
+  .team-photo.zoom-sm img { transform: scale(1.18); transform-origin: center 22%; }
+  .team-content {
+    padding: 24px 24px 28px;
+    flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .team-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .team-name {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(17px, 1.35vw, 21px);
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+  .team-linkedin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.55);
+    text-decoration: none;
+    transition: color 0.2s, transform 0.15s;
+    line-height: 0;
+  }
+  .team-linkedin svg {
+    width: 16px; height: 16px;
+    display: block;
+  }
+  .team-linkedin:hover {
+    color: #DB6F2A;
+    transform: translateY(-1px);
+  }
+  .team-role {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #DB6F2A; font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .team-bio {
+    font-size: clamp(13px, 0.95vw, 14.5px);
+    font-weight: 400;
+    color: rgba(255,255,255,0.78);
+    line-height: 1.65;
+  }
+  .team-bio + .team-bio { margin-top: 12px; }
+
+  .team-cta {
+    background: #093744; color: #ffffff;
+    padding: 100px 7% 110px;
+    text-align: center;
+    position: relative;
+  }
+  .team-cta-h { font-family: 'Poppins', sans-serif; font-size: clamp(26px, 2.8vw, 38px); font-weight: 500; color: #ffffff; line-height: 1.2; letter-spacing: -0.02em; max-width: 760px; margin: 0 auto 28px; }
+  .team-cta-sub { font-size: clamp(14px, 1vw, 16px); font-weight: 300; color: rgba(255,255,255,0.78); max-width: 600px; margin: 0 auto 40px; line-height: 1.65; }
+  .team-cta-link { display: inline-flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: #ffffff; background: #DB6F2A; padding: 18px 32px; text-decoration: none; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(219, 111, 42, 0.32); }
+  .team-cta-link:hover { background: #c25f1f; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(219, 111, 42, 0.4); }
+  .team-cta-arrow { transition: transform 0.2s; display: inline-block; }
+  .team-cta-link:hover .team-cta-arrow { transform: translateX(4px); }
+
+  footer { background: #0F4A5E; padding: 28px 7%; }
+  .foot-min { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .foot-brand-link { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.02em; color: #ffffff; text-decoration: none; transition: opacity 0.2s; }
+  .foot-brand-link:hover { opacity: 0.85; }
+  .foot-brand-link span { color: #ffffff; }
+  .foot-right { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .foot-link { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); font-weight: 500; text-decoration: none; transition: color 0.2s; }
+  .foot-link:hover { color: #DB6F2A; }
+  .foot-contact { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.92); font-weight: 500; text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid rgba(219, 111, 42, 0.55); display: inline-flex; align-items: center; gap: 10px; transition: color 0.2s, border-color 0.2s; }
+  .foot-contact:hover { color: #DB6F2A; border-bottom-color: #DB6F2A; }
+  .foot-contact-arrow { transition: transform 0.2s; display: inline-block; }
+  .foot-contact:hover .foot-contact-arrow { transform: translateX(3px); }
+
+  @media (max-width: 900px) {
+    .team-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .team-content { padding: 22px 22px 26px; }
+  }
+  @media (max-width: 768px) {
+    .nav-r .nav-link, .nav-r .nav-cta { display: none; }
+    .nav-burger { display: flex; }
+    .team-hero { padding: 88px 5% 64px; min-height: 50vh; }
+    .team-hero-h { font-size: clamp(28px, 7.5vw, 44px); margin-bottom: 22px; line-height: 1.1; }
+    .team-hero-sub { font-size: 15px; line-height: 1.55; }
+    .team-grid-wrap { padding: 32px 5% 88px; }
+    .team-grid { grid-template-columns: 1fr; gap: 18px; }
+    .team-content { padding: 22px 22px 26px; }
+    .team-name { font-size: 18px; }
+    .team-role { font-size: 9px; margin-bottom: 14px; }
+    .team-bio { font-size: 14px; line-height: 1.65; }
+    .team-cta { padding: 72px 5% 80px; }
+    footer { padding: 22px 5%; }
+    .foot-min { gap: 14px; }
+    .foot-brand-link { font-size: 18px; }
+    .foot-right { gap: 18px; }
+  }
+
+
+  .nav-login { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; font-weight: 600; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.35); padding: 11px 18px; transition: border-color .2s, background .2s; }
+  .nav-login:hover, .nav-login.active { border-color: #ffffff; background: rgba(255,255,255,0.08); }
+  .nav-login svg { width: 14px; height: 14px; }
+
+  .sr-hero { background: #0F4A5E; color: #fff; padding: 96px 5% 0; overflow: hidden; }
+  .sr-hero-in { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .sr-pre { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #DB6F2A; font-weight: 600; }
+  .sr-h { font-size: clamp(38px, 5vw, 68px); font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; max-width: 900px; }
+  .sr-sub { font-size: clamp(16px, 1.3vw, 19px); font-weight: 300; line-height: 1.65; color: rgba(255,255,255,.82); max-width: 680px; }
+  .sr-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .sr-b { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; text-decoration: none; padding: 17px 28px; transition: transform .15s, background .2s; }
+  .sr-b:hover { transform: translateY(-1px); }
+  .sr-b.pri { background: #DB6F2A; color: #fff; box-shadow: 0 4px 14px rgba(219,111,42,.32); }
+  .sr-b.pri:hover { background: #c25f1f; }
+  .sr-b.ghost { color: #fff; border: 1px solid rgba(255,255,255,.4); }
+  .sr-b.ghost:hover { border-color: #fff; }
+  .sr-shot { margin: 64px auto 0; max-width: 1180px; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 -10px 60px rgba(0,0,0,.35); background: #fff; }
+  .sr-bar { height: 34px; background: #E9EEF0; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+  .sr-bar i { width: 10px; height: 10px; border-radius: 50%; background: #C9D3D7; }
+  .sr-bar span { margin-left: 14px; font-size: 11px; color: #6B7F88; background: #fff; padding: 3px 12px; border-radius: 6px; }
+  .sr-shot img { display: block; width: 100%; }
+
+  .sr-sec { background: #F7F5F0; padding: 110px 5%; }
+  .sr-sec.white { background: #fff; }
+  .sr-wrap { max-width: 1180px; margin: 0 auto; }
+  .sr-kick { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #DB6F2A; font-weight: 600; margin-bottom: 16px; }
+  .sr-h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: #0F4A5E; max-width: 760px; }
+  .sr-lead { font-size: 17px; font-weight: 300; line-height: 1.7; color: #3A505B; max-width: 700px; margin-top: 18px; }
+
+  .sr-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; }
+  .sr-card { border-top: 2px solid #0F4A5E; padding-top: 22px; }
+  .sr-card b { display: block; font-size: 19px; font-weight: 600; color: #0F4A5E; margin-bottom: 10px; }
+  .sr-card p { font-size: 15px; font-weight: 300; line-height: 1.7; color: #3A505B; }
+
+  .sr-row { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; margin-top: 96px; }
+  .sr-row.flip { grid-template-columns: 7fr 5fr; }
+  .sr-row.flip .sr-txt { order: 2; }
+  .sr-txt .n { font-size: 13px; font-weight: 600; color: #DB6F2A; letter-spacing: .14em; }
+  .sr-txt h3 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; color: #0F4A5E; line-height: 1.2; letter-spacing: -0.015em; margin: 10px 0 16px; }
+  .sr-txt p { font-size: 16px; font-weight: 300; line-height: 1.75; color: #3A505B; }
+  .sr-txt ul { list-style: none; margin-top: 18px; display: grid; gap: 10px; }
+  .sr-txt li { font-size: 15px; color: #1C2E38; padding-left: 22px; position: relative; line-height: 1.55; }
+  .sr-txt li::before { content: ''; position: absolute; left: 0; top: 9px; width: 10px; height: 2px; background: #DB6F2A; }
+  .sr-pic { border-radius: 10px; overflow: hidden; box-shadow: 0 18px 50px rgba(15,74,94,.18); border: 1px solid #DCE4E7; background: #fff; }
+  .sr-pic img { display: block; width: 100%; }
+
+  .sr-faq { max-width: 860px; margin: 48px auto 0; }
+  .sr-faq details { border-bottom: 1px solid #D9E1E4; }
+  .sr-faq summary { list-style: none; cursor: pointer; padding: 26px 48px 26px 0; font-size: 18px; font-weight: 500; color: #0F4A5E; position: relative; }
+  .sr-faq summary::-webkit-details-marker { display: none; }
+  .sr-faq summary::after { content: '+'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 300; color: #DB6F2A; transition: transform .2s; }
+  .sr-faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  .sr-faq .a { padding: 0 48px 28px 0; font-size: 16px; font-weight: 300; line-height: 1.75; color: #3A505B; }
+  .sr-faq .a p + p { margin-top: 12px; }
+
+  .sr-cta { background: #0F4A5E; color: #fff; text-align: center; padding: 110px 5%; }
+  .sr-cta h2 { font-size: clamp(26px, 2.8vw, 38px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; max-width: 720px; margin: 0 auto 20px; }
+  .sr-cta p { font-size: 16px; font-weight: 300; color: rgba(255,255,255,.78); max-width: 580px; margin: 0 auto 36px; line-height: 1.65; }
+  .sr-cta .sr-btns { justify-content: center; }
+
+  @media (max-width: 900px) {
+    .sr-three { grid-template-columns: 1fr; }
+    .sr-row, .sr-row.flip { grid-template-columns: 1fr; gap: 28px; margin-top: 72px; }
+    .sr-row.flip .sr-txt { order: 0; }
+    .nav-login { display: none; }
+  }
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0F4A5E">
+</head>
+<body>
+
+<nav>
+  <a href="../../" class="logo">Sonder <span>&</span> Metric</a>
+  <div class="nav-spacer"></div>
+  <div class="nav-r">
+    <a href="../../#sides" class="nav-link">What we do</a>
+    <a href="../../#process" class="nav-link">How we work</a>
+    <a href="../../case-studies/" class="nav-link">Case Studies</a>
+    <a href="../../our-team/" class="nav-link">Our Team</a>
+    <a href="../../podcast/" class="nav-link">Podcast</a>
+    <a href="../" class="nav-login"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Client login</a>
+    <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="nav-cta">Start a search</a>
+  </div>
+  <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="../../#sides" class="mobile-link">What we do</a>
+  <a href="../../#process" class="mobile-link">How we work</a>
+  <a href="../../case-studies/" class="mobile-link">Case Studies</a>
+  <a href="../../our-team/" class="mobile-link">Our Team</a>
+  <a href="../../podcast/" class="mobile-link">Podcast</a>
+  <a href="../" class="mobile-link">Client login</a>
+  <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="mobile-cta">Start a search &rarr;</a>
+</div>
+
+<section class="sr-hero">
+  <div class="sr-hero-in">
+    <div class="sr-pre reveal">Search Rooms</div>
+    <h1 class="sr-h reveal" style="--d:.1s">Every search, in one private room.</h1>
+    <p class="sr-sub reveal" style="--d:.2s">Each search we run gets its own search room. The brief, the plan, the market and the shortlist sit in one place, updated as the work moves, so you never have to chase us for where things stand.</p>
+    <div class="sr-btns reveal" style="--d:.3s">
+      <a class="sr-b pri" href="mailto:josh@sonderandmetric.com?subject=See%20a%20search%20room">See one in action &rarr;</a>
+      <a class="sr-b ghost" href="../">Log in to your search room</a>
+    </div>
+  </div>
+  <div class="sr-shot reveal" style="--d:.4s"><div class="sr-bar"><i></i><i></i><i></i><span>sonderandmetric.com/search-rooms</span></div><img src="img/home.jpg" alt="A sample search room home page for a fictional client, showing actions, what's new and the pages of the search"></div>
+</section>
+
+<section class="sr-sec white">
+  <div class="sr-wrap">
+    <div class="sr-kick reveal">Why we built it</div>
+    <h2 class="sr-h2 reveal">Retained search shouldn&rsquo;t feel like a black box.</h2>
+    <p class="sr-lead reveal">Most searches are run from inboxes and spreadsheets. Updates arrive when someone remembers to send them, and the evidence behind a shortlist lives in a deck you see once. A search room keeps everything in one place, for everyone on your side who needs it.</p>
+    <div class="sr-three">
+      <div class="sr-card reveal"><b>See where it stands</b><p>The plan week by week, what we&rsquo;ve done, and what&rsquo;s next. Open it at any time instead of waiting for the next call.</p></div>
+      <div class="sr-card reveal" style="--d:.1s"><b>See the evidence</b><p>Every candidate scored against what the role needs, agreed with you at the briefing, so the shortlist is a decision you can defend.</p></div>
+      <div class="sr-card reveal" style="--d:.2s"><b>Decide together</b><p>Comment, ask questions and record decisions in one thread. Everyone on your side sees the same picture.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sr-sec">
+  <div class="sr-wrap">
+    <div class="sr-kick reveal">Inside a search room</div>
+    <h2 class="sr-h2 reveal">What you&rsquo;ll find, and when.</h2>
+
+    <div class="sr-row">
+      <div class="sr-txt reveal"><div class="n">01 &middot; FROM DAY ONE</div><h3>The brief and the plan</h3><p>The brief we agreed with you, and the search laid out week by week: when approaches start, when the shortlist lands and what we need from you along the way.</p>
+        <ul><li>The role, the package and how we&rsquo;ll assess</li><li>Agreed actions on both sides, with dates</li><li>A weekly steering call alongside it</li></ul></div>
+      <div class="sr-pic reveal" style="--d:.1s"><img src="img/process.jpg" alt="Sample plan page with a week-by-week timeline and agreed actions"></div>
+    </div>
+
+    <div class="sr-row flip">
+      <div class="sr-txt reveal"><div class="n">02 &middot; AS THE SEARCH MOVES</div><h3>The market and the shortlist</h3><p>Who we mapped and spoke to, what they earn, and then the people we recommend: each scored against the same criteria, with our reasons and your team&rsquo;s decisions side by side.</p>
+        <ul><li>Scores against what the role needs</li><li>Our recommendation, and why</li><li>Interview, hold or not for us, from each person on your team</li></ul></div>
+      <div class="sr-pic reveal" style="--d:.1s"><img src="img/shortlist.jpg" alt="Sample shortlist page with candidates scored against agreed criteria and team decisions"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sr-sec white" id="faq">
+  <div class="sr-wrap">
+    <div class="sr-kick reveal" style="text-align:center">Questions</div>
+    <h2 class="sr-h2 reveal" style="text-align:center;margin:0 auto">Search rooms, explained.</h2>
+    <div class="sr-faq">
+      <details><summary>What is a search room?</summary><div class="a"><p>A private web page for one search. It holds the brief, the plan, the market picture and the shortlist, and it is updated as the search moves. Every client we run a retained search for gets one.</p></div></details>
+      <details><summary>Who on our side can see it?</summary><div class="a"><p>Only the people you ask us to add. Company admins, usually HR or the hiring lead, see every search you run with us and our agreement. Members of a hiring team see only the searches they are part of.</p></div></details>
+      <details><summary>What will we see, and when?</summary><div class="a"><p>The brief and the plan are there from the first week. The market picture and the shortlist open as the search reaches them, so you are never looking at half-finished work.</p></div></details>
+      <details><summary>Do we need to install anything or remember a password?</summary><div class="a"><p>No. It works in any browser. You enter your work email and we send you a six-digit code each time you log in.</p></div></details>
+      <details><summary>Is our information kept private?</summary><div class="a"><p>Each person signs in with their own work email, and only sees the searches they have been added to. On our side, only the Sonder &amp; Metric team working on your search can see it. Candidate details are shared only once a shortlist is ready.</p></div></details>
+      <details><summary>Can we comment and make decisions in it?</summary><div class="a"><p>Yes. You can comment on any part of the search, tick off actions and record your decision on each candidate. We are told straight away.</p></div></details>
+      <details><summary>Does it replace talking to you?</summary><div class="a"><p>No. It sits alongside a weekly call and the conversations that matter. The search room is there so those conversations are about decisions, not status updates.</p></div></details>
+      <details><summary>Does it cost extra?</summary><div class="a"><p>No. It comes with every retained search.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sr-cta">
+  <h2 class="reveal">Want to see a search room before you start?</h2>
+  <p class="reveal" style="--d:.1s">We&rsquo;ll walk you through one with sample data, so you know exactly what you&rsquo;ll get.</p>
+  <div class="sr-btns reveal" style="--d:.2s"><a class="sr-b pri" href="mailto:josh@sonderandmetric.com?subject=See%20a%20search%20room">See one in action &rarr;</a><a class="sr-b ghost" href="../">Client login</a></div>
+</section>
+
+<footer>
+  <div class="foot-min">
+    <a href="../../" class="foot-brand-link">Sonder <span>&</span> Metric</a>
+    <div class="foot-right">
+      <a href="../../privacy-policy/" class="foot-link">Privacy Policy</a>
+      <a href="mailto:info@sonderandmetric.com" class="foot-contact">Contact us <span class="foot-contact-arrow">&rarr;</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ===== REVEAL ANIMATIONS =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px 80px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ===== NAV SCROLL BEHAVIOUR =====
+  const nav = document.querySelector('nav');
+  let lastScroll = 0;
+  let navTicking = false;
+  const NAV_DELTA = 8;
+  window.addEventListener('scroll', () => {
+    if (!navTicking) {
+      window.requestAnimationFrame(() => {
+        const curr = window.scrollY;
+        const diff = curr - lastScroll;
+        if (curr > 20) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+        if (Math.abs(diff) > NAV_DELTA) {
+          if (curr > 220 && diff > 0) nav.classList.add('hidden');
+          else if (diff < 0) nav.classList.remove('hidden');
+          lastScroll = curr;
+        }
+        navTicking = false;
+      });
+      navTicking = true;
+    }
+  }, { passive: true });
+
+  // ===== MOBILE MENU =====
+  (function() {
+    const burger = document.getElementById('navBurger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (!burger || !mobileMenu) return;
+    const links = mobileMenu.querySelectorAll('a');
+    function setMenu(open) {
+      mobileMenu.classList.toggle('open', open);
+      burger.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      mobileMenu.setAttribute('aria-hidden', String(!open));
+      document.body.classList.toggle('menu-open', open);
+    }
+    burger.addEventListener('click', () => {
+      setMenu(!mobileMenu.classList.contains('open'));
+    });
+    links.forEach(link => link.addEventListener('click', () => setMenu(false)));
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768 && mobileMenu.classList.contains('open')) setMenu(false);
+    });
+  })();
+</script>
+</body>
+</html>
