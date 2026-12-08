@@ -65,7 +65,7 @@ async function draw() {
     const pic = cfg.image || DEFAULT_IMG[k];
     const img = pic ? `<div class="img" style="background-image:url('${esc(pic)}')"></div>` : `<div class="img" role="img" aria-label="Image to be chosen">${Y.ICON.img}</div>`;
     const staffOff = c.isStaff && !c.preview && c.search.page_access && !c.search.page_access[k];
-    const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}</b></div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p></div>`;
+    const inner = `${img}<div class="tb"><div class="tt"><b>${esc(title)}${ext ? ' <span style="font-weight:500;opacity:.8">(pop out)</span>' : ""}</b></div><p style="font-size:13px;color:var(--soft)">${esc(cfg.desc || desc)}</p></div>`;
     const lockChip = !open ? `<span class="chip lock" title="${esc(note)}" aria-label="${esc(note)}" style="background:#fff;color:var(--soft);border-color:var(--line2)">${Y.ICON.lock}</span>` : staffOff ? `<span class="chip lock acc">Hidden from the client</span>` : "";
     return open ? `<a class="tile" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${lockChip}${inner}</a>` : `<div class="tile off" aria-disabled="true">${lockChip}${inner}</div>`;
   }).join("");
