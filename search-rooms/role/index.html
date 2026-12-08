@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612081456">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612081502">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612081456"></script>
-<script src="/search-rooms/app.js?v=202612081456"></script>
+<script src="/search-rooms/portal.js?v=202612081502"></script>
+<script src="/search-rooms/app.js?v=202612081502"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -105,7 +105,7 @@ async function draw() {
 
 
   main.innerHTML = `${Y.exampleBanner(c, "room")}
-  ${Y.hero(c, { page: "room", kick: `${esc((c.client && c.client.name) || "")}${c.client && c.client.name ? " · " : ""}Search room`, title: c.search.title, body: stages, acts: Y.editBtn(c, "room", "Edit tiles") + Y.editBtn(c, "access", "Pages the client can open") + (c.canEdit ? `<button type="button" class="b confirm" data-update>Update ${esc((c.client && c.client.name) || "the client")}</button>` : "") })}
+  ${Y.hero(c, { page: "room", kick: `${esc((c.client && c.client.name) || "")}${c.client && c.client.name ? " · " : ""}Search room`, title: c.search.title, body: stages, acts: Y.editBtn(c, "room", "Edit tiles") + Y.editBtn(c, "access", "Pages the client can open") + (c.canEdit ? `<a class="b" href="${esc(ROOT + "role/?id=" + c.search.id + "&preview=1")}">View as the client</a>` : "") + (c.canEdit ? `<button type="button" class="b confirm" data-update>Update ${esc((c.client && c.client.name) || "the client")}</button>` : "") })}
   ${(() => { const mine = (acts || []).filter((a) => a.side === "client" && a.status !== "Done"); if (!mine.length) return ""; const clientName = (c.client && c.client.name) || "you";
     return `<section class="card need"><div class="hd"><h2>${c.isStaff && !c.preview ? "Waiting on " + esc(clientName) : "Needed from you"}</h2><a class="small" style="font-weight:600;color:var(--brand-ink)" href="${esc(Y.searchUrl(c, "process"))}">All actions →</a></div><div>${mine.map((a) => Y.actionRow(c, a, { hideWho: true })).join("")}</div></section>`; })()}
   ${seen && news.length ? `<section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
