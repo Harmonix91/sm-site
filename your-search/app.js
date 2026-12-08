@@ -116,12 +116,16 @@
 
   // Page tabs across the top bar: one click to any page, the current one underlined.
   // Pages not open yet show greyed with a padlock; Our Agreement only for company admins.
-  const TABS = [["room", "Search room"], ["brief", "The Brief"], ["process", "The Process"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["agreement", "Our Agreement"]];
+  const TABS = [["room", "Home"], ["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our Agreement"]];
   const crumbFor = (c, here) => {
     if (!c.search) return `<b>${esc(here || "")}</b>`;
+    const roomTiles = ((c.pages || {}).room || {}).tiles || {};
+    const ext = /^https?:\/\//.test((roomTiles.candidate || {}).url || "") ? roomTiles.candidate.url : "";
+    const built = { candidate: !!ext, interviews: false };
     const items = TABS.filter(([k]) => k !== "agreement" || c.isAdmin).map(([k, label]) => {
-      const cur = label === here;
-      if (k !== "room" && !pageOpen(c, k)) return `<span class="ptab off" title="Not open yet">${ICON.lock}${esc(label)}</span>`;
+      const cur = label === here || (k === "room" && here === "Search room");
+      if (k !== "room" && (!pageOpen(c, k) || built[k] === false)) return `<span class="ptab off" title="Not open yet">${ICON.lock}${esc(label)}</span>`;
+      if (k === "candidate") return `<a class="ptab" href="${esc(ext)}" target="_blank" rel="noopener" title="Opens in a new tab">${esc(label)} ↗</a>`;
       return `<a class="ptab${cur ? " on" : ""}" href="${esc(searchUrl(c, k === "room" ? "" : k))}"${cur ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
     }).join("");
     return `<nav class="ptabs" aria-label="Pages in this search">${items}</nav>`;
