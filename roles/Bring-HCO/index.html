@@ -100,9 +100,11 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 .draft-bar{background:#FFF4D6;color:#5C4400;font-size:13px;padding:8px 0;text-align:center;border-bottom:1px solid #F0DFA8}
 .hero{background:var(--navy)}.hero::after{display:none}
 .hero h1{max-width:620px}
-.shapes{position:absolute;right:clamp(28px,5vw,60px);top:clamp(150px,16vw,190px);z-index:1;display:flex;gap:22px;align-items:flex-end}
-.shapes img{height:clamp(160px,19vw,250px);width:auto;display:block;opacity:0;animation:up .9s ease forwards}
-.shapes img:nth-child(1){animation-delay:.6s}.shapes img:nth-child(2){animation-delay:1.2s}
+.shapes{position:absolute;right:clamp(20px,3vw,40px);bottom:clamp(30px,4vw,50px);z-index:0;display:flex;gap:20px;align-items:flex-end;pointer-events:none}
+.shapes img{height:clamp(220px,26vw,350px);width:auto;display:block;opacity:0;animation:shapein 1.2s ease forwards}
+.shapes img:nth-child(2){animation-delay:.5s}
+@keyframes shapein{from{opacity:0;transform:translateY(16px)}to{opacity:.5;transform:none}}
+.hero .in,.hero .meta{z-index:2}
 @media (max-width:900px){.shapes{display:none}}
 .lines span:nth-child(3){color:var(--green)}
 .bring-band{background:linear-gradient(160deg,#060046 0%,#25147C 100%);color:#fff}
