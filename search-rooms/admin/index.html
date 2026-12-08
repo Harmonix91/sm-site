@@ -135,13 +135,7 @@ function overview(needs) {
   const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
     .sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : 1);
   const live = searches.filter((s) => s.status === "live");
-  return `<div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
-      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
-    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
-      <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
-  </div>
-  <section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
+  return `<section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
     ${live.length ? `<div class="ls-list">${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id); const st = s.stage || 0;
       return `<div class="ls-row">
         ${mono(cl, 42)}
@@ -151,7 +145,13 @@ function overview(needs) {
         <div class="ls-f"><span>Client last in</span><b${v && days(v.seen_at) >= 7 ? ' class="late"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</b></div>
         <div class="ls-f"><span>Last update</span><b>${u ? ago(u.sent_at) : "None sent"}</b></div>
         <div class="ls-go"><a class="b sm" href="${roomUrl(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></div>
-      </div>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>`;
+      </div>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>
+  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
+      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
+    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
+      <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
+  </div>`;
 }
 
 function board(needs) {
