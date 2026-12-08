@@ -1,4 +1,4 @@
-// Your Search: "Update <client>". The only way a client gets an email from the portal.
+// Search Rooms: "Update <client>". The only way a client gets an email from the portal.
 // Called from the search room by Josh or Sarah (verify_jwt on; the caller must be in `staff`).
 // Recipients are checked against the client's contacts for this search, so the email can only go to
 // people who can already see the search room. After Resend accepts it, the update is saved to

@@ -1,4 +1,4 @@
-// Your Search: instant emails to Sonder & Metric when a client acts in the portal.
+// Search Rooms: instant emails to Sonder & Metric when a client acts in the portal.
 // Called by database triggers (comments, brief_confirmations, decisions) with ids only.
 // It re-reads everything with the service role, so a caller cannot invent content,
 // and notify_log makes sure each event is emailed at most once.

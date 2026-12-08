@@ -453,3 +453,8 @@ body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.
 .ls-f em{font-style:normal}.ls-f .ok{color:var(--ok)}.ls-f .late{color:var(--bad)}
 .ls-go{display:flex;gap:6px}
 .ls-go .b{background:#fff}
+/* Manage drawer: status message pinned to the bottom so every click visibly lands */
+.dr-st{position:sticky;bottom:0;margin:4px -22px -22px;padding:0 22px;max-height:0;overflow:hidden;background:#E8F3EE;color:#14543A;font-weight:600;border-top:1px solid #BFDCCD;transition:max-height .2s,padding .2s}
+.dr-st.on{max-height:120px;padding:12px 22px}
+.dr-st.flash{animation:drflash .6s}
+@keyframes drflash{0%{background:#C8E8D7}100%{background:#E8F3EE}}

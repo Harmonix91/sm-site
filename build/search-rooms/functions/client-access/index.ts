@@ -1,11 +1,11 @@
-// Your Search: client sign-in access, run from Admin > Manage > Access by Josh or Sarah.
+// Search Rooms: client sign-in access, run from Admin > Manage > Access by Josh or Sarah.
 // verify_jwt on; the caller must be in `staff`.
 //   enable  : make sure the person has a login (created quietly, already confirmed, no email from
 //             Supabase), link it to their contact row and switch access on. A login that was turned
 //             off before is turned back on.
 //   disable : switch access off and stop the login signing in. Which searches they see is separate
 //             (search_members) and is not touched.
-//   welcome : send a short welcome email from Your Search with the sign-in link.
+//   welcome : send a short welcome email with the sign-in link, and record when it went (welcomed_at).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const FROM = "Search Rooms · Sonder & Metric <portal@sonderandmetric.com>";
@@ -49,7 +49,7 @@ function welcomeHtml(first: string, company: string, searches: string[], email: 
       ${p(`Hi ${esc(first)},`)}
       ${p(`You now have access to ${what} with Sonder &amp; Metric. It is where you will find the brief, the plan and, as the search moves on, the shortlist.`)}
       ${p(`To sign in, enter <b>${esc(email)}</b> on the sign-in page. We email you a six-digit code each time, so there is no password to remember.`)}
-      <p style="margin:20px 0 18px"><a href="${SITE}" style="display:inline-block;background:#DB6F2A;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 18px;border-radius:8px">Sign in to your search room</a></p>
+      <p style="margin:20px 0 18px"><a href="${SITE}" style="display:inline-block;background:#DB6F2A;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 18px;border-radius:8px">Log in to your search room</a></p>
       ${p(`Any questions, just reply to this email.`)}
       ${p(esc(from), ";margin-bottom:0")}
     </div>
@@ -134,7 +134,9 @@ Deno.serve(async (req) => {
           html: welcomeHtml(first, cl?.name || "", searches, email, from), text: welcomeText(first, searches, email, from) }),
       });
       if (!r.ok) { console.error("client-access welcome", r.status, await r.text()); return fail("The welcome email could not be sent.", 502); }
-      return reply({ ok: true, sent_to: email });
+      const at = new Date().toISOString();
+      await admin.from("client_contacts").update({ welcomed_at: at }).eq("id", x.id);
+      return reply({ ok: true, sent_to: email, welcomed_at: at });
     }
 
     return fail("Unknown action.");
