@@ -33,6 +33,9 @@
   .nav-r{display:flex;gap:32px;align-items:center}
   .nav-link{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);text-decoration:none;font-weight:500}
   .nav-link:hover{color:#fff}
+  .nav-login{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);padding:11px 16px;white-space:nowrap}
+  .nav-login:hover{border-color:#fff}
+  @media(max-width:900px){.nav-login{display:none}}
   .nav-cta{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#0F4A5E;background:#fff;padding:12px 22px;font-weight:600;text-decoration:none}
   nav{transition:transform .4s cubic-bezier(.25,1,.5,1),background .3s ease}
   nav.hidden{transform:translateY(-100%)}
@@ -215,6 +218,19 @@
 
 
   /* ===== PROCESS: six-week chart ===== */
+  .srh{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:center;max-width:1400px}
+  .srh .sectors-h{max-width:14ch}
+  .srh .proc-sub{margin-bottom:44px}
+  .srh-figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:36px;border-top:1px solid rgba(255,255,255,.16);padding-top:28px;margin-bottom:44px}
+  .srh-figs .n{white-space:nowrap;font-size:clamp(24px,2.2vw,32px);font-weight:600;color:var(--orange);letter-spacing:-.02em;line-height:1}
+  .srh-figs .c{max-width:16ch;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:10px;font-weight:500;line-height:1.5}
+  .srh-link{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--orange);padding:18px 30px;text-decoration:none;transition:background .2s}
+  .srh-link:hover{background:#c25f1f}
+  .srh-shot{border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4);background:#fff}
+  .srh-bar{height:28px;background:#E9EEF0;display:flex;align-items:center;gap:6px;padding:0 12px}
+  .srh-bar i{width:9px;height:9px;border-radius:50%;background:#C9D3D7}
+  .srh-shot img{display:block;width:100%}
+  @media (max-width:1000px){.srh{grid-template-columns:1fr;gap:48px}.srh-figs{grid-template-columns:1fr;gap:18px}.srh-figs .c{max-width:none}}
   .proc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:28px;max-width:1400px}
   .proc-top .sectors-h{margin-bottom:0;max-width:16ch}
   .proc-big{text-align:right}
@@ -311,6 +327,7 @@
     .pod-meta{padding:18px 20px 22px}
   }
 </style>
+<style>@media(max-width:1280px){.nav-login .nl-t{display:none}.nav-login{padding:10px 12px}.nav-r{gap:18px !important}nav{gap:16px !important}.nav-link{white-space:nowrap;letter-spacing:.08em !important}} .logo{white-space:nowrap}</style>
 </head>
 <body>
 
@@ -318,10 +335,11 @@
   <a href="./" class="logo">Sonder &amp; Metric</a>
   <div class="nav-r">
     <a href="#who" class="nav-link">What we do</a>
-    <a href="#process" class="nav-link">How we work</a>
+    <a href="search-rooms/about/" class="nav-link">Search Rooms</a>
     <a href="case-studies/" class="nav-link">Case Studies</a>
     <a href="our-team/" class="nav-link">Our Team</a>
     <a href="podcast/" class="nav-link">Podcast</a>
+    <a href="search-rooms/" class="nav-login" aria-label="Client login" title="Client login"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span class="nl-t">Client login</span></a>
     <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="nav-cta">Start a search</a>
   </div>
   <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
@@ -329,10 +347,11 @@
 
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
   <a href="#who" class="mobile-link">What we do</a>
-  <a href="#process" class="mobile-link">How we work</a>
+  <a href="search-rooms/about/" class="mobile-link">Search Rooms</a>
   <a href="case-studies/" class="mobile-link">Case Studies</a>
   <a href="our-team/" class="mobile-link">Our Team</a>
   <a href="podcast/" class="mobile-link">Podcast</a>
+  <a href="search-rooms/" class="mobile-link">Client login</a>
   <a href="mailto:info@sonderandmetric.com?subject=Search%20enquiry" class="mobile-cta">Start a search &rarr;</a>
 </div>
 
@@ -548,22 +567,22 @@
   <h2 class="plat-head reveal">Businesses we've delivered for across the <span>energy &amp; infrastructure ecosystem</span></h2>
   <div class="strip-mask">
     <div class="strip">
-      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt="Apatura"></div>
-      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt="Bring Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt="Conrad Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt="Fidra"></div>
-      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt="Flexitricity"></div>
-      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt="GMT Energy"></div>
-      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt="Velox Power"></div>
-      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt="Vital Energi"></div>
-      <div class="cell"><img loading="lazy" src="logos/Apatura%20Logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Bring%20Energy%20final%20logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Conrad%20Energy%20Logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Fidra%20Logo.webp" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Flexitricity%20Logo%20PNG.webp" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/gmt.svg" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Velox%20Power%20logo.png" alt=""></div>
-      <div class="cell"><img loading="lazy" src="logos/Vital%20Energi%20Logo.svg" alt=""></div>
+      <div class="cell"><img src="logos/Apatura%20Logo.png" alt="Apatura"></div>
+      <div class="cell"><img src="logos/Bring%20Energy%20final%20logo.png" alt="Bring Energy"></div>
+      <div class="cell"><img src="logos/Conrad%20Energy%20Logo.png" alt="Conrad Energy"></div>
+      <div class="cell"><img src="logos/Fidra%20Logo.webp" alt="Fidra"></div>
+      <div class="cell"><img src="logos/Flexitricity%20Logo%20PNG.webp" alt="Flexitricity"></div>
+      <div class="cell"><img src="logos/gmt.svg" alt="GMT Energy"></div>
+      <div class="cell"><img src="logos/Velox%20Power%20logo.png" alt="Velox Power"></div>
+      <div class="cell"><img src="logos/Vital%20Energi%20Logo.svg" alt="Vital Energi"></div>
+      <div class="cell"><img src="logos/Apatura%20Logo.png" alt=""></div>
+      <div class="cell"><img src="logos/Bring%20Energy%20final%20logo.png" alt=""></div>
+      <div class="cell"><img src="logos/Conrad%20Energy%20Logo.png" alt=""></div>
+      <div class="cell"><img src="logos/Fidra%20Logo.webp" alt=""></div>
+      <div class="cell"><img src="logos/Flexitricity%20Logo%20PNG.webp" alt=""></div>
+      <div class="cell"><img src="logos/gmt.svg" alt=""></div>
+      <div class="cell"><img src="logos/Velox%20Power%20logo.png" alt=""></div>
+      <div class="cell"><img src="logos/Vital%20Energi%20Logo.svg" alt=""></div>
     </div>
   </div>
 </section>
@@ -577,7 +596,7 @@
   <p class="team-sub reveal" style="--d:.2s">Every search gets the whole team, <strong>working in close partnership with you</strong> to work out what's needed and get the right person in seat. No partner who pitches and then hands it to a junior.</p>
   <div class="team-grid">
     <article class="team-card reveal" style="--d:.2s">
-      <div class="team-photo"><img loading="lazy" src="our-team/Josh%20website%20headshot.png" alt="Josh Foulkes, Founder"></div>
+      <div class="team-photo"><img src="our-team/Josh%20website%20headshot.png" alt="Josh Foulkes, Founder"></div>
       <div class="team-content">
         <div class="team-name">Josh Foulkes</div>
         <div class="team-role">Founder</div>
@@ -585,7 +604,7 @@
       </div>
     </article>
     <article class="team-card reveal" style="--d:.3s">
-      <div class="team-photo zoom-sm"><img loading="lazy" src="our-team/Jacob%20actual.png" alt="Jacob Foulkes, Consultant"></div>
+      <div class="team-photo zoom-sm"><img src="our-team/Jacob%20actual.png" alt="Jacob Foulkes, Consultant"></div>
       <div class="team-content">
         <div class="team-name">Jacob Foulkes</div>
         <div class="team-role">Consultant</div>
@@ -593,7 +612,7 @@
       </div>
     </article>
     <article class="team-card reveal" style="--d:.4s">
-      <div class="team-photo"><img loading="lazy" src="our-team/Sarah%20Headshot.png" alt="Sarah Foulkes, Head of Brand Operations"></div>
+      <div class="team-photo"><img src="our-team/Sarah%20Headshot.png" alt="Sarah Foulkes, Head of Brand Operations"></div>
       <div class="team-content">
         <div class="team-name">Sarah Foulkes</div>
         <div class="team-role">Head of Brand Operations</div>
@@ -603,61 +622,20 @@
   </div>
 </section>
 
-<section id="process">
-  <div class="pre reveal">How We Work</div>
-  <div class="proc-top reveal" style="--d:.1s">
-    <h2 class="sectors-h">Six weeks to an accepted offer.</h2>
-    <div class="proc-big"><div class="n">Week 6</div><div class="c">Offer accepted &middot; urgent search</div></div>
-  </div>
-  <p class="proc-sub reveal" style="--d:.2s">On an urgent search nothing waits for the step before it. <strong>Mapping, approaches and assessment run side by side,</strong> so assessed candidates reach you in week two, you're interviewing by week three, and the offer goes out in week five. A weekly steering call keeps you inside the search throughout.</p>
-
-  <div class="g reveal" style="--d:.3s" role="img" aria-label="Six-week search plan: brief in week 1, market map weeks 1 to 2, direct approach weeks 1 to 4, rolling assessment weeks 2 to 5, your interviews weeks 3 to 5, offer and acceptance weeks 5 to 6.">
-    <div></div>
-    <div class="g-wk" style="grid-column:span 2">Wk 1</div>
-    <div class="g-wk" style="grid-column:span 2">Wk 2</div>
-    <div class="g-wk" style="grid-column:span 2">Wk 3</div>
-    <div class="g-wk" style="grid-column:span 2">Wk 4</div>
-    <div class="g-wk" style="grid-column:span 2">Wk 5</div>
-    <div class="g-wk end" style="grid-column:span 2">Wk 6</div>
-
-    <div class="g-lab">Brief<small>The role, the package, your story</small></div>
-    <div class="g-bar" style="--i:0;grid-column:2 / 3"></div>
-
-    <div class="g-lab">Market map<small>Everyone who could do the job</small></div>
-    <div class="g-bar" style="--i:1;grid-column:2 / 5"></div>
-
-    <div class="g-lab">Direct approach<small>Including people who aren't looking</small></div>
-    <div class="g-bar" style="--i:2;grid-column:3 / 9"></div>
-
-    <div class="g-lab">Assessment<small>Scored interviews, on a rolling basis</small></div>
-    <div class="g-bar" style="--i:3;grid-column:4 / 11"></div>
-
-    <div class="g-lab">Your interviews<small>Shortlist meets the panel</small></div>
-    <div class="g-bar" style="--i:4;grid-column:6 / 11"></div>
-
-    <div class="g-lab">Offer<small>Negotiated to acceptance</small></div>
-    <div class="g-bar hi" style="--i:5;grid-column:10 / 14"></div>
-
-    <div class="g-rule"></div>
-
-    <div class="g-lab">You see</div>
-    <div class="g-ms" style="grid-column:2 / span 2"><i></i>Brief agreed</div>
-    <div class="g-ms" style="grid-column:4 / span 2"><i></i>First candidates</div>
-    <div class="g-ms" style="grid-column:6 / span 3"><i></i>Interviews</div>
-    <div class="g-ms big" style="grid-column:12 / span 2"><i></i>Hired</div>
-
-    <div class="g-lab">Steering call<small>Every week</small></div>
-    <div class="g-tick" style="grid-column:2"></div>
-    <div class="g-tick" style="grid-column:4"></div>
-    <div class="g-tick" style="grid-column:6"></div>
-    <div class="g-tick" style="grid-column:8"></div>
-    <div class="g-tick" style="grid-column:10"></div>
-    <div class="g-tick" style="grid-column:12"></div>
-  </div>
-
-  <div class="g-foot reveal" style="--d:.4s">
-    <span>Then onboarding and a first 100 days plan. 100% twelve-month retention across mandates, and up to a twelve-month guarantee behind every search.</span>
-    <span>Illustrative. Timings depend on the role and the panel's availability.</span>
+<section id="search-rooms">
+  <div class="pre reveal">Search Rooms</div>
+  <div class="srh">
+    <div class="srh-txt">
+      <h2 class="sectors-h reveal" style="--d:.1s">Every search, in one private room.</h2>
+      <p class="proc-sub reveal" style="--d:.2s">Each search we run gets its own search room. <strong>The brief, the plan, the market and the shortlist sit in one place,</strong> updated as the work moves, with every candidate scored against what you agreed at the briefing. A weekly steering call keeps you inside the search throughout.</p>
+      <div class="srh-figs reveal" style="--d:.3s">
+        <div><div class="n">6 weeks</div><div class="c">To an accepted offer on an urgent search</div></div>
+        <div><div class="n">100%</div><div class="c">Twelve-month retention across mandates</div></div>
+        <div><div class="n">12 months</div><div class="c">Up to a twelve-month guarantee</div></div>
+      </div>
+      <a class="srh-link reveal" style="--d:.4s" href="search-rooms/about/">See how search rooms work <span>&rarr;</span></a>
+    </div>
+    <div class="srh-shot reveal" style="--d:.25s"><div class="srh-bar"><i></i><i></i><i></i></div><img src="search-rooms/about/img/home.jpg" alt="A sample search room for a fictional client" loading="lazy"></div>
   </div>
 </section>
 
@@ -719,7 +697,7 @@
     </div>
     <a href="podcast/#player" class="pod-card reveal" style="--d:.2s" id="podLatest" aria-label="Watch the latest episode">
       <div class="pod-thumb">
-        <img loading="lazy" id="podImg" src="https://i.ytimg.com/vi/2djllRrPyvM/hqdefault.jpg" alt="">
+        <img id="podImg" src="https://i.ytimg.com/vi/2djllRrPyvM/hqdefault.jpg" alt="">
         <span class="pod-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
       </div>
       <div class="pod-meta">
