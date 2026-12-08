@@ -9,6 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/search-rooms/app.css?v=202612081509">
+<style>
+.cf{display:flex;gap:10px;align-items:center}
+.cf-wheel{-webkit-appearance:none;appearance:none;flex:none;width:38px;height:38px;padding:0;border:1px solid rgba(0,0,0,.15);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+.cf-wheel::-webkit-color-swatch-wrapper{padding:0}.cf-wheel::-webkit-color-swatch{border:none;border-radius:50%}.cf-wheel::-moz-color-swatch{border:none;border-radius:50%}
+.cf-hex{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+.cf-bad{color:#B4441B;font-weight:500}
+</style>
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
@@ -130,6 +137,26 @@ function banner(needs) {
     <div class="dm-acts"><button type="button" class="b sm" data-newsearch>+ New search room</button>
     <div class="dm-tabs dm-tabs-on" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></div></div></div></section>`;
 }
+
+/* Colour fields on the Branding tab: a round swatch that opens the colour wheel, next to the hex box.
+   The swatch shows the colour as you type; an empty box shows the default, faded. */
+const HEX6 = /^#?[0-9a-f]{6}$/i, HEX3 = /^#?[0-9a-f]{3}$/i;
+function normHex(v) { v = (v || "").trim(); if (HEX3.test(v)) v = "#" + v.replace("#", "").split("").map((x) => x + x).join(""); else if (HEX6.test(v)) v = "#" + v.replace("#", ""); else return ""; return v.toUpperCase(); }
+function colourField(id, label, val, ph) {
+  const h = normHex(val), shown = h || ph;
+  return `<label class="f">${esc(label)}<span class="cf"><input type="color" class="cf-wheel" data-cf="${id}" value="${esc(shown.toLowerCase())}" title="Pick a colour" aria-label="${esc(label)}: pick a colour" style="${h ? "" : "opacity:.45"}"><input id="${id}" class="cf-hex" value="${esc(val || "")}" placeholder="${esc(ph)}" data-ph="${esc(ph)}" spellcheck="false"></span><span class="cf-bad small" id="${id}-bad" hidden>Use a hex code like ${esc(ph)}</span></label>`;
+}
+function syncColour(id) {
+  const box = $(id); if (!box) return; const w = document.querySelector(`[data-cf="${id}"]`); const bad = $(id + "-bad");
+  const h = normHex(box.value), empty = !box.value.trim();
+  if (w) { w.value = (h || box.dataset.ph).toLowerCase(); w.style.opacity = h ? "" : ".45"; }
+  if (bad) bad.hidden = empty || !!h;
+}
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches && t.matches(".cf-wheel")) { const box = $(t.dataset.cf); if (box) { box.value = t.value.toUpperCase(); syncColour(t.dataset.cf); } }
+  else if (t.matches && t.matches(".cf-hex")) syncColour(t.id);
+});
 
 function overview(needs) {
   const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
@@ -258,7 +285,7 @@ function drawer(clientId, tab) {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="edit" data-template="${esc(s.id)}">Fill from the template</button><span class="small muted">${s.pages && Object.keys(s.pages).length ? "Has content. Filling replaces it." : "Empty: fill it to start."}</span></div></div>`).join("") || `<p class="muted">No searches yet. Clients can request one from their page.</p>`;
   } else {
     body = `<div style="display:flex;gap:12px;align-items:center"><button type="button" class="b" data-logo>${cl.logo_path ? "Replace logo" : "Upload logo"}</button><span class="small muted">White or light version, PNG or SVG on a transparent background. It sits on the brand colour.</span></div>
-      <div class="g3"><label class="f">Main colour<input id="br-p" value="${esc(cl.brand_primary || "")}" placeholder="#0F4A5E"></label><label class="f">Accent colour<input id="br-a" value="${esc(cl.brand_accent || "")}" placeholder="#DB6F2A"></label><label class="f">Background<input id="br-b" value="${esc(cl.brand_bg || "")}" placeholder="#F7F5F0"></label></div>
+      <div class="g3">${colourField("br-p", "Main colour", cl.brand_primary, "#0F4A5E")}${colourField("br-a", "Accent colour", cl.brand_accent, "#DB6F2A")}${colourField("br-b", "Background", cl.brand_bg, "#F7F5F0")}</div>
       <div style="display:flex;gap:10px;align-items:center"><span class="small muted">Background presets</span>${BG.map(([h, l]) => `<button type="button" data-bg="${h}" title="${l}" aria-label="${l}" style="width:32px;height:32px;border-radius:50%;cursor:pointer;background:${h};border:2px solid ${cl.brand_bg === h ? "#0F4A5E" : "#C9D6DB"}"></button>`).join("")}</div>
       <label class="f">Owner or backer<input id="br-o" value="${esc(cl.owner_name || "")}"></label><label class="f">Offices<input id="br-off" value="${esc(cl.offices || "")}"></label>
       <button type="button" class="b pri" data-savebrand style="justify-self:start">Save</button><p class="small muted">Colours are checked for readability on every page automatically.</p>`;
@@ -326,10 +353,10 @@ function drawer(clientId, tab) {
         await load();
       } catch (err) { st("Could not fill: " + (err.message || err)); }
     }
-    if (b.dataset.bg) { $("br-b").value = b.dataset.bg; }
+    if (b.dataset.bg) { $("br-b").value = b.dataset.bg; syncColour("br-b"); }
     if (b.hasAttribute("data-logo")) { const f = await Y.pickFile("image/png,image/svg+xml,image/jpeg"); if (!f) return; const path = `${cl.id}/logo-${Date.now()}-${f.name.replace(/[^A-Za-z0-9._-]+/g, "-")}`; const { error } = await sb.storage.from("client-files").upload(path, f); if (error) return st("Upload failed: " + error.message); if (await run(sb.from("clients").update({ logo_path: path }).eq("id", cl.id), "Logo saved")) { await load(); } }
     if (b.hasAttribute("data-savebrand")) {
-      const hex = (v) => (v = v.trim()) === "" ? null : /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : undefined;
+      const hex = (v) => (v = v.trim()) === "" ? null : normHex(v) || undefined;
       const bp = hex($("br-p").value), ba = hex($("br-a").value), bb = hex($("br-b").value);
       if ([bp, ba, bb].includes(undefined)) return st("Colours need to look like #0F4A5E.");
       if (await run(sb.from("clients").update({ brand_primary: bp, brand_accent: ba, brand_bg: bb, owner_name: $("br-o").value.trim() || null, offices: $("br-off").value.trim() || null }).eq("id", cl.id))) { await load(); draw(); }
