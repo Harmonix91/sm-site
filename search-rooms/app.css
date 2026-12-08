@@ -295,7 +295,7 @@ main.page{gap:30px}
 .upd-mail p{margin:0}
 .upd-btn{display:inline-block;background:#DB6F2A;color:#fff;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px}
 
-/* Client list (/your-search/client/): banner, then one picture tile per search */
+/* Client list (/search-rooms/client/): banner, then one picture tile per search */
 .cl-tile{min-height:300px}
 .cl-tile .cl-k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
 .cl-tile .cl-t{font-size:20px;line-height:1.25;display:block}

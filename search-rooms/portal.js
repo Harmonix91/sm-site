@@ -4,7 +4,7 @@
 (function () {
   const SUPABASE_URL = "https://dlhotaxoeaxitfwvtquq.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ggdBItVQXpILIlFibvfYZA_aUMfgUOk";
-  const ROOT = "/your-search/";
+  const ROOT = "/search-rooms/";
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -58,7 +58,7 @@
   }
 
   /* ----- Inactivity sign-out -----
-     After 30 minutes with no mouse, keyboard, scroll or touch in any Your Search tab, the person is signed out
+     After 30 minutes with no mouse, keyboard, scroll or touch in any search room tab, the person is signed out
      and has to sign in again with a new email code. Coming back to a tab left open for longer signs out at once.
      The last-activity time is shared between tabs, so working in one tab keeps the others signed in. */
   const IDLE_MINUTES = 30, IDLE_KEY = "ys-last-active";
@@ -105,7 +105,7 @@
 
   function topbar({ who, back, backHref }) {
     return `<div class="topbar"><div class="wrap">
-      <div class="left">${back ? `<a class="back" href="${esc(backHref)}">← ${esc(back)}</a>` : `<span class="wm">Sonder &amp; Metric</span><span class="ys">Your Search</span>`}</div>
+      <div class="left">${back ? `<a class="back" href="${esc(backHref)}">← ${esc(back)}</a>` : `<span class="wm">Sonder &amp; Metric</span><span class="ys">Search Rooms</span>`}</div>
       <div><span class="who">Signed in as <b>${esc(who)}</b></span><button class="out" type="button" id="signout">Sign out</button></div>
     </div></div>`;
   }

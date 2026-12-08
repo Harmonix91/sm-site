@@ -184,7 +184,7 @@ async function openUpdate() {
     const chosen = lines.filter((_, i) => p.querySelector(`[data-line="${i}"]`).checked);
     const firsts = who.filter((x) => p.querySelector(`[data-to="${x.email}"]`).checked).map((x) => x.full_name.split(" ")[0]);
     const hi = firsts.length ? firsts.slice(0, -1).join(", ") + (firsts.length > 1 ? " and " : "") + firsts[firsts.length - 1] : "";
-    p.querySelector("[data-preview]").innerHTML = `<div class="upd-mail"><div class="upd-mail-hd">Your Search · Sonder &amp; Metric</div><div style="padding:18px 20px;display:grid;gap:12px">
+    p.querySelector("[data-preview]").innerHTML = `<div class="upd-mail"><div class="upd-mail-hd">Search Rooms · Sonder &amp; Metric</div><div style="padding:18px 20px;display:grid;gap:12px">
       <div style="font-size:16px;font-weight:600">An update on your search</div>
       <div class="small muted">${esc(c.search.title)}</div>
       ${hi ? `<p>Hi ${esc(hi)},</p>` : ""}
