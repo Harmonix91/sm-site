@@ -192,7 +192,7 @@ function clientView(cl, needs) {
           return `<a class="dm-s" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="small muted">${esc(STG[s.stage || 0])}</span></div><div class="small muted">${[cf ? "Brief confirmed " + fmtDay(cf.confirmed_at) : "Brief not confirmed", v ? short(userName(v.user_id)) + " visited " + ago(v.seen_at) : "No client visit yet", u ? "update " + ago(u.sent_at) : "no update sent"].map(esc).join(" · ")}</div></a>`; }).join("") || `<p class="muted small">No searches yet.</p>`}
         ${closed.length ? `<div class="small muted">${closed.length} closed: ${closed.map((s) => esc(s.title)).join(", ")}</div>` : ""}</section>
       <section class="card"><div class="hd"><h2>People</h2><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage</button></div>
-        ${people.map((p) => { const li = p.user_id && lastIn(p.user_id); return `<div class="dm-p"><span class="av">${esc(Y.initials(p.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc([p.title, p.role === "admin" ? "company admin" : "hiring team"].filter(Boolean).join(" · "))}</div></div><span class="small muted">${!p.has_access ? "No access" : !p.email ? "No email yet" : !p.user_id ? "Not signed in yet" : li ? "Last in " + ago(li.seen_at) : "Signed in, no visits"}</span></div>`; }).join("") || `<p class="muted small">Nobody added yet.</p>`}</section>
+        ${people.map((p) => { const li = p.user_id && lastIn(p.user_id); return `<div class="dm-p"><span class="av">${esc(Y.initials(p.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(p.full_name)}</b><div class="small muted">${esc([p.title, p.role === "admin" ? "company admin" : "hiring team"].filter(Boolean).join(" · "))}</div></div><span class="small muted">${!p.has_access ? "No access" : !p.email ? "No email yet" : li ? "Last in " + ago(li.seen_at) : "Not signed in yet"}</span></div>`; }).join("") || `<p class="muted small">Nobody added yet.</p>`}</section>
     </div>
     <section class="card"><div class="hd"><h2>Activity</h2></div>
       ${ev.slice(0, 20).map((e) => `<div class="dm-ev"><span class="d">${esc(when(e.t))}</span><i class="dash-dot ${e.dot}"></i><div style="min-width:0"><div style="font-size:13px">${e.html}</div>${e.sub ? `<div class="small muted">${e.sub}</div>` : ""}${e.href ? `<a class="small dash-cta" href="${e.href}">Reply →</a>` : ""}</div></div>`).join("") || `<p class="muted small">Nothing yet.</p>`}</section>
@@ -218,13 +218,15 @@ function drawer(clientId, tab) {
   const tabs = [["access", "Access"], ["searches", "Searches"], ["brand", "Branding"]];
   let body = "";
   if (tab === "access") {
-    body = `<p class="small muted">Company admins see every search for ${esc(cl.name)}, and the agreement. Hiring team members only see the searches ticked for them. After adding someone, invite their email address in Supabase (Authentication, Invite user) so they can sign in.</p>
-    ${cs.map((x) => `<div class="inner" style="display:grid;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(x.full_name)}</b><div class="small muted">${esc([x.title, x.email].filter(Boolean).join(" · "))}${x.user_id ? " · signed up" : " · not signed up yet"}</div></div>
+    const seenBy = (uid) => uid && seen.filter((v) => v.user_id === uid && ss.some((s) => s.id === v.search_id)).sort((a, b) => new Date(b.seen_at) - new Date(a.seen_at))[0];
+    body = `<p class="small muted"><b>Can sign in</b> switches someone's login on or off. <b>Searches</b> decides what they see once they're in: company admins see every search for ${esc(cl.name)} and the agreement; hiring team members see only the searches ticked for them. Unticking a search never stops anyone signing in.</p>
+    ${cs.map((x) => `<div class="inner" style="display:grid;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(Y.initials(x.full_name))}</span><div style="flex:1;min-width:0"><b>${esc(x.full_name)}</b><div class="small muted">${esc(x.title || "")}${x.title ? " · " : ""}${!x.has_access ? "can't sign in" : (() => { const v = seenBy(x.user_id); return v ? "last in " + esc(ago(v.seen_at)) : "not signed in yet"; })()}</div></div>
       <select class="in-text" style="width:auto;padding:6px 8px" data-role="${esc(x.id)}"><option value="admin" ${x.role === "admin" ? "selected" : ""}>Company admin</option><option value="hiring" ${x.role === "hiring" ? "selected" : ""}>Hiring team</option></select>
-      <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-access="${esc(x.id)}" ${x.has_access ? "checked" : ""}>Access on</label>
+      <label class="small" style="display:flex;gap:6px;align-items:center" title="Switches their login on or off"><input type="checkbox" data-access="${esc(x.id)}" ${x.has_access ? "checked" : ""}>Can sign in</label>
       <button type="button" class="b sm" data-remove="${esc(x.id)}">Remove</button></div>
+      <div class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted">Email</span><input class="in-text" style="flex:1;min-width:200px;padding:6px 8px" type="email" data-email="${esc(x.id)}" value="${esc(x.email || "")}" placeholder="name@company.com">${x.has_access && x.user_id ? `<button type="button" class="b sm" data-welcome="${esc(x.id)}">Send welcome email</button>` : ""}</div>
       <div class="rm-confirm" data-rmbox="${esc(x.id)}" hidden><span>Remove ${esc(x.full_name)} from ${esc(cl.name)}? They will lose access to every search. Their past comments and decisions stay.</span><span style="display:flex;gap:6px"><button type="button" class="b sm" data-rmno="${esc(x.id)}">Cancel</button><button type="button" class="b sm danger" data-rmyes="${esc(x.id)}">Remove</button></span></div>
-      ${x.role === "hiring" ? `<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted">Sees:</span>${ss.map((s) => `<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-member="${esc(x.id)}|${esc(s.id)}" ${members.some((m) => m.contact_id === x.id && m.search_id === s.id) ? "checked" : ""}>${esc(s.title)}</label>`).join("") || "no searches yet"}</div>` : ""}</div>`).join("")}
+      ${x.role === "admin" ? `<div class="small muted">Searches: every ${esc(cl.name)} search, as company admin.</div>` : ""}${x.role === "hiring" ? `<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted">Searches:</span>${ss.map((s) => `<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-member="${esc(x.id)}|${esc(s.id)}" ${members.some((m) => m.contact_id === x.id && m.search_id === s.id) ? "checked" : ""}>${esc(s.title)}</label>`).join("") || "no searches yet"}</div>` : ""}</div>`).join("")}
     <div class="inner" style="display:grid;gap:8px;background:#FAFBFB"><b>Add a person</b><div class="g2"><label class="f">Name<input id="np-name"></label><label class="f">Email<input id="np-email" type="email"></label><label class="f">Job title<input id="np-title"></label><label class="f">Role<select id="np-role"><option value="hiring">Hiring team</option><option value="admin">Company admin</option></select></label></div><button type="button" class="b pri" data-addperson style="justify-self:start">Add person</button></div>`;
   } else if (tab === "searches") {
     body = ss.map((s) => `<div class="inner" style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(s.title)}</b><a class="small" style="font-weight:600" href="${ROOT}role/?id=${esc(s.id)}">Open room</a></div>
@@ -247,6 +249,11 @@ function drawer(clientId, tab) {
   scrim.addEventListener("click", close);
   const st = (t) => { p.querySelector("[data-st]").textContent = t; };
   const run = async (q, msg) => { const { error } = await q; if (error) { st("Could not save: " + error.message); return false; } st(msg || "Saved"); return true; };
+  const access = async (contact_id, action) => {
+    const { data, error } = await sb.functions.invoke("client-access", { body: { contact_id, action } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (_) {} st(m); return null; }
+    return data;
+  };
   p.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("x")) return close();
@@ -256,6 +263,7 @@ function drawer(clientId, tab) {
     if (b.dataset.rmyes) {
       const who = cs.find((x) => x.id === b.dataset.rmyes);
       b.disabled = true;
+      if (who && who.has_access && !(await access(who.id, "disable"))) { b.disabled = false; return; }
       if (await run(sb.from("client_contacts").delete().eq("id", b.dataset.rmyes), (who ? who.full_name : "They") + " has been removed.")) { await load(); drawer(cl.id, "access"); }
       else b.disabled = false;
       return;
@@ -263,7 +271,20 @@ function drawer(clientId, tab) {
     if (b.hasAttribute("data-addperson")) {
       const name = $("np-name").value.trim(), email = $("np-email").value.trim().toLowerCase();
       if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return st("Add a name and a valid email.");
-      if (await run(sb.from("client_contacts").insert({ client_id: cl.id, full_name: name, email, title: $("np-title").value.trim() || null, role: $("np-role").value, has_access: true, sort: cs.length + 1 }), "Added. Now invite " + email + " in Supabase so they can sign in.")) { await load(); drawer(cl.id, "access"); }
+      const { data: added, error: ae } = await sb.from("client_contacts").insert({ client_id: cl.id, full_name: name, email, title: $("np-title").value.trim() || null, role: $("np-role").value, has_access: false, sort: cs.length + 1 }).select("id").single();
+      if (ae) return st("Could not save: " + ae.message);
+      st("Setting up their login…");
+      const ok = await access(added.id, "enable");
+      await load(); drawer(cl.id, "access");
+      if (ok) document.querySelector(".panel [data-st]").textContent = "Added. " + name + " can now sign in with " + email + ".";
+    }
+    if (b.dataset.welcome) {
+      const who = cs.find((x) => x.id === b.dataset.welcome);
+      b.disabled = true; st("Sending…");
+      const ok = await access(b.dataset.welcome, "welcome");
+      b.disabled = false;
+      if (ok) st("Welcome email sent to " + (who ? who.email : "them") + ".");
+      return;
     }
     if (b.dataset.template) {
       if (!confirm("Fill this search with the template content? Any existing page content is replaced. Candidates are only added if there are none.")) return;
@@ -290,7 +311,21 @@ function drawer(clientId, tab) {
   p.addEventListener("change", async (e) => {
     const t = e.target;
     if (t.dataset.role) { if (await run(sb.from("client_contacts").update({ role: t.value }).eq("id", t.dataset.role))) { await load(); drawer(cl.id, "access"); } }
-    if (t.dataset.access) await run(sb.from("client_contacts").update({ has_access: t.checked }).eq("id", t.dataset.access));
+    if (t.dataset.access) {
+      t.disabled = true; st(t.checked ? "Switching their login on…" : "Switching their login off…");
+      const ok = await access(t.dataset.access, t.checked ? "enable" : "disable");
+      if (!ok) { t.checked = !t.checked; t.disabled = false; return; }
+      await load(); drawer(cl.id, "access");
+      document.querySelector(".panel [data-st]").textContent = t.checked ? "They can sign in now." : "Their login is switched off. Their searches are kept for if you switch it back on.";
+    }
+    if (t.dataset.email) {
+      const v = t.value.trim().toLowerCase();
+      if (v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return st("That email doesn't look right.");
+      const who = cs.find((x) => x.id === t.dataset.email);
+      if (!(await run(sb.from("client_contacts").update({ email: v || null }).eq("id", t.dataset.email), "Email saved"))) return;
+      if (who && who.has_access && v) await access(who.id, "enable");
+      await load(); drawer(cl.id, "access");
+    }
     if (t.dataset.member) { const [cid, sid] = t.dataset.member.split("|"); await run(t.checked ? sb.from("search_members").insert({ contact_id: cid, search_id: sid }) : sb.from("search_members").delete().eq("contact_id", cid).eq("search_id", sid)); await load(); }
     if (t.dataset.status) { await run(sb.from("searches").update({ status: t.value }).eq("id", t.dataset.status)); await load(); draw(); }
     if (t.dataset.stage) { await run(sb.from("searches").update({ stage: +t.value }).eq("id", t.dataset.stage)); await load(); draw(); }
