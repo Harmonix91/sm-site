@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612081502">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612081509">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612081502"></script>
-<script src="/search-rooms/app.js?v=202612081502"></script>
+<script src="/search-rooms/portal.js?v=202612081509"></script>
+<script src="/search-rooms/app.js?v=202612081509"></script>
 <script>
 (async () => {
 const { sb, esc, $, fmtDate, ROOT } = window.YS;
@@ -225,6 +225,8 @@ async function draw() {
   main.innerHTML = `<div class="dm-shell${collapsed ? " closed" : ""}">${menu(needs)}<div class="dm-main">${cl ? clientView(cl, needs) : banner(needs) + (view === "board" ? board(needs) : overview(needs))}</div></div>`;
 }
 
+const sentOn = (t) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
 function drawer(clientId, tab) {
   Y.closePanels();
   const cl = clients.find((x) => x.id === clientId); if (!cl) return;
@@ -242,7 +244,9 @@ function drawer(clientId, tab) {
       <select class="in-text" style="width:auto;padding:6px 8px" data-role="${esc(x.id)}"><option value="admin" ${x.role === "admin" ? "selected" : ""}>Company admin</option><option value="hiring" ${x.role === "hiring" ? "selected" : ""}>Hiring team</option></select>
       <label class="small" style="display:flex;gap:6px;align-items:center" title="Switches their login on or off"><input type="checkbox" data-access="${esc(x.id)}" ${x.has_access ? "checked" : ""}>Can sign in</label>
       <button type="button" class="b sm" data-remove="${esc(x.id)}">Remove</button></div>
-      <div class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted">Email</span><input class="in-text" style="flex:1;min-width:200px;padding:6px 8px" type="email" data-email="${esc(x.id)}" value="${esc(x.email || "")}" placeholder="name@company.com">${x.has_access && x.user_id ? `<button type="button" class="b sm" data-welcome="${esc(x.id)}">Send welcome email</button>` : ""}</div>
+      <div class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="width:52px">Job title</span><input class="in-text" style="flex:1;min-width:200px;padding:6px 8px" data-title="${esc(x.id)}" value="${esc(x.title || "")}" placeholder="e.g. HR Director"></div>
+      <div class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="width:52px">Email</span><input class="in-text" style="flex:1;min-width:200px;padding:6px 8px" type="email" data-email="${esc(x.id)}" value="${esc(x.email || "")}" placeholder="name@company.com">${x.has_access && x.user_id ? `<button type="button" class="b sm" data-welcome="${esc(x.id)}">${x.welcomed_at ? "Resend welcome email" : "Send welcome email"}</button>` : ""}</div>
+      ${x.has_access && x.user_id ? `<div class="small muted" data-wsent="${esc(x.id)}">${x.welcomed_at ? "✓ Welcome email sent " + esc(sentOn(x.welcomed_at)) : "Welcome email not sent yet"}</div>` : ""}
       <div class="rm-confirm" data-rmbox="${esc(x.id)}" hidden><span>Remove ${esc(x.full_name)} from ${esc(cl.name)}? They will lose access to every search. Their past comments and decisions stay.</span><span style="display:flex;gap:6px"><button type="button" class="b sm" data-rmno="${esc(x.id)}">Cancel</button><button type="button" class="b sm danger" data-rmyes="${esc(x.id)}">Remove</button></span></div>
       ${x.role === "admin" ? `<div class="small muted">Searches: every ${esc(cl.name)} search, as company admin.</div>` : ""}${x.role === "hiring" ? `<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="muted">Searches:</span>${ss.map((s) => `<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-member="${esc(x.id)}|${esc(s.id)}" ${members.some((m) => m.contact_id === x.id && m.search_id === s.id) ? "checked" : ""}>${esc(s.title)}</label>`).join("") || "no searches yet"}</div>` : ""}</div>`).join("")}
     <div class="inner" style="display:grid;gap:8px;background:#FAFBFB"><b>Add a person</b><div class="g2"><label class="f">Name<input id="np-name"></label><label class="f">Email<input id="np-email" type="email"></label><label class="f">Job title<input id="np-title"></label><label class="f">Role<select id="np-role"><option value="hiring">Hiring team</option><option value="admin">Company admin</option></select></label></div><button type="button" class="b pri" data-addperson style="justify-self:start">Add person</button></div>`;
@@ -261,11 +265,11 @@ function drawer(clientId, tab) {
   }
   p.innerHTML = `<div class="ph"><span class="mono" style="width:44px;height:44px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name))}</span><div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(cl.name)}</div><div class="small muted">${esc(cl.owner_name || "")}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
     <div style="padding:10px 22px 0"><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div></div>
-    <div class="pb">${body}<div class="small muted" data-st></div></div>`;
+    <div class="pb">${body}<div class="small dr-st" data-st aria-live="polite"></div></div>`;
   document.body.append(scrim, p);
   const close = () => { scrim.remove(); p.remove(); };
   scrim.addEventListener("click", close);
-  const st = (t) => { p.querySelector("[data-st]").textContent = t; };
+  const st = (t) => { const el = p.querySelector("[data-st]"); el.textContent = t; el.classList.toggle("on", !!t); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
   const run = async (q, msg) => { const { error } = await q; if (error) { st("Could not save: " + error.message); return false; } st(msg || "Saved"); return true; };
   const access = async (contact_id, action) => {
     const { data, error } = await sb.functions.invoke("client-access", { body: { contact_id, action } });
@@ -294,14 +298,19 @@ function drawer(clientId, tab) {
       st("Setting up their login…");
       const ok = await access(added.id, "enable");
       await load(); drawer(cl.id, "access");
-      if (ok) document.querySelector(".panel [data-st]").textContent = "Added. " + name + " can now sign in with " + email + ".";
+      if (ok) { const el = document.querySelector(".panel [data-st]"); el.classList.add("on"); el.textContent = "Added. " + name + " can now sign in with " + email + "."; }
     }
     if (b.dataset.welcome) {
       const who = cs.find((x) => x.id === b.dataset.welcome);
-      b.disabled = true; st("Sending…");
+      if (who && who.welcomed_at && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Send it again?"; b.classList.add("confirm"); return; }
+      b.disabled = true; b.textContent = "Sending…";
       const ok = await access(b.dataset.welcome, "welcome");
-      b.disabled = false;
-      if (ok) st("Welcome email sent to " + (who ? who.email : "them") + ".");
+      b.disabled = false; delete b.dataset.sure; b.classList.remove("confirm");
+      if (!ok) { b.textContent = who && who.welcomed_at ? "Resend welcome email" : "Send welcome email"; return; }
+      if (who) who.welcomed_at = ok.welcomed_at || new Date().toISOString();
+      b.textContent = "✓ Sent"; st("Welcome email sent to " + (who ? who.email : "them") + ".");
+      const line = p.querySelector(`[data-wsent="${b.dataset.welcome}"]`); if (line) line.textContent = "✓ Welcome email sent " + sentOn(who.welcomed_at);
+      setTimeout(() => { b.textContent = "Resend welcome email"; }, 2500);
       return;
     }
     if (b.dataset.template) {
@@ -334,7 +343,12 @@ function drawer(clientId, tab) {
       const ok = await access(t.dataset.access, t.checked ? "enable" : "disable");
       if (!ok) { t.checked = !t.checked; t.disabled = false; return; }
       await load(); drawer(cl.id, "access");
-      document.querySelector(".panel [data-st]").textContent = t.checked ? "They can sign in now." : "Their login is switched off. Their searches are kept for if you switch it back on.";
+      { const el = document.querySelector(".panel [data-st]"); el.classList.add("on"); el.textContent = t.checked ? "They can sign in now." : "Their login is switched off. Their searches are kept for if you switch it back on."; }
+    }
+    if (t.dataset.title) {
+      const v = t.value.trim();
+      if (await run(sb.from("client_contacts").update({ title: v || null }).eq("id", t.dataset.title), "Job title saved")) { const who = cs.find((x) => x.id === t.dataset.title); if (who) who.title = v || null; await load(); }
+      return;
     }
     if (t.dataset.email) {
       const v = t.value.trim().toLowerCase();
