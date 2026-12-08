@@ -11,6 +11,14 @@
 */
 window.SI_EPISODES = [
   {
+    id: "dHQHBl88Zn4",
+    season: 1, episode: 3,
+    guest: "Chris Tanner",
+    role: "Partner, Foresight Group",
+    title: "Protecting and Creating Value in Infrastructure",
+    length: "36:51"
+  },
+  {
     id: "2djllRrPyvM",
     season: 1, episode: 2,
     guest: "David Wildash",
