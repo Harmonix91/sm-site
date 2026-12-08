@@ -3,7 +3,7 @@ const { sb, esc, $, fmtDate, ROOT } = window.YS;
 const Y = window.YS2;
 const c = await Y.context(); if (!c) return;
 const main = $("main");
-await Y.shell(c, { crumb: "Your Search · <b>Admin</b>" });
+await Y.shell(c, { crumb: "Search Rooms · <b>Admin</b>" });
 if (!c.isStaff) { main.innerHTML = `<div class="locked"><h1>Admin is for Sonder &amp; Metric</h1><a class="b" href="${ROOT}client/">Go to your searches</a></div>`; return; }
 
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
@@ -106,7 +106,7 @@ function menu(needs) {
 function banner(needs) {
   const hour = new Date().getHours();
   const today = esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
-  return `<section class="hero dm-hero" style="--brand:#0F4A5E"><div class="ph" style="background-image:url('/your-search/img/process.jpg')"></div>
+  return `<section class="hero dm-hero" style="--brand:#0F4A5E"><div class="ph" style="background-image:url('/search-rooms/img/process.jpg')"></div>
     <div class="in"><div class="kick">Sonder &amp; Metric · ${today}</div><h1>Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${esc((c.name || "").split(" ")[0])}</h1>
     <p class="sub">${needs.length ? `${needs.length} ${needs.length === 1 ? "thing needs" : "things need"} you today.` : "Nothing needs you today."}</p>
     <div class="dm-acts"><button type="button" class="b sm" data-newsearch>+ New search room</button>
@@ -181,7 +181,7 @@ function clientView(cl, needs) {
   searches.filter((s) => sids.has(s.id) && s.status === "requested").forEach((s) => ev.push({ t: new Date(s.created_at), dot: "acc", html: `New search requested: ${esc(s.title)}` }));
   ev.sort((x, y) => y.t - x.t);
   const when = (t) => days(t) < 1 ? ago(t) : days(t) === 1 ? "Yesterday" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/your-search/img/brief.jpg')"></div>
+  return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/search-rooms/img/brief.jpg')"></div>
     <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}</h1>
     <div class="dm-acts"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage access</button><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></section>
   <div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">

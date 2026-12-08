@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Our agreement | Sonder &amp; Metric</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612081456">
+</head>
+<body>
+<main class="page" id="main"><p class="loading">Loading…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/search-rooms/portal.js?v=202612081456"></script>
+<script src="/search-rooms/app.js?v=202612081456"></script>
+<script>
+(async () => {
+const { sb, esc, $, ROOT } = window.YS;
+const Y = window.YS2;
+const c = await Y.context({ search: true }); if (!c) return;
+const main = $("main");
+const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
+if (c.error) { await Y.shell(c, { back: back(), crumb: "Our Agreement" }); return Y.showError(c.error); }
+document.title = "Our Agreement | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Our Agreement"), actions: `<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (!c.isAdmin) { main.innerHTML = `<div class="locked"><span class="chip">${Y.ICON.lock} Company admins only</span><h1>This page is for company admins</h1><p class="muted">Ask your company admin if you need to see the terms of this search.</p><a class="b" href="${esc(Y.searchUrl(c))}">Back to the search room</a></div>`; return; }
+if (!Y.pageOpen(c, "agreement")) return Y.showLocked(c, "Our Agreement");
+
+const ST = { paid: ["Paid", "ok", "var(--ok)"], due: ["Due next", "acc", "var(--accent)"], later: ["Later", "", "#EEF2F3"] };
+let A = {}, seers = [];
+
+async function load() {
+  const [{ data }, { data: contacts }] = await Promise.all([
+    sb.from("search_agreements").select("content").eq("search_id", c.search.id).maybeSingle(),
+    sb.from("client_contacts").select("full_name, title, role, has_access").eq("client_id", c.search.client_id)
+  ]);
+  A = (data && data.content) || {};
+  const { data: staff } = await sb.from("staff").select("full_name, title");
+  seers = (contacts || []).filter((x) => x.has_access).map((x) => ({ n: x.full_name, r: (x.title ? x.title + " · " : "") + (x.role === "admin" ? "company admin" : "hiring team"), can: x.role === "admin" }))
+    .concat((staff || []).map((s) => ({ n: s.full_name, r: "Sonder & Metric", can: true })));
+}
+
+async function draw() {
+  const docs = await Promise.all((A.docs || []).map(async (d) => ({ ...d })));
+  main.innerHTML = `
+  ${Y.hero(c, { page: "agreement", kick: `Our Agreement <span class="pill">${Y.ICON.lock} Company admins only</span>`, title: A.title || "Our Agreement", body: `<p class="sub">The terms we agreed, what has been invoiced and what is still to come. Hiring team members cannot see this page.</p>`, acts: Y.editBtn(c, "top") })}
+  <div class="cols">
+    <div class="stack">
+      <section class="card"><div class="hd"><h2>Fees and invoices</h2><span style="display:flex;gap:8px;align-items:center">${A.fee_est ? `<span class="small muted">Estimated fee ${esc(A.fee_est)}</span>` : ""}${Y.editBtn(c, "fees")}</span></div>
+        <div style="display:grid;gap:10px">${(A.stages || []).map((s, i) => { const t = ST[s.status] || ST.later; return `<div class="inner" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px"><span style="width:34px;height:34px;border-radius:10px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;background:${t[2]};color:${s.status === "later" ? "var(--mut)" : "#fff"}">${i + 1}</span><div><div style="font-size:14px;font-weight:600">${esc(s.k)}</div><div class="small muted">${esc(s.d || "")}</div></div><div style="text-align:right"><div style="font-size:15px;font-weight:600">${esc(s.amt || "")}</div><div style="font-size:11px" class="muted">${esc(s.note || "")}</div></div><span class="chip ${t[1]}">${t[0]}</span></div>`; }).join("")}</div>
+        ${A.fee_note ? `<p class="note">${esc(A.fee_note)}</p>` : ""}</section>
+      <section class="card"><div class="hd"><h2>The key terms, in plain English</h2>${Y.editBtn(c, "terms")}</div><div class="g2">${(A.terms || []).map((t) => `<div class="inner" style="padding:14px 16px"><div style="font-size:14px;font-weight:600">${esc(t.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.55">${esc(t.d)}</div></div>`).join("")}</div><p class="small muted">The signed terms of business are the full and final version.</p></section>
+    </div>
+    <div class="stack">
+      <section class="card"><div class="hd"><h2>Documents</h2>${Y.editBtn(c, "docs")}</div><div style="display:grid;gap:8px">${docs.map((d, i) => `<div class="inner" style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">${esc(d.k)}</div><div class="small muted">${esc(d.d || "")}</div></div>${d.path ? `<button type="button" class="b sm" data-doc="${i}">View</button>` : `<span class="small muted">Not uploaded</span>`}${c.canEdit ? `<button type="button" class="edit" data-updoc="${i}">Upload</button>` : ""}</div>`).join("") || `<p class="muted">No documents yet.</p>`}</div></section>
+      <section class="card"><h2>Who can see this page</h2><div style="display:grid;gap:10px">${seers.map((p) => `<div style="display:flex;align-items:center;gap:12px"><span class="av" style="width:38px;height:38px">${esc(Y.initials(p.n))}</span><div style="flex:1"><div style="font-size:13.5px;font-weight:600">${esc(p.n)}</div><div class="small muted">${esc(p.r)}</div></div><span class="chip ${p.can ? "ok" : ""}">${p.can ? "Can see" : "Cannot see"}</span></div>`).join("")}</div><p class="small muted">Access follows each person’s role. To change it, ask Sonder &amp; Metric.</p></section>
+      <section class="card side-note"><h2>A question about the agreement?</h2><p style="font-size:13px;color:var(--soft)">Only company admins and Sonder &amp; Metric see what is said here.</p>${Y.discussButton()}</section>
+    </div>
+  </div>`;
+}
+
+main.addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-doc]"); if (d) { const x = A.docs[+d.dataset.doc]; return Y.viewDoc(x.k, x.path); }
+  const u = e.target.closest("[data-updoc]"); if (u) { const f = await Y.pickFile("application/pdf"); if (!f) return; u.textContent = "Uploading…"; try { const path = await Y.upload(c, "agreement", f); A.docs[+u.dataset.updoc].path = path; await saveA(); } catch (err) { u.textContent = "Failed"; alert(err.message || err); } }
+});
+async function saveA() { const { error } = await sb.from("search_agreements").upsert({ search_id: c.search.id, content: A, updated_at: new Date().toISOString() }); if (error) throw error; draw(); }
+const ed = (id, title, fields) => Y.onEdit(id, () => Y.openEditor({ title, fields, value: A, onSave: async (v) => { A = Object.assign(A, v); await saveA(); } }));
+ed("top", "Heading", [{ k: "title", label: "Heading", type: "text" }]);
+ed("fees", "Fees and invoices", [{ k: "fee_est", label: "Estimated fee", type: "text" }, { k: "stages", label: "Payments", type: "items", add: "Add a payment", fields: [{ k: "k", label: "Stage", type: "text" }, { k: "d", label: "When", type: "text" }, { k: "amt", label: "Amount", type: "text" }, { k: "note", label: "Note under the amount", type: "text" }, { k: "status", label: "Status", type: "select", options: [["paid", "Paid"], ["due", "Due next"], ["later", "Later"]] }] }, { k: "fee_note", label: "Note under the payments", type: "textarea" }]);
+ed("terms", "Key terms", [{ k: "terms", label: "Terms", type: "items", add: "Add a term", fields: [{ k: "k", label: "Term", type: "text" }, { k: "d", label: "In plain English", type: "textarea" }] }]);
+ed("docs", "Documents", [{ k: "docs", label: "Documents", type: "items", add: "Add a document", fields: [{ k: "k", label: "Name", type: "text" }, { k: "d", label: "Detail (date, type)", type: "text" }] }]);
+
+await load();
+await draw();
+Y.initDiscuss(c, "agreement", "Our Agreement");
+})();
+
+</script>
+</body>
+</html>

@@ -5,9 +5,9 @@
 // search_updates with a snapshot, which the next update's draft is compared against.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const FROM = "Your Search <portal@sonderandmetric.com>";
+const FROM = "Search Rooms · Sonder & Metric <portal@sonderandmetric.com>";
 const REPLY_TO = "josh@sonderandmetric.com";
-const SITE = "https://sonderandmetric.com/your-search/";
+const SITE = "https://sonderandmetric.com/search-rooms/";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -26,7 +26,7 @@ function email(title: string, hi: string, note: string, lines: string[], href: s
   const p = (html: string, extra = "") => `<p style="margin:0 0 14px;font-size:14px;line-height:1.6${extra}">${html}</p>`;
   return `<!doctype html><html><body style="margin:0;background:#F5F0DC;font-family:Poppins,Helvetica,Arial,sans-serif;color:#1C2E38">
   <div style="max-width:560px;margin:0 auto;padding:28px 16px">
-    <div style="background:#0F4A5E;color:#fff;border-radius:12px 12px 0 0;padding:18px 24px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600">Your Search · Sonder &amp; Metric</div>
+    <div style="background:#0F4A5E;color:#fff;border-radius:12px 12px 0 0;padding:18px 24px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600">Search Rooms · Sonder &amp; Metric</div>
     <div style="background:#fff;border:1px solid #D5DEE2;border-top:0;border-radius:0 0 12px 12px;padding:24px">
       <h1 style="font-size:19px;line-height:1.35;margin:0 0 4px">An update on your search</h1>
       <p style="margin:0 0 18px;font-size:13px;color:#4F6670">${esc(title)}</p>
