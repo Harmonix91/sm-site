@@ -116,17 +116,17 @@
 
   // Page tabs across the top bar: one click to any page, the current one underlined.
   // Pages not open yet show greyed with a padlock; Our Agreement only for company admins.
-  const TABS = [["room", "Home"], ["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our Agreement"]];
+  const TABS = [["room", "Home", "Home"], ["brief", "The Brief", "Brief"], ["process", "The Process", "Process"], ["candidate", "Candidate Attraction", "Candidate Attraction"], ["market", "Market Intelligence", "Market"], ["shortlist", "Shortlist", "Shortlist"], ["interviews", "Client Interviews", "Interviews"], ["agreement", "Our Agreement", "Agreement"]];
   const crumbFor = (c, here) => {
     if (!c.search) return `<b>${esc(here || "")}</b>`;
     const roomTiles = ((c.pages || {}).room || {}).tiles || {};
     const ext = /^https?:\/\//.test((roomTiles.candidate || {}).url || "") ? roomTiles.candidate.url : "";
     const built = { candidate: !!ext, interviews: false };
-    const items = TABS.filter(([k]) => k !== "agreement" || c.isAdmin).map(([k, label]) => {
+    const items = TABS.filter(([k]) => k !== "agreement" || c.isAdmin).map(([k, label, short]) => {
       const cur = label === here || (k === "room" && here === "Search room");
-      if (k !== "room" && (!pageOpen(c, k) || built[k] === false)) return `<span class="ptab off" title="Not open yet">${ICON.lock}${esc(label)}</span>`;
-      if (k === "candidate") return `<a class="ptab" href="${esc(ext)}" target="_blank" rel="noopener" title="Opens in a new tab">${esc(label)} ↗</a>`;
-      return `<a class="ptab${cur ? " on" : ""}" href="${esc(searchUrl(c, k === "room" ? "" : k))}"${cur ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+      if (k !== "room" && (!pageOpen(c, k) || built[k] === false)) return `<span class="ptab off" title="${esc(label)}: not open yet">${ICON.lock}${esc(short)}</span>`;
+      if (k === "candidate") return `<a class="ptab" href="${esc(ext)}" target="_blank" rel="noopener" title="Opens in a new tab">${esc(short)} ↗</a>`;
+      return `<a class="ptab${cur ? " on" : ""}" href="${esc(searchUrl(c, k === "room" ? "" : k))}" title="${esc(label)}"${cur ? ' aria-current="page"' : ""}>${esc(short)}</a>`;
     }).join("");
     return `<nav class="ptabs" aria-label="Pages in this search">${items}</nav>`;
   };
