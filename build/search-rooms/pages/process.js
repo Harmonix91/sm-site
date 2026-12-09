@@ -11,6 +11,24 @@ if (!Y.pageOpen(c, "process")) return Y.showLocked(c, "The Process");
 
 const KIND = { us: ["var(--brand)", "#fff", "var(--brand)"], leep: ["var(--accent)", "var(--on-accent)", "var(--accent)"], report: ["#fff", "var(--accent-ink)", "#E0A47A"] };
 
+// Client interviews: the stages after the shortlist, kept in process.interviews.
+// Until that is filled in, the stages from the brief (brief.interview) are shown instead.
+const interviewList = (P) => (P.interviews && P.interviews.length) ? P.interviews : ((c.pages.brief || {}).interview || []).map((s) => ({ t: s.t, d: s.d }));
+function interviewsCard(P) {
+  const list = interviewList(P);
+  if (!list.length && !c.canEdit) return "";
+  const chip = (icon, v) => v ? `<span style="display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--soft)"><b style="font-weight:600;color:var(--ink,inherit)">${icon}</b>${esc(v)}</span>` : "";
+  const rows = list.map((s, i) => `<li style="display:flex;gap:14px;padding:12px 0;${i ? "border-top:1px solid var(--line2,#E8ECEE)" : ""}">
+      <span style="width:30px;height:30px;border-radius:8px;background:${i === 0 ? "var(--accent)" : "var(--brand)"};color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font-size:14px">${esc(s.t || "")}</b>${s.when ? `<span class="small" style="font-weight:600;color:var(--accent-ink,var(--accent))">${esc(s.when)}</span>` : ""}</div>
+        ${(s.where || s.who) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${chip("Where", s.where)}${chip("With", s.who)}</div>` : ""}
+        ${s.d ? `<div style="font-size:13px;color:var(--soft);margin-top:6px">${esc(s.d)}</div>` : ""}
+      </div></li>`).join("");
+  return `<section class="card"><div class="hd"><h2>Client interviews</h2><span style="display:flex;gap:8px;align-items:center">${Y.editBtn(c, "interviews")}${Y.commentBtn("Client interviews")}</span></div>
+    ${list.length ? `<ol class="clean" style="margin:0;padding:0">${rows}</ol>` : `<p class="muted">No interview stages yet.</p>`}</section>`;
+}
+
 async function draw() {
   const P = c.pages.process || {};
   const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
@@ -27,6 +45,7 @@ async function draw() {
     <div style="overflow-x:auto"><div style="min-width:820px;display:grid;grid-template-columns:200px repeat(${Math.max(1, weeks.length)},minmax(0,1fr));gap:6px 4px;font-size:13px;align-items:center"><span></span>${wk}${gantt}</div></div>
     ${P.quiet_note ? `<p class="small muted">${esc(P.quiet_note)}</p>` : ""}
   </section>
+  ${interviewsCard(P)}
   <div class="cols">
     <section class="card"><div class="hd"><h2>Agreed actions</h2><span style="display:flex;gap:8px;align-items:center"><span class="small muted">${open} open</span>${Y.editBtn(c, "actions")}</span></div>
       ${(acts || []).length ? [["client", "For " + ((c.client && c.client.name) || "you")], ["us", "For Sonder & Metric"]].map(([side, label]) => { const list = (acts || []).filter((a) => (a.side || "us") === side); return list.length ? `<div><div class="act-group">${esc(label)}</div>${list.map((a) => Y.actionRow(c, Object.assign({ side: "us" }, a), { hideWho: true })).join("")}</div>` : ""; }).join("") : `<p class="muted">No actions yet.</p>`}
@@ -38,6 +57,20 @@ async function draw() {
 const after = () => draw();
 Y.editPages(c, "top", "Heading", "process", [{ k: "status", label: "Status label", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }], after);
 Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "current_week", label: "Current week (0 is the first)", type: "number" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
+Y.onEdit("interviews", () => {
+  const P = c.pages.process || {};
+  Y.openEditor({
+    title: "Client interviews", help: "The stages after the shortlist. Use Move up to change the order.",
+    fields: [{ k: "interviews", label: "Stages", type: "items", add: "Add a stage", fields: [
+      { k: "t", label: "Stage", type: "text" },
+      { k: "when", label: "When", type: "text" },
+      { k: "where", label: "Where or how (e.g. Teams, in the office)", type: "text" },
+      { k: "who", label: "Who from the client", type: "text" },
+      { k: "d", label: "Detail", type: "textarea" }] }],
+    value: { interviews: Y.clone(interviewList(P)) },
+    onSave: async (v) => { await Y.savePages(c, [["process.interviews", (v.interviews || []).filter((s) => (s.t || "").trim())]]); after(); }
+  });
+});
 Y.editPages(c, "updates", "How we keep you updated", "process", [{ k: "updates", label: "Ways", type: "items", add: "Add one", fields: [{ k: "k", label: "Title", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
 Y.onEdit("actions", async () => {
   const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
@@ -47,14 +80,15 @@ Y.onEdit("actions", async () => {
       { k: "action", label: "Action", type: "text" },
       { k: "side", label: "Whose action", type: "select", options: [["client", (c.client && c.client.name) || "Client"], ["us", "Sonder & Metric"]] },
       { k: "owner", label: "Person (optional)", type: "text" },
-      { k: "due_on", label: "Due (optional)", type: "date" }] }],
-    value: { items: (acts || []).map((a) => ({ id: a.id, action: a.action, side: a.side || "us", owner: a.owner || "", due_on: a.due_on || "" })) },
+      { k: "due_on", label: "Due (optional)", type: "date" },
+      { k: "admin_only", label: "Company admins only (the hiring team will not see it)", type: "bool" }] }],
+    value: { items: (acts || []).map((a) => ({ id: a.id, action: a.action, side: a.side || "us", owner: a.owner || "", due_on: a.due_on || "", admin_only: !!a.admin_only })) },
     onSave: async (v) => {
       const items = (v.items || []).filter((a) => (a.action || "").trim());
       const keep = new Set(items.map((a) => a.id).filter(Boolean));
       const gone = (acts || []).filter((a) => !keep.has(a.id)).map((a) => a.id);
       if (gone.length) { const { error } = await sb.from("search_actions").delete().in("id", gone); if (error) throw error; }
-      const rows = items.map((a, i) => Object.assign(a.id ? { id: a.id } : {}, { search_id: c.search.id, action: a.action.trim(), side: a.side === "client" ? "client" : "us", owner: (a.owner || "").trim(), due_on: a.due_on || null, sort: i + 1 }));
+      const rows = items.map((a, i) => Object.assign(a.id ? { id: a.id } : {}, { search_id: c.search.id, action: a.action.trim(), side: a.side === "client" ? "client" : "us", owner: (a.owner || "").trim(), due_on: a.due_on || null, admin_only: !!a.admin_only, sort: i + 1 }));
       if (rows.length) { const { error } = await sb.from("search_actions").upsert(rows); if (error) throw error; }
       draw();
     }

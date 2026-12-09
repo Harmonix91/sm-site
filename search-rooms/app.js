@@ -382,7 +382,7 @@
     let due = "";
     if (a.due_on && !done) { const days = Math.ceil((new Date(a.due_on) - new Date()) / 864e5); due = `<span class="chip ${days < 0 ? "bad" : days <= 3 ? "warn" : ""}">${days < 0 ? "Overdue · " : "Due "}${esc(dayFmt(a.due_on))}</span>`; }
     const tick = canTick(c, a) ? `<button type="button" class="tick${done ? " on" : ""}" data-tick="${esc(a.id)}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(a.action)}">${done ? "✓" : ""}</button>` : `<span class="tick ro${done ? " on" : ""}" aria-hidden="true">${done ? "✓" : ""}</span>`;
-    return `<div class="act${done ? " done" : ""}">${tick}<div style="min-width:0"><div class="act-t">${esc(a.action)}</div><div class="act-w">${done && a.done_name ? `Done by ${esc(a.done_name)}, ${esc(dayFmt(a.done_at))}` : esc(o.hideWho ? (a.owner || "") : who)}</div></div>${due}</div>`;
+    return `<div class="act${done ? " done" : ""}">${tick}<div style="min-width:0"><div class="act-t">${esc(a.action)}${a.admin_only ? ` <span class="act-admin" title="Only company admins can see this action">Admins only</span>` : ""}</div><div class="act-w">${done && a.done_name ? `Done by ${esc(a.done_name)}, ${esc(dayFmt(a.done_at))}` : esc(o.hideWho ? (a.owner || "") : who)}</div></div>${due}</div>`;
   }
   async function tickAction(c, id, done) {
     const { data, error } = await sb.rpc("tick_action", { p_id: id, p_done: done });

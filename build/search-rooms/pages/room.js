@@ -72,7 +72,7 @@ async function draw() {
 
   const agreement = c.isAdmin && Y.pageOpen(c, "agreement") ? `<a class="tile" href="${esc(Y.searchUrl(c, "agreement"))}" style="flex-direction:row;align-items:center;gap:16px;padding:16px 20px">
     <span style="width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,#fff);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;flex:none">${Y.ICON.lock}</span>
-    <span style="flex:1;min-width:0"><b style="font-size:16px">Our agreement</b></span>
+    <span style="flex:1;min-width:0"><b style="font-size:16px">Our agreement</b> <span style="font-size:13px;font-weight:400;color:var(--mut)">(visible to company admins only)</span></span>
     <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span></a>` : "";
 
   const inbox = (comments || []).slice(0, 8).map((m) => {
@@ -126,15 +126,15 @@ main.addEventListener("click", async (e) => {
 const PAGE_NAMES = { brief: "The Brief", process: "The Process", candidate: "Candidate Attraction", market: "Market Intelligence", shortlist: "Shortlist", interviews: "Client Interviews" };
 async function snapshotNow() {
   const [{ data: acts }, { data: cands }] = await Promise.all([
-    sb.from("search_actions").select("id, action, side, owner, status, due_on").eq("search_id", c.search.id),
+    sb.from("search_actions").select("id, action, side, owner, status, due_on, admin_only").eq("search_id", c.search.id),
     sb.from("search_candidates").select("id, full_name").eq("search_id", c.search.id)
   ]);
   const pa = c.search.page_access || {};
   return {
     stage: c.search.stage || 0,
     pages: Object.keys(PAGE_NAMES).filter((k) => pa[k]),
-    done: (acts || []).filter((a) => a.status === "Done").map((a) => a.id),
-    client_open: (acts || []).filter((a) => a.side === "client" && a.status !== "Done").map((a) => a.id),
+    done: (acts || []).filter((a) => a.status === "Done" && !a.admin_only).map((a) => a.id),
+    client_open: (acts || []).filter((a) => a.side === "client" && a.status !== "Done" && !a.admin_only).map((a) => a.id),
     cands: (cands || []).map((x) => x.id),
     _acts: acts || [], _cands: cands || []
   };

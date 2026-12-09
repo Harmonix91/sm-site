@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612081509">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612091120">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612081509"></script>
-<script src="/search-rooms/app.js?v=202612081509"></script>
+<script src="/search-rooms/portal.js?v=202612091120"></script>
+<script src="/search-rooms/app.js?v=202612091120"></script>
 <script>
 (async () => {
 const { sb, esc, $, fmtDate, ROOT } = window.YS;
@@ -42,7 +42,7 @@ async function load() {
     sb.from("client_contacts").select("*").order("sort"),
     sb.from("search_members").select("*"),
     sb.from("comments").select("id,search_id,page,candidate_id,author,author_name,body,created_at").order("created_at", { ascending: false }).limit(60),
-    sb.from("search_actions").select("id,search_id,action,side,owner,status,due_on,done_at,done_name"),
+    sb.from("search_actions").select("id,search_id,action,side,owner,status,due_on,done_at,done_name,admin_only"),
     sb.from("last_seen").select("user_id,search_id,seen_at"),
     sb.from("search_updates").select("search_id,sent_at,recipients").order("sent_at", { ascending: false }),
     sb.from("brief_confirmations").select("search_id,user_id,name,confirmed_at"),
@@ -131,17 +131,31 @@ function banner(needs) {
     <div class="dm-tabs dm-tabs-on" role="tablist"><a role="tab" href="#" class="${view === "overview" ? "on" : ""}" aria-selected="${view === "overview"}">Overview</a><a role="tab" href="#board" class="${view === "board" ? "on" : ""}" aria-selected="${view === "board"}">Board</a></div></div></div></section>`;
 }
 
+/* Colour fields on the Branding tab: a round swatch that opens the colour wheel, next to the hex box.
+   The swatch shows the colour as you type; an empty box shows the default, faded. */
+const HEX6 = /^#?[0-9a-f]{6}$/i, HEX3 = /^#?[0-9a-f]{3}$/i;
+function normHex(v) { v = (v || "").trim(); if (HEX3.test(v)) v = "#" + v.replace("#", "").split("").map((x) => x + x).join(""); else if (HEX6.test(v)) v = "#" + v.replace("#", ""); else return ""; return v.toUpperCase(); }
+function colourField(id, label, val, ph) {
+  const h = normHex(val), shown = h || ph;
+  return `<label class="f">${esc(label)}<span class="cf"><input type="color" class="cf-wheel" data-cf="${id}" value="${esc(shown.toLowerCase())}" title="Pick a colour" aria-label="${esc(label)}: pick a colour" style="${h ? "" : "opacity:.45"}"><input id="${id}" class="cf-hex" value="${esc(val || "")}" placeholder="${esc(ph)}" data-ph="${esc(ph)}" spellcheck="false"></span><span class="cf-bad small" id="${id}-bad" hidden>Use a hex code like ${esc(ph)}</span></label>`;
+}
+function syncColour(id) {
+  const box = $(id); if (!box) return; const w = document.querySelector(`[data-cf="${id}"]`); const bad = $(id + "-bad");
+  const h = normHex(box.value), empty = !box.value.trim();
+  if (w) { w.value = (h || box.dataset.ph).toLowerCase(); w.style.opacity = h ? "" : ".45"; }
+  if (bad) bad.hidden = empty || !!h;
+}
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches && t.matches(".cf-wheel")) { const box = $(t.dataset.cf); if (box) { box.value = t.value.toUpperCase(); syncColour(t.dataset.cf); } }
+  else if (t.matches && t.matches(".cf-hex")) syncColour(t.id);
+});
+
 function overview(needs) {
   const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
     .sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : 1);
   const live = searches.filter((s) => s.status === "live");
-  return `<div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
-      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
-    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
-      <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
-  </div>
-  <section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
+  return `<section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
     ${live.length ? `<div class="ls-list">${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id); const st = s.stage || 0;
       return `<div class="ls-row">
         ${mono(cl, 42)}
@@ -151,7 +165,13 @@ function overview(needs) {
         <div class="ls-f"><span>Client last in</span><b${v && days(v.seen_at) >= 7 ? ' class="late"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</b></div>
         <div class="ls-f"><span>Last update</span><b>${u ? ago(u.sent_at) : "None sent"}</b></div>
         <div class="ls-go"><a class="b sm" href="${roomUrl(s.id, "room")}">Open</a><a class="b sm" href="${ROOT}role/?id=${esc(s.id)}&preview=1">View as client</a></div>
-      </div>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>`;
+      </div>`; }).join("")}</div>` : `<p class="muted small">No live searches.</p>`}</section>
+  <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <section class="card need"><div class="hd"><h2>Needs you</h2><span class="small muted">${needs.length}</span></div>
+      <div>${needs.map((n) => `<a class="dash-need" href="${n.href}"><i class="dash-dot ${n.dot}"></i><div style="min-width:0"><div class="dash-nt">${n.html}</div><div class="small muted dash-ns">${n.sub}</div></div><span class="dash-cta">${esc(n.cta)} →</span></a>`).join("") || `<p class="muted small">All clear.</p>`}</div></section>
+    <section class="card"><div class="hd"><h2>Waiting on clients</h2><span class="small muted">${waitingOn.length}</span></div>
+      <div>${waitingOn.map((a) => { const cl = clientOf(a.search_id); return Y.actionRow({ isStaff: true, preview: false, client: { name: cl.name }, user: c.user }, Object.assign({}, a, { owner: [cl.name, a.owner].filter(Boolean).join(" · ") }), { hideWho: true }); }).join("") || `<p class="muted small">Nothing outstanding.</p>`}</div></section>
+  </div>`;
 }
 
 function board(needs) {
@@ -258,7 +278,7 @@ function drawer(clientId, tab) {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="edit" data-template="${esc(s.id)}">Fill from the template</button><span class="small muted">${s.pages && Object.keys(s.pages).length ? "Has content. Filling replaces it." : "Empty: fill it to start."}</span></div></div>`).join("") || `<p class="muted">No searches yet. Clients can request one from their page.</p>`;
   } else {
     body = `<div style="display:flex;gap:12px;align-items:center"><button type="button" class="b" data-logo>${cl.logo_path ? "Replace logo" : "Upload logo"}</button><span class="small muted">White or light version, PNG or SVG on a transparent background. It sits on the brand colour.</span></div>
-      <div class="g3"><label class="f">Main colour<input id="br-p" value="${esc(cl.brand_primary || "")}" placeholder="#0F4A5E"></label><label class="f">Accent colour<input id="br-a" value="${esc(cl.brand_accent || "")}" placeholder="#DB6F2A"></label><label class="f">Background<input id="br-b" value="${esc(cl.brand_bg || "")}" placeholder="#F7F5F0"></label></div>
+      <div class="g3">${colourField("br-p", "Main colour", cl.brand_primary, "#0F4A5E")}${colourField("br-a", "Accent colour", cl.brand_accent, "#DB6F2A")}${colourField("br-b", "Background", cl.brand_bg, "#F7F5F0")}</div>
       <div style="display:flex;gap:10px;align-items:center"><span class="small muted">Background presets</span>${BG.map(([h, l]) => `<button type="button" data-bg="${h}" title="${l}" aria-label="${l}" style="width:32px;height:32px;border-radius:50%;cursor:pointer;background:${h};border:2px solid ${cl.brand_bg === h ? "#0F4A5E" : "#C9D6DB"}"></button>`).join("")}</div>
       <label class="f">Owner or backer<input id="br-o" value="${esc(cl.owner_name || "")}"></label><label class="f">Offices<input id="br-off" value="${esc(cl.offices || "")}"></label>
       <button type="button" class="b pri" data-savebrand style="justify-self:start">Save</button><p class="small muted">Colours are checked for readability on every page automatically.</p>`;
@@ -326,10 +346,10 @@ function drawer(clientId, tab) {
         await load();
       } catch (err) { st("Could not fill: " + (err.message || err)); }
     }
-    if (b.dataset.bg) { $("br-b").value = b.dataset.bg; }
+    if (b.dataset.bg) { $("br-b").value = b.dataset.bg; syncColour("br-b"); }
     if (b.hasAttribute("data-logo")) { const f = await Y.pickFile("image/png,image/svg+xml,image/jpeg"); if (!f) return; const path = `${cl.id}/logo-${Date.now()}-${f.name.replace(/[^A-Za-z0-9._-]+/g, "-")}`; const { error } = await sb.storage.from("client-files").upload(path, f); if (error) return st("Upload failed: " + error.message); if (await run(sb.from("clients").update({ logo_path: path }).eq("id", cl.id), "Logo saved")) { await load(); } }
     if (b.hasAttribute("data-savebrand")) {
-      const hex = (v) => (v = v.trim()) === "" ? null : /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : undefined;
+      const hex = (v) => (v = v.trim()) === "" ? null : normHex(v) || undefined;
       const bp = hex($("br-p").value), ba = hex($("br-a").value), bb = hex($("br-b").value);
       if ([bp, ba, bb].includes(undefined)) return st("Colours need to look like #0F4A5E.");
       if (await run(sb.from("clients").update({ brand_primary: bp, brand_accent: ba, brand_bg: bb, owner_name: $("br-o").value.trim() || null, offices: $("br-off").value.trim() || null }).eq("id", cl.id))) { await load(); draw(); }
