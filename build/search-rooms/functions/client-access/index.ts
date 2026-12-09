@@ -37,7 +37,13 @@ function names(list: string[]) {
   return list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0] || "";
 }
 
-function welcomeHtml(first: string, company: string, searches: string[], email: string, from: string) {
+// Company admins see more than the hiring team: say so in their welcome
+function adminNote(company: string) {
+  const co = company || "your company";
+  return `As the company admin for ${co}, you can see some things the rest of the hiring team cannot: our agreement, with the fees and invoices, and any actions marked (admin), such as raising the purchase order. You will also see every search we run for ${co}.`;
+}
+
+function welcomeHtml(first: string, company: string, searches: string[], email: string, from: string, isAdmin = false) {
   const p = (html: string, extra = "") => `<p style="margin:0 0 14px;font-size:14px;line-height:1.6${extra}">${html}</p>`;
   const what = searches.length ? `your search room for the ${esc(names(searches))} search` : `your search room`;
   return `<!doctype html><html><body style="margin:0;background:#F5F0DC;font-family:Poppins,Helvetica,Arial,sans-serif;color:#1C2E38">
@@ -48,6 +54,7 @@ function welcomeHtml(first: string, company: string, searches: string[], email: 
       <p style="margin:0 0 18px;font-size:13px;color:#4F6670">${esc(company)}</p>
       ${p(`Hi ${esc(first)},`)}
       ${p(`You now have access to ${what} with Sonder &amp; Metric. It is where you will find the brief, the plan and, as the search moves on, the shortlist.`)}
+      ${isAdmin ? p(esc(adminNote(company))) : ""}
       ${p(`To sign in, enter <b>${esc(email)}</b> on the sign-in page. We email you a six-digit code each time, so there is no password to remember.`)}
       <p style="margin:20px 0 18px"><a href="${SITE}" style="display:inline-block;background:#DB6F2A;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 18px;border-radius:8px">Log in to your search room</a></p>
       ${p(`Any questions, just reply to this email.`)}
@@ -56,9 +63,10 @@ function welcomeHtml(first: string, company: string, searches: string[], email: 
   </div></body></html>`;
 }
 
-function welcomeText(first: string, searches: string[], email: string, from: string) {
+function welcomeText(first: string, searches: string[], email: string, from: string, company = "", isAdmin = false) {
   const what = searches.length ? `your search room for the ${names(searches)} search` : "your search room";
   return [`Hi ${first},`, `You now have access to ${what} with Sonder & Metric. It is where you will find the brief, the plan and, as the search moves on, the shortlist.`,
+    ...(isAdmin ? [adminNote(company)] : []),
     `To sign in, enter ${email} at ${SITE}. We email you a six-digit code each time, so there is no password to remember.`, "Any questions, just reply to this email.", from].join("\n\n");
 }
 
@@ -131,7 +139,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: FROM, to: [email], reply_to: REPLY_TO, subject: "Your search room with Sonder & Metric",
-          html: welcomeHtml(first, cl?.name || "", searches, email, from), text: welcomeText(first, searches, email, from) }),
+          html: welcomeHtml(first, cl?.name || "", searches, email, from, x.role === "admin"), text: welcomeText(first, searches, email, from, cl?.name || "", x.role === "admin") }),
       });
       if (!r.ok) { console.error("client-access welcome", r.status, await r.text()); return fail("The welcome email could not be sent.", 502); }
       const at = new Date().toISOString();
