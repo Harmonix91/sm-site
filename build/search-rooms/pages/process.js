@@ -31,7 +31,8 @@ function interviewsCard(P) {
 
 async function draw() {
   const P = c.pages.process || {};
-  const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
+  const { data: actsAll } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
+  const acts = Y.visibleActs(c, actsAll);
   const weeks = P.weeks || [];
   const cur = P.current_week == null ? -1 : P.current_week;
   const quiet = new Set(P.quiet_weeks || []);

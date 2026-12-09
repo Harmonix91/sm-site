@@ -31,7 +31,7 @@ async function draw() {
     sb.from("decisions").select("candidate_id, user_id, decision").eq("search_id", sid),
     sb.from("search_actions").select("*").eq("search_id", sid).order("sort")
   ]);
-  actsCache = acts || [];
+  actsCache = Y.visibleActs(c, acts);
   const seen = seenRow ? new Date(seenRow.seen_at) : null;
   const ids = await Y.staffIds();
   const candName = Object.fromEntries((cands || []).map((x) => [x.id, x.full_name]));
@@ -88,7 +88,7 @@ async function draw() {
 
   main.innerHTML = `${Y.exampleBanner(c, "room")}
   ${Y.hero(c, { page: "room", kick: `${esc((c.client && c.client.name) || "")}${c.client && c.client.name ? " · " : ""}Search room`, title: c.search.title, body: stages, acts: Y.editBtn(c, "room", "Edit tiles") + Y.editBtn(c, "access", "Pages the client can open") + (c.canEdit ? `<a class="b" href="${esc(ROOT + "role/?id=" + c.search.id + "&preview=1")}">View as the client</a>` : "") + (c.canEdit ? `<button type="button" class="b confirm" data-update>Update ${esc((c.client && c.client.name) || "the client")}</button>` : "") })}
-  ${(() => { const mine = (acts || []).filter((a) => a.side === "client" && a.status !== "Done"); if (!mine.length) return ""; const clientName = (c.client && c.client.name) || "you";
+  ${(() => { const mine = actsCache.filter((a) => a.side === "client" && a.status !== "Done"); if (!mine.length) return ""; const clientName = (c.client && c.client.name) || "you";
     return `<section class="card need"><div class="hd"><h2>${c.isStaff && !c.preview ? "Waiting on " + esc(clientName) : "Needed from you"}</h2><a class="small" style="font-weight:600;color:var(--brand-ink)" href="${esc(Y.searchUrl(c, "process"))}">All actions →</a></div><div>${mine.map((a) => Y.actionRow(c, a, { hideWho: true })).join("")}</div></section>`; })()}
   ${seen && news.length ? `<section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
     <div style="font-size:15px;font-weight:600">What’s new</div>

@@ -40,8 +40,12 @@
     // Admin's "View as client" arrives with ?preview=1 and "Open" with ?preview=0; the choice lasts for the browser tab.
     // Admin itself is always your own view, so going back there ends a preview.
     if (staffRow && (qs("preview") === "0" || /\/search-rooms\/admin\/?$/.test(location.pathname))) sessionStorage.setItem(PREVIEW_KEY, "0");
-    if (staffRow && qs("preview") === "1") sessionStorage.setItem(PREVIEW_KEY, "1");
-    c.preview = c.isStaff && sessionStorage.getItem(PREVIEW_KEY) === "1";
+    if (staffRow && (qs("preview") === "1" || qs("preview") === "admin")) sessionStorage.setItem(PREVIEW_KEY, "1");
+    if (staffRow && qs("preview") === "hiring") sessionStorage.setItem(PREVIEW_KEY, "hiring");
+    // A preview is either as a company admin ("1") or as a hiring-team member ("hiring")
+    const pvMode = sessionStorage.getItem(PREVIEW_KEY);
+    c.preview = c.isStaff && (pvMode === "1" || pvMode === "hiring");
+    c.previewAs = pvMode === "hiring" ? "hiring" : "admin";
     c.canEdit = c.isStaff && !c.preview;
     if (opts.search) {
       const id = qs("id");
@@ -50,7 +54,7 @@
       if (error || !search) { c.error = "This search could not be found, or you do not have access to it."; return c; }
       c.search = search; c.client = search.clients; c.pages = search.pages || {};
       const mine = c.contacts.find((x) => x.client_id === search.client_id);
-      c.isAdmin = c.isStaff || (mine && mine.role === "admin");
+      c.isAdmin = c.isStaff ? !(c.preview && c.previewAs === "hiring") : !!(mine && mine.role === "admin");
       c.contact = mine || null;
       // Staff see the template as example content wherever a section has not been written yet
       if (c.isStaff) {
@@ -102,7 +106,7 @@
       <button type="button" id="outbtn">Sign out</button></div></div>`;
     const bar = document.createElement("header");
     bar.className = "bar";
-    bar.innerHTML = `<div class="in">${back}${mono}<div class="crumb">${o.crumb || ""}</div>${c.preview ? '<button type="button" class="chip acc pv-stop" id="pvstop" title="Back to your own view">Previewing as a client · Stop</button>' : ""}${o.actions || ""}${menu}</div>`;
+    bar.innerHTML = `<div class="in">${back}${mono}<div class="crumb">${o.crumb || ""}</div>${c.preview ? `<span class="pv-bar"><span class="pv-l">View as</span><button type="button" class="pv-o${c.previewAs === "admin" ? " on" : ""}" data-pv="1" title="What a company admin sees: every page, including the agreement and admin-only actions">Admin</button><button type="button" class="pv-o${c.previewAs === "hiring" ? " on" : ""}" data-pv="hiring" title="What a hiring-team member sees: no agreement, no admin-only actions">Hiring team</button><button type="button" class="pv-o pv-x" id="pvstop" title="Stop previewing: back to your own view" aria-label="Stop previewing">✕</button></span>` : ""}${o.actions || ""}${menu}</div>`;
     document.body.prepend(bar);
     const mb = $("mebtn"), mm = $("memenu");
     mb.addEventListener("click", () => { const open = mm.hidden; mm.hidden = !open; mb.setAttribute("aria-expanded", String(open)); });
@@ -110,6 +114,7 @@
     $("outbtn").addEventListener("click", signOut);
     const pv = $("pvbtn");
     if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); location.reload(); });
+    bar.querySelectorAll("[data-pv]").forEach((b) => b.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, b.dataset.pv); location.reload(); }));
     const ps = $("pvstop");
     if (ps) ps.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, "0"); location.reload(); });
   }
@@ -374,6 +379,8 @@
     if (a.side !== "client") return false;
     return a.status !== "Done" || a.done_by === c.user.id;
   }
+  // Admin-only actions are hidden from hiring-team logins by the database; previews hide them the same way
+  function visibleActs(c, acts) { return (acts || []).filter((a) => !a.admin_only || !(c.preview && c.previewAs === "hiring")); }
   function actionRow(c, a, o) {
     o = o || {};
     const done = a.status === "Done";
@@ -395,5 +402,5 @@
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick };
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick, visibleActs };
 })();

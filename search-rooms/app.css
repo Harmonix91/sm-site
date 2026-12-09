@@ -466,3 +466,10 @@ body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.
 .cf-hex{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
 .cf-bad{color:#B4441B;font-weight:500}
 .act-admin{margin-left:4px;font-size:.9em;font-weight:600;color:#9C4513}
+
+/* Preview switch: company admin or hiring team */
+.pv-bar{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--tint,#EEF2F5);font-size:12px}
+.pv-l{padding:0 4px 0 8px;white-space:nowrap;color:var(--mut);font-weight:500}
+.pv-o{border:0;background:none;font:inherit;font-weight:600;padding:5px 10px;white-space:nowrap;border-radius:999px;cursor:pointer;color:var(--soft)}
+.pv-o.on{background:var(--accent);color:var(--on-accent,#fff)}
+.pv-x{color:var(--mut);font-weight:500}.pv-x:hover{color:var(--ink)}
