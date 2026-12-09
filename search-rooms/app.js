@@ -113,10 +113,12 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".me")) { mm.hidden = true; mb.setAttribute("aria-expanded", "false"); } });
     $("outbtn").addEventListener("click", signOut);
     const pv = $("pvbtn");
-    if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); location.reload(); });
-    bar.querySelectorAll("[data-pv]").forEach((b) => b.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, b.dataset.pv); location.reload(); }));
+    if (pv) pv.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, c.preview ? "0" : "1"); reloadClean(); });
+    // Reload without ?preview= so the address does not override the choice just made
+    const reloadClean = () => { const u = new URL(location.href); u.searchParams.delete("preview"); location.replace(u.toString()); };
+    bar.querySelectorAll("[data-pv]").forEach((b) => b.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, b.dataset.pv); reloadClean(); }));
     const ps = $("pvstop");
-    if (ps) ps.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, "0"); location.reload(); });
+    if (ps) ps.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, "0"); reloadClean(); });
   }
 
   // Page tabs across the top bar: one click to any page, the current one underlined.
