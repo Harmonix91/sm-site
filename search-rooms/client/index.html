@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612081509">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612091122">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612081509"></script>
-<script src="/search-rooms/app.js?v=202612081509"></script>
+<script src="/search-rooms/portal.js?v=202612091122"></script>
+<script src="/search-rooms/app.js?v=202612091122"></script>
 <script>
 (async () => {
 const { sb, esc, $, qs, fmtDate, applyBrand, logoUrl, ROOT } = window.YS;
@@ -42,8 +42,8 @@ const me = c.contacts.find((x) => x.client_id === client.id);
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
 const live = S.filter((s) => s.status === "live"), req = S.filter((s) => s.status === "requested"), closed = S.filter((s) => s.status === "closed");
 // Open actions for the client, per search, so each tile can say what is waiting on them
-const { data: acts } = live.length ? await sb.from("search_actions").select("search_id, side, status").in("search_id", live.map((s) => s.id)) : { data: [] };
-const need = {}; (acts || []).forEach((a) => { if (a.side === "client" && a.status !== "Done") need[a.search_id] = (need[a.search_id] || 0) + 1; });
+const { data: acts } = live.length ? await sb.from("search_actions").select("search_id, side, status, admin_only").in("search_id", live.map((s) => s.id)) : { data: [] };
+const need = {}; Y.visibleActs(c, acts).forEach((a) => { if (a.side === "client" && a.status !== "Done") need[a.search_id] = (need[a.search_id] || 0) + 1; });
 const imgOf = (s) => ((((s.pages || {}).room || {}).tiles || {}).room || {}).image || Y.DEFAULT_IMG.room;
 const stageBar = (s) => `<div class="cl-stg">${STG.map((t, i) => `<div class="${i < s.stage ? "done" : i === s.stage ? "on" : ""}">${i === s.stage ? "Now · " : ""}${t}</div>`).join("")}</div>`;
 const needChip = (s) => need[s.id] ? `<span class="cl-need">${need[s.id]} needed from you</span>` : "";

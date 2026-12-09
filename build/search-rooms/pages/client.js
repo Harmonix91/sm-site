@@ -24,8 +24,8 @@ const me = c.contacts.find((x) => x.client_id === client.id);
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
 const live = S.filter((s) => s.status === "live"), req = S.filter((s) => s.status === "requested"), closed = S.filter((s) => s.status === "closed");
 // Open actions for the client, per search, so each tile can say what is waiting on them
-const { data: acts } = live.length ? await sb.from("search_actions").select("search_id, side, status").in("search_id", live.map((s) => s.id)) : { data: [] };
-const need = {}; (acts || []).forEach((a) => { if (a.side === "client" && a.status !== "Done") need[a.search_id] = (need[a.search_id] || 0) + 1; });
+const { data: acts } = live.length ? await sb.from("search_actions").select("search_id, side, status, admin_only").in("search_id", live.map((s) => s.id)) : { data: [] };
+const need = {}; Y.visibleActs(c, acts).forEach((a) => { if (a.side === "client" && a.status !== "Done") need[a.search_id] = (need[a.search_id] || 0) + 1; });
 const imgOf = (s) => ((((s.pages || {}).room || {}).tiles || {}).room || {}).image || Y.DEFAULT_IMG.room;
 const stageBar = (s) => `<div class="cl-stg">${STG.map((t, i) => `<div class="${i < s.stage ? "done" : i === s.stage ? "on" : ""}">${i === s.stage ? "Now · " : ""}${t}</div>`).join("")}</div>`;
 const needChip = (s) => need[s.id] ? `<span class="cl-need">${need[s.id]} needed from you</span>` : "";

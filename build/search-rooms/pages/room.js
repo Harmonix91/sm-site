@@ -31,7 +31,7 @@ async function draw() {
     sb.from("decisions").select("candidate_id, user_id, decision").eq("search_id", sid),
     sb.from("search_actions").select("*").eq("search_id", sid).order("sort")
   ]);
-  actsCache = acts || [];
+  actsCache = Y.visibleActs(c, acts);
   const seen = seenRow ? new Date(seenRow.seen_at) : null;
   const ids = await Y.staffIds();
   const candName = Object.fromEntries((cands || []).map((x) => [x.id, x.full_name]));
@@ -72,7 +72,7 @@ async function draw() {
 
   const agreement = c.isAdmin && Y.pageOpen(c, "agreement") ? `<a class="tile" href="${esc(Y.searchUrl(c, "agreement"))}" style="flex-direction:row;align-items:center;gap:16px;padding:16px 20px">
     <span style="width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,#fff);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;flex:none">${Y.ICON.lock}</span>
-    <span style="flex:1;min-width:0"><b style="font-size:16px">Our agreement</b></span>
+    <span style="flex:1;min-width:0"><b style="font-size:16px">Our agreement</b> <span style="font-size:13px;font-weight:400;color:var(--mut)">(visible to company admins only)</span></span>
     <span style="font-size:12.5px;font-weight:600;color:var(--brand-ink)">View →</span></a>` : "";
 
   const inbox = (comments || []).slice(0, 8).map((m) => {
@@ -88,7 +88,7 @@ async function draw() {
 
   main.innerHTML = `${Y.exampleBanner(c, "room")}
   ${Y.hero(c, { page: "room", kick: `${esc((c.client && c.client.name) || "")}${c.client && c.client.name ? " · " : ""}Search room`, title: c.search.title, body: stages, acts: Y.editBtn(c, "room", "Edit tiles") + Y.editBtn(c, "access", "Pages the client can open") + (c.canEdit ? `<a class="b" href="${esc(ROOT + "role/?id=" + c.search.id + "&preview=1")}">View as the client</a>` : "") + (c.canEdit ? `<button type="button" class="b confirm" data-update>Update ${esc((c.client && c.client.name) || "the client")}</button>` : "") })}
-  ${(() => { const mine = (acts || []).filter((a) => a.side === "client" && a.status !== "Done"); if (!mine.length) return ""; const clientName = (c.client && c.client.name) || "you";
+  ${(() => { const mine = actsCache.filter((a) => a.side === "client" && a.status !== "Done"); if (!mine.length) return ""; const clientName = (c.client && c.client.name) || "you";
     return `<section class="card need"><div class="hd"><h2>${c.isStaff && !c.preview ? "Waiting on " + esc(clientName) : "Needed from you"}</h2><a class="small" style="font-weight:600;color:var(--brand-ink)" href="${esc(Y.searchUrl(c, "process"))}">All actions →</a></div><div>${mine.map((a) => Y.actionRow(c, a, { hideWho: true })).join("")}</div></section>`; })()}
   ${seen && news.length ? `<section class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 20px">
     <div style="font-size:15px;font-weight:600">What’s new</div>
@@ -126,15 +126,15 @@ main.addEventListener("click", async (e) => {
 const PAGE_NAMES = { brief: "The Brief", process: "The Process", candidate: "Candidate Attraction", market: "Market Intelligence", shortlist: "Shortlist", interviews: "Client Interviews" };
 async function snapshotNow() {
   const [{ data: acts }, { data: cands }] = await Promise.all([
-    sb.from("search_actions").select("id, action, side, owner, status, due_on").eq("search_id", c.search.id),
+    sb.from("search_actions").select("id, action, side, owner, status, due_on, admin_only").eq("search_id", c.search.id),
     sb.from("search_candidates").select("id, full_name").eq("search_id", c.search.id)
   ]);
   const pa = c.search.page_access || {};
   return {
     stage: c.search.stage || 0,
     pages: Object.keys(PAGE_NAMES).filter((k) => pa[k]),
-    done: (acts || []).filter((a) => a.status === "Done").map((a) => a.id),
-    client_open: (acts || []).filter((a) => a.side === "client" && a.status !== "Done").map((a) => a.id),
+    done: (acts || []).filter((a) => a.status === "Done" && !a.admin_only).map((a) => a.id),
+    client_open: (acts || []).filter((a) => a.side === "client" && a.status !== "Done" && !a.admin_only).map((a) => a.id),
     cands: (cands || []).map((x) => x.id),
     _acts: acts || [], _cands: cands || []
   };
