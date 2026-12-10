@@ -16,7 +16,9 @@ const STG = [
 ];
 const RANK = Object.fromEntries(STG.map((s, i) => [s[0], i]));
 const SAMPLE = { R: "recommended", P: "presented", E: "assessed", S: "spoken", A: "approached", M: "mapped" };
-const FIT = { top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
+const FIT = { strong: ["Strong fit", "acc"], call: ["Worth a call", "brand"], step: ["Step-up", ""], adj: ["Adjacent", ""], notfit: ["Not a fit", ""], top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
+const FITC = { strong: "var(--accent)", top: "var(--accent)", call: "var(--brand)", rel: "var(--brand)", step: "color-mix(in srgb,var(--brand) 45%,#fff)", pos: "color-mix(in srgb,var(--brand) 45%,#fff)", adj: "#C9D6DB", notfit: "#E6ECEE", sen: "#E6ECEE", far: "#E6ECEE", no: "#E6ECEE" };
+const FITO = ["strong", "call", "step", "adj", "notfit"];
 let pop = new URLSearchParams(location.search).get("tab") || "", fit = "all", q = "";
 let people = [], salaries = [], exampleDots = false;
 
@@ -31,7 +33,7 @@ async function load() {
 function groups() {
   const M = c.pages.market || {};
   const moved = people.some((x) => x.stage && x.stage !== "mapped");
-  exampleDots = !!(c.canEdit && people.length && !moved && (M.sectors || []).length);
+  exampleDots = !!(c.canEdit && people.length && !moved && !M.map && (M.sectors || []).length);
   if (people.length && !exampleDots) {
     const by = {};
     people.forEach((x) => { const g = x.area || "Other"; (by[g] = by[g] || {}); const co = x.company || "Unknown"; (by[g][co] = by[g][co] || []).push(x.stage || "mapped"); });
@@ -50,6 +52,87 @@ const legend = (n) => `<div style="display:flex;gap:16px;flex-wrap:wrap;font-siz
 // Section heading: a small label with a one-line takeaway, or just a heading when there is no takeaway yet
 const head = (label, take, edit, open) => `<div class="hd" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;flex:1">${take ? `<div class="small muted" style="font-weight:500">${esc(label)}</div><div style="font-size:19px;font-weight:600;line-height:1.35;margin-top:2px">${esc(take)}</div>` : `<h2>${esc(label)}</h2>`}</div><span style="display:flex;gap:6px;align-items:center;flex:none">${edit || ""}${open ? `<button type="button" class="b" data-pop="${open[0]}">${esc(open[1])} →</button>` : ""}</span></div>`;
 
+
+// Mapping stage: before conversations start, show the shape of the market rather than a pipeline
+const fitKey = (f) => ({ top: "strong", rel: "call", pos: "step", sen: "notfit", far: "notfit", no: "notfit" })[f] || f || "adj";
+const fitBar = (n, total, h) => `<div style="display:flex;height:${h}px;border-radius:${h / 2}px;overflow:hidden;background:#EEF2F3">${FITO.map((k) => n[k] ? `<span title="${esc(FIT[k][0])}: ${n[k]}" style="width:${(n[k] / total * 100).toFixed(2)}%;background:${FITC[k]}"></span>` : "").join("")}</div>`;
+const fitLegend = (n) => `<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)">${FITO.filter((k) => n[k]).map((k) => `<span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${FITC[k]};${k === "notfit" ? "border:1px solid #C9D6DB;" : ""}margin-right:6px;vertical-align:-1px"></i>${esc(FIT[k][0])} ${n[k]}</span>`).join("")}</div>`;
+function funnel(steps) {
+  const top = Math.max(1, ...steps.map((x) => +x.n || 0));
+  return `<div class="mm-fun">${steps.map((x, i) => { const last = i === steps.length - 1; const w = Math.max(14, Math.sqrt((+x.n || 0) / top) * 100); return `<div class="mm-step"><div class="mm-n${last ? " acc" : ""}">${esc(x.n)}</div><div class="mm-k">${esc(x.k)}</div><div class="mm-bar"><span style="width:${w.toFixed(1)}%;background:${last ? "var(--accent)" : `color-mix(in srgb,var(--brand) ${100 - i * 14}%,#fff)`}"></span></div>${x.d ? `<div class="mm-d">${esc(x.d)}</div>` : ""}</div>`; }).join("")}</div>`;
+}
+function rings(o) {
+  // One office: inner disc = within an hour, outer ring = 60 to 80 minutes. Disc area scales with headcount.
+  const R = 78, tot = Math.max(1, (o.in || 0) + (o.border || 0)), inR = Math.max(30, Math.min(R - 20, R * Math.sqrt((o.in || 0) / tot)));
+  return `<div class="mm-office"><svg viewBox="0 0 190 190" width="100%" style="max-width:200px" role="img" aria-label="${esc(o.name)}: ${esc(o.in)} within an hour, ${esc(o.border)} at 60 to 80 minutes">
+    <circle cx="95" cy="95" r="${R + 10}" fill="none" stroke="#E3EAEC" stroke-dasharray="3 5"/>
+    <circle cx="95" cy="95" r="${R}" fill="color-mix(in srgb,var(--brand) 13%,#fff)"/>
+    <circle cx="95" cy="95" r="${inR.toFixed(1)}" fill="var(--brand)"/>
+    <text x="95" y="98" text-anchor="middle" font-family="Poppins,sans-serif" font-size="26" font-weight="600" fill="#fff">${esc(o.in)}</text>
+    <text x="95" y="114" text-anchor="middle" font-family="Poppins,sans-serif" font-size="9.5" fill="#fff" opacity=".85">within an hour</text>
+    <text x="95" y="${(95 + inR + (R - inR) / 2 + 5).toFixed(1)}" text-anchor="middle" font-family="Poppins,sans-serif" font-size="13" font-weight="600" fill="var(--brand-ink)">+${esc(o.border)}</text>
+    <circle cx="95" cy="${(95 - R).toFixed(1)}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/></svg>
+    <div><b style="font-size:15px">${esc(o.name)}</b><div class="small muted">${esc(o.note || "")}</div></div></div>`;
+}
+function mapView(M, G) {
+  const A = M.map || {};
+  const fitAll = {}; people.forEach((p) => { const k = fitKey(p.fit); fitAll[k] = (fitAll[k] || 0) + 1; });
+  const bySec = {}; people.forEach((p) => { const g = p.area || "Other"; (bySec[g] = bySec[g] || {}); const k = fitKey(p.fit); bySec[g][k] = (bySec[g][k] || 0) + 1; });
+  const secs = Object.entries(bySec).map(([k, n]) => [k, n, Object.values(n).reduce((a, b) => a + b, 0)]).sort((a, b) => b[2] - a[2]);
+  const max = Math.max(1, ...secs.map((x) => x[2]));
+  const reg = A.regions || {};
+  return `
+  <section class="card mm-hero">${head("The search so far", M.headline || A.take, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length} people`])}
+    ${funnel(A.funnel || [])}</section>
+  <div class="cols" style="align-items:stretch">
+    <section class="card">${head("Where the talent sits", A.where_title, Y.commentBtn("Where the talent sits"))}
+      <div class="mm-offices">${(reg.offices || []).map(rings).join("")}</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)"><span><i class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Within an hour</span><span><i class="dot" style="width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--brand) 14%,#fff);border:1px solid var(--line2);margin-right:6px;vertical-align:-1px"></i>60 to 80 minutes</span>${reg.check ? `<span>${esc(reg.check)} to confirm</span>` : ""}${reg.out ? `<span>${esc(reg.out)} further away, set aside</span>` : ""}</div>
+      ${reg.note ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(reg.note)}</p>` : ""}</section>
+    <section class="card">${head("Where we looked", M.where_take, Y.editBtn(c, "where") + Y.commentBtn("Where we looked"))}
+      <div style="display:grid;gap:4px">${secs.map(([name, n, t]) => `<div class="mm-row"><b style="font-size:13.5px">${esc(name)}</b><div style="width:${(t / max * 100).toFixed(1)}%">${fitBar(n, t, 14)}</div><span class="small muted" style="text-align:right">${t}</span></div>`).join("")}</div>
+      ${fitLegend(fitAll)}
+      ${M.origin ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin)}</p>` : ""}</section>
+  </div>
+  ${(A.tiers || []).length ? `<section class="card">${head("How we covered the market", A.tiers_title, Y.commentBtn("How we covered the market"))}
+    <div class="g3">${A.tiers.map((t, i) => `<div class="mm-tier${i === 0 ? " first" : ""}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15px">${esc(t.k)}</b><span class="small muted">${esc(t.cos)} companies</span></div><div class="small" style="color:var(--soft);line-height:1.5">${esc(t.d)}</div>
+      <div class="mm-tnums"><div><div class="mm-tn">${esc(t.found)}</div><div class="small muted">found</div></div><div><div class="mm-tn">${esc(t.reach)}</div><div class="small muted">in reach</div></div><div><div class="mm-tn acc">${esc(t.good)}</div><div class="small muted">good fits</div></div></div>
+      <div class="small muted" style="line-height:1.5">${esc((t.names || []).join(" · "))}</div></div>`).join("")}</div></section>` : ""}
+  ${(A.reads || []).length ? `<section class="card">${head("What the map tells us", A.reads_title, Y.commentBtn("What the map tells us"))}
+    <div class="g3">${A.reads.map((r, i) => `<div class="mm-read${i === 0 ? " first" : ""}"><b style="font-size:14px;line-height:1.35">${esc(r.t)}</b><p style="font-size:13px;line-height:1.55;color:var(--soft);margin:6px 0 0">${esc(r.d)}</p></div>`).join("")}</div></section>` : ""}`;
+}
+function advertCard(P) {
+  const ads = P.adverts || [];
+  const lo = P.scale_lo || 40, hi = P.scale_hi || 100, sp = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  const ticks = []; for (let v = lo; v <= hi; v += 10) ticks.push(v);
+  return `<section class="card">${head("What the market pays", P.take, Y.editBtn(c, "paytake") + Y.commentBtn("What the market pays"))}
+    <div style="position:relative;display:grid;gap:10px;padding-top:4px">
+      ${P.budget_lo ? `<div aria-hidden="true" style="position:absolute;top:0;bottom:20px;left:calc(170px + (100% - 254px) * ${sp(P.budget_lo) / 100});width:calc((100% - 254px) * ${(sp(P.budget_hi) - sp(P.budget_lo)) / 100});border:2px dashed var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,transparent)"></div>` : ""}
+      ${ads.map((a) => `<div style="display:grid;grid-template-columns:160px minmax(0,1fr) 84px;gap:10px;align-items:center;position:relative"><div style="min-width:0"><div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.employer)}</div><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.role)}</div></div><div style="position:relative;height:22px">${a.hi > a.lo ? `<span style="position:absolute;top:6px;height:10px;border-radius:5px;left:${sp(a.lo).toFixed(1)}%;width:${(sp(a.hi) - sp(a.lo)).toFixed(1)}%;background:${a.match ? "var(--brand)" : "color-mix(in srgb,var(--brand) 35%,#fff)"}"></span>` : `<span style="position:absolute;top:4px;width:14px;height:14px;border-radius:50%;left:calc(${sp(a.lo).toFixed(1)}% - 7px);background:${a.match ? "var(--brand)" : "color-mix(in srgb,var(--brand) 35%,#fff)"}"></span>`}</div><b style="text-align:right;font-size:12.5px;white-space:nowrap">${esc(a.label)}</b></div>`).join("")}
+      <div style="display:grid;grid-template-columns:160px minmax(0,1fr) 84px;gap:10px;font-size:11px;color:var(--mut)"><span></span><div style="display:flex;justify-content:space-between">${ticks.map((t) => `<span>£${t}k</span>`).join("")}</div><span></span></div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:11.5px;color:var(--soft);flex-wrap:wrap"><span><i class="dot" style="width:18px;height:8px;border-radius:4px;background:var(--brand);vertical-align:middle;margin-right:5px"></i>Manager level, Board facing</span><span><i class="dot" style="width:18px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--brand) 35%,#fff);vertical-align:middle;margin-right:5px"></i>Other levels</span>${P.budget_lo ? `<span><i class="dot" style="width:18px;height:10px;border-radius:3px;border:2px dashed var(--accent);vertical-align:middle;margin-right:5px"></i>Your budget £${esc(P.budget_lo)}k to £${esc(P.budget_hi)}k</span>` : ""}</div>
+    ${P.note ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(P.note)}</p>` : ""}</section>`;
+}
+const pending = (label, title, text) => `<section class="card mm-pend">${head(label, title, Y.commentBtn(label))}<div class="mm-pbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p style="margin:0;font-size:13px;line-height:1.6;color:var(--soft)">${esc(text)}</p></div></section>`;
+const MMCSS = `<style>
+.mm-fun{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:6px}
+.mm-step{display:grid;gap:4px;align-content:start;padding-right:14px;border-right:1px solid var(--line)}.mm-step:last-child{border-right:0}
+.mm-n{font-size:clamp(28px,3.4vw,44px);font-weight:600;line-height:1;color:var(--brand-ink);font-variant-numeric:tabular-nums}.mm-n.acc{color:var(--accent-ink)}
+.mm-k{font-size:13px;font-weight:600}.mm-d{font-size:11.5px;color:var(--mut);line-height:1.4}
+.mm-bar{height:8px;border-radius:4px;background:#EEF2F3;overflow:hidden;margin:6px 0 2px}.mm-bar span{display:block;height:100%;border-radius:4px}
+.mm-offices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.mm-office{display:grid;gap:8px;justify-items:center;text-align:center}
+.mm-row{display:grid;grid-template-columns:190px minmax(0,1fr) 34px;gap:16px;align-items:center;padding:7px 0}
+.mm-tier{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start;background:#fff}.mm-tier.first{border-color:color-mix(in srgb,var(--accent) 50%,#fff);background:color-mix(in srgb,var(--accent) 4%,#fff)}
+.mm-tnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mm-tn{font-size:24px;font-weight:600;color:var(--brand-ink);line-height:1.1}.mm-tn.acc{color:var(--accent-ink)}
+.mm-read{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}.mm-read.first{border-left:4px solid var(--accent)}
+.mm-pbox{display:flex;gap:14px;align-items:center;background:var(--tint);border:1px dashed var(--line2);border-radius:12px;padding:16px}
+@media(max-width:900px){.mm-fun{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-step{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}.mm-row{grid-template-columns:120px minmax(0,1fr) 30px;gap:10px}.mm-offices{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mm-hero .hd{flex-wrap:wrap!important}}
+@media print{.mm-fun{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>`;
+
 function draw() {
   const M = c.pages.market || {}, P = M.pay || {}, B = M.brand || {};
   const G = groups().map((g) => ({ ...g, st: g.cos.flatMap((x) => x.st) })).sort((a, b) => b.st.length - a.st.length);
@@ -65,6 +148,18 @@ function draw() {
   const pos = (v) => hi > lo ? Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)) : 0;
   const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
   const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
+  if (M.map && !people.some((x) => x.stage && x.stage !== "mapped")) {
+    const noReasons = !R.length, noBrand = !tot, noSurvey = !rows.length;
+    main.innerHTML = `${MMCSS}${Y.exampleBanner(c, "market")}
+  ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
+  ${mapView(M, G)}
+  ${noSurvey && (P.adverts || []).length ? advertCard(P) : ""}
+  <div class="cols" style="align-items:stretch">
+    ${noReasons ? pending("Why people said no", "", (M.map || {}).pending_reasons || "Fills in from our first conversations.") : `<section class="card">${head("Why people said no", M.reasons_title, Y.editBtn(c, "reasons"))}</section>`}
+    ${noBrand ? pending("What they think of " + c.client.name, "", (M.map || {}).pending_brand || "Fills in from our first conversations.") : ""}
+  </div>`;
+    return;
+  }
   main.innerHTML = `${Y.exampleBanner(c, "market")}
   ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
   ${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example figures. Set each person’s stage in “See all” and the page fills in with the real picture. Clients see the real picture.</div>` : ""}
@@ -111,11 +206,12 @@ function openPop(kind) {
 
 function mapTab() {
   const counts = { all: people.length }; Object.keys(FIT).forEach((k) => { counts[k] = people.filter((p) => p.fit === k).length; });
-  const rows = people.filter((p) => (fit === "all" || p.fit === fit) && (!q || (p.full_name + " " + p.company + " " + p.role_title).toLowerCase().includes(q)));
+  const fo = (p) => { const i = FITO.indexOf(fitKey(p.fit)); return i < 0 ? 9 : i; };
+  const rows = people.filter((p) => (fit === "all" || p.fit === fit) && (!q || (p.full_name + " " + p.company + " " + p.role_title).toLowerCase().includes(q))).sort((a, b) => fo(a) - fo(b) || String(a.company).localeCompare(String(b.company)));
   const btn = (k, l) => counts[k] || k === "all" ? `<button type="button" class="b ${fit === k ? "pri" : ""}" data-fit="${k}">${esc(l)} ${counts[k]}</button>` : "";
   return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${btn("all", "All")}${Object.entries(FIT).map(([k, [l]]) => btn(k, l)).join("")}<span style="flex:1"></span><label class="sr" for="mq">Search name or company</label><input id="mq" class="in-text" style="width:240px" placeholder="Search name or company" value="${esc(q)}"></div>
   <div style="border:1px solid var(--line2);border-radius:14px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;background:#F8FAFA">${["Name", "Current role", "Company", "Location", "Fit", "Stage"].map((h) => `<th style="padding:12px;border-bottom:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--brand-ink)">${h}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map((p) => { const f = FIT[p.fit] || ["", ""]; const s = STG[RANK[p.stage] || 0]; return `<tr><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;font-weight:600">${p.url ? `<a href="${esc(window.YS.safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.full_name)}</a>` : esc(p.full_name)}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.role_title || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.company || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.location || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${f[0] ? `<span class="chip ${f[1]}">${esc(f[0])}</span>` : ""}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${c.canEdit ? `<select data-stage="${esc(p.id)}" class="in-text" style="padding:4px 8px;width:auto">${STG.map(([k, l]) => `<option value="${k}" ${k === p.stage ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap"><i class="dot" style="width:10px;height:10px;${s[2]}"></i>${esc(s[1])}</span>`}</td></tr>`; }).join("") || `<tr><td colspan="6" style="padding:20px" class="muted">Nobody matches.</td></tr>`}</tbody></table></div>
+  <tbody>${rows.map((p) => { const f = FIT[p.fit] || ["", ""]; const s = STG[RANK[p.stage] || 0]; return `<tr><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;font-weight:600">${p.url ? `<a href="${esc(window.YS.safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.full_name)}</a>` : esc(p.full_name)}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.role_title || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.company || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.location || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${f[0] ? `<span class="chip ${f[1]}" ${p.fit_note ? `title="${esc(p.fit_note)}"` : ""}>${esc(f[0])}</span>` : ""}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${c.canEdit ? `<select data-stage="${esc(p.id)}" class="in-text" style="padding:4px 8px;width:auto">${STG.map(([k, l]) => `<option value="${k}" ${k === p.stage ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap"><i class="dot" style="width:10px;height:10px;${s[2]}"></i>${esc(s[1])}</span>`}</td></tr>`; }).join("") || `<tr><td colspan="6" style="padding:20px" class="muted">Nobody matches.</td></tr>`}</tbody></table></div>
   <p class="small muted">Showing ${rows.length} of ${people.length}.${c.canEdit ? " Stages save as you change them." : ""}</p>`;
 }
 
