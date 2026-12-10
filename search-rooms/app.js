@@ -57,13 +57,16 @@
       c.isAdmin = c.isStaff ? !(c.preview && c.previewAs === "hiring") : !!(mine && mine.role === "admin");
       c.contact = mine || null;
       // Staff see the template as example content wherever a section has not been written yet
-      if (c.isStaff) {
+      // Not in "View as client" (clients never get example content), so the preview shows exactly what they see
+      if (c.isStaff && !c.preview) {
         try {
           const T = await (await fetch(ROOT + "template.json", { cache: "no-store" })).json();
           const filled = [];
           const fill = (dst, src, path) => { Object.keys(src).forEach((k) => { const v = dst[k], tv = src[k]; const empty = v == null || v === "" || (Array.isArray(v) && !v.length); const tEmpty = tv == null || tv === "" || (Array.isArray(tv) && !tv.length); if (empty && !tEmpty) { dst[k] = clone(tv); filled.push(path + k); } else if (tv && typeof tv === "object" && !Array.isArray(tv) && typeof v === "object" && !Array.isArray(v)) fill(v, tv, path + k + "."); }); };
           const pg = clone(c.pages) || {};
-          fill(pg, T.pages || {}, "");
+          // A market page in mapping mode keeps its own "fills in from our first conversations" cards, so it gets no example content
+          const TP = Object.assign({}, T.pages || {}); if (pg.market && pg.market.map) delete TP.market;
+          fill(pg, TP, "");
           c.examplePaths = filled; c.pages = pg; c.search.pages = pg; c.template = T;
         } catch (e) { /* template unavailable: show what is saved */ }
       }
