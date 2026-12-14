@@ -138,7 +138,7 @@
     if (!c.search) return `<b>${esc(here || "")}</b>`;
     const roomTiles = ((c.pages || {}).room || {}).tiles || {};
     const ext = /^https?:\/\//.test((roomTiles.candidate || {}).url || "") ? roomTiles.candidate.url : "";
-    const built = { candidate: !!ext, interviews: false };
+    const built = { candidate: !!ext };
     const items = TABS.filter(([k]) => k !== "agreement" || c.isAdmin).map(([k, label, short]) => {
       const cur = label === here || (k === "room" && here === "Search room");
       if (k !== "room" && (!pageOpen(c, k) || built[k] === false)) return `<span class="ptab off" title="${esc(label)}: not open yet">${ICON.lock}${esc(short)}</span>`;
