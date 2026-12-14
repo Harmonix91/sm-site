@@ -1,0 +1,318 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chief Operating Officer · Tarnwell Energy (example) · Sonder &amp; Metric</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="An example Sonder & Metric candidate page. Tarnwell Energy, its people and this role are fictional.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D3B2E;--blue:#145C46;--teal:#1E7A5C;--green:#F2A83B;--mint:#E8F4EE;--ink:#14263A;--soft:#3B4E5E;--mut:#526474;--line:#DCE4EA;--paper:#F5F8F6;
+--sm:#0F4A5E;--sm-orange:#DB6F2A}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.6 Poppins,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.w{width:min(1200px,calc(100% - 48px));margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.mid{font-size:clamp(30px,3.4vw,44px)}
+section{padding:96px 0}
+.chap{display:flex;align-items:baseline;gap:14px;font-size:14px;font-weight:600;color:var(--teal);letter-spacing:.04em;text-transform:uppercase}
+.chap b{font-size:14px;color:var(--blue)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* Example notice */
+.example{background:#FFF6E6;color:#7A4A00;font-size:13px;text-align:center;padding:9px 16px;border-bottom:1px solid #F3DDB3}
+.example b{font-weight:600}
+
+/* Sonder & Metric frame */
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .w{height:72px;display:flex;align-items:center;justify-content:space-between}
+.sm-logo{font-weight:700;font-size:18px;color:var(--sm);text-decoration:none}
+.pill{border:1.5px solid var(--sm);border-radius:999px;padding:9px 20px;font-weight:600;font-size:14px;color:var(--sm);text-decoration:none}
+
+/* Hero */
+.hero{position:relative;height:min(680px,86vh);border-radius:24px;overflow:hidden;margin-top:24px;background:radial-gradient(120% 90% at 85% 100%,#1E7A5C 0%,#0D3B2E 55%,#082A20 100%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(90deg,transparent 20%,#000 70%)}
+.hero .in{position:absolute;inset:0;z-index:2;padding:clamp(28px,5vw,60px);display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.lines{display:grid;gap:4px;font-size:clamp(20px,2.2vw,28px);font-weight:500}
+.lines span{opacity:0;transform:translateY(12px);animation:up .7s ease forwards}
+.lines span:nth-child(1){animation-delay:.3s}.lines span:nth-child(2){animation-delay:1s}.lines span:nth-child(3){animation-delay:1.7s;color:var(--green)}
+.hero h1{font-size:clamp(38px,5vw,66px);max-width:640px;opacity:0;animation:up .9s ease 2.5s forwards}
+.hero-loc{margin-top:14px;font-size:clamp(17px,1.6vw,21px);font-weight:600;opacity:0;animation:up .9s ease 2.9s forwards}
+.hero .meta{position:absolute;top:clamp(28px,5vw,56px);right:clamp(28px,5vw,60px);z-index:2;color:#fff;text-align:right;font-size:15px;opacity:.92}
+.hero .meta svg{height:46px;width:auto;display:block;margin:0 0 14px auto}
+@keyframes up{to{opacity:1;transform:none}}
+.cells{position:absolute;right:clamp(30px,5vw,70px);bottom:clamp(36px,5vw,60px);z-index:1;display:flex;gap:16px;align-items:flex-end;pointer-events:none}
+.cells i{display:block;width:clamp(34px,3.6vw,52px);border-radius:10px;border:2px solid rgba(242,168,59,.55);position:relative;overflow:hidden;opacity:0;animation:cellin 1s ease forwards}
+.cells i::after{content:"";position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(242,168,59,.75),rgba(242,168,59,.25));height:0;animation:fill 2.4s ease forwards}
+.cells i:nth-child(1){height:150px;animation-delay:.4s}.cells i:nth-child(1)::after{--h:55%;animation-delay:1s}
+.cells i:nth-child(2){height:220px;animation-delay:.6s}.cells i:nth-child(2)::after{--h:80%;animation-delay:1.2s}
+.cells i:nth-child(3){height:290px;animation-delay:.8s}.cells i:nth-child(3)::after{--h:68%;animation-delay:1.4s}
+.cells i:nth-child(4){height:190px;animation-delay:1s}.cells i:nth-child(4)::after{--h:92%;animation-delay:1.6s}
+@keyframes cellin{from{opacity:0;transform:translateY(16px)}to{opacity:.85;transform:none}}
+@keyframes fill{to{height:var(--h)}}
+
+/* Stats band */
+.band{background:linear-gradient(160deg,#0D3B2E 0%,#145C46 100%);color:#fff}
+.band .chap,.band h2,.band p{color:#fff!important}.band .chap b{color:var(--green)!important}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:56px}
+.stats b{display:block;font-size:clamp(36px,4vw,54px);font-weight:600;color:var(--green);letter-spacing:-.03em;line-height:1}
+.stats span{color:#fff;opacity:.85}
+
+/* Tabs */
+.tabs{display:flex;gap:clamp(18px,3vw,44px);align-items:center;flex-wrap:wrap}
+.tabs button{font:600 clamp(24px,3vw,40px) Poppins,sans-serif;letter-spacing:-.02em;color:#B8C6D0;background:none;border:0;cursor:pointer;padding:0}
+.tabs button[aria-selected=true]{color:var(--navy)}.tabs button[aria-selected=true]::before{content:"• ";color:var(--green)}
+.arrows{margin-left:auto;display:flex;gap:10px}.arrows button{font-size:22px;color:var(--navy);width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.panel{display:none;margin-top:38px;animation:fade .5s ease}.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.area{border:1.5px solid var(--line);border-radius:16px;padding:24px 26px;display:grid;gap:8px;align-content:start}
+.area h3{font-size:21px;color:var(--navy)}.area p{font-size:15px;color:var(--soft)}
+.tag{justify-self:start;font-size:12px;font-weight:600;border-radius:999px;padding:3px 11px;background:var(--mint);color:var(--teal)}
+.lead{font-size:clamp(20px,2vw,25px);line-height:1.45;color:var(--blue);border-left:3px solid var(--green);padding-left:18px}
+
+/* Org */
+.org{margin-top:72px;padding-top:40px;border-top:1px solid var(--line);display:grid;justify-items:center}
+.org-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:18px}
+.box{border:1.5px solid #A9BAC6;border-radius:6px;padding:16px 18px;text-align:center;background:#fff;width:100%;max-width:290px}
+.box b{display:block;font-weight:600}.box span{font-size:13.5px;color:var(--mut)}
+.org-v{height:40px;border-left:1.5px solid #A9BAC6}
+.org-you{background:var(--mint)!important;border:2px solid var(--teal)!important;max-width:320px}
+.org-you b{color:var(--teal);font-size:17px}
+.org-chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff!important;background:var(--teal);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.org-fork{width:100%;max-width:820px;height:26px;border:1.5px solid #A9BAC6;border-bottom:0;border-radius:6px 6px 0 0}
+.org4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;max-width:1040px}
+.org4 .box{max-width:none}
+.org-new{display:inline-block;font-size:11px;font-weight:600;color:#8A5200;background:#FFF1DA;border-radius:999px;padding:1px 8px;margin-top:6px}
+
+/* Meet the hiring manager */
+.hm{background:var(--navy);color:#fff;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:minmax(260px,.8fr) 1.4fr}
+.hm-side{padding:clamp(32px,4vw,52px);background:radial-gradient(110% 80% at 20% 0%,#1E7A5C 0%,#0D3B2E 70%);display:flex;flex-direction:column;gap:18px}
+.portrait{width:clamp(150px,16vw,210px);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#F2A83B,#E07B2A);display:grid;place-items:center;font:600 clamp(48px,5vw,68px) Poppins,sans-serif;color:var(--navy);box-shadow:0 0 0 8px rgba(255,255,255,.08)}
+.hm-side h3{font-size:30px}.hm-side .r{color:var(--green);font-weight:600;margin-top:-10px}
+.hm-meet{margin-top:auto;font-size:14px;opacity:.85;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
+.hm-main{padding:clamp(32px,4vw,56px);display:grid;gap:30px;align-content:start}
+.quote{font-size:clamp(22px,2.3vw,30px);line-height:1.35;font-weight:500;letter-spacing:-.01em}
+.quote::before{content:"“";display:block;font-size:72px;line-height:.6;color:var(--green);margin-bottom:10px}
+.qa{display:grid;gap:0}
+.qa details{border-top:1px solid rgba(255,255,255,.18)}
+.qa details:last-child{border-bottom:1px solid rgba(255,255,255,.18)}
+.qa summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary i{font-style:normal;color:var(--green);font-size:22px;line-height:1;transition:transform .3s}
+.qa details[open] summary i{transform:rotate(45deg)}
+.qa p{padding:0 0 20px;opacity:.88;line-height:1.65}
+
+/* People */
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.face{aspect-ratio:4/5;border-radius:16px;border:0;cursor:pointer;display:grid;place-items:center;font:600 34px Poppins,sans-serif;color:#fff;opacity:.45;transition:all .4s}
+.face.on,.face:hover{opacity:1}
+.bio h3{font-size:28px;color:var(--navy)}.bio .role{font-size:18px;color:var(--teal);margin-top:6px}.bio p{margin-top:16px;color:var(--soft)}
+
+/* How it works (Sonder & Metric) */
+.step{padding:26px 0;border-top:1px solid #D8DFE2}
+.step h3{font-size:clamp(24px,2.4vw,32px);color:var(--sm)}.step p{color:var(--mut);margin-top:4px}
+.when{display:inline-block;font:600 12px Poppins,sans-serif;letter-spacing:0;color:var(--teal);background:var(--mint);border-radius:999px;padding:3px 11px;margin-left:12px;vertical-align:middle}
+.sm-card{position:sticky;top:96px;background:var(--sm);color:#fff;border-radius:20px;padding:38px}
+.cta{display:inline-block;color:#fff;font-weight:600;border-bottom:2px solid #fff;padding-bottom:3px;text-decoration:none}
+.facts{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px;color:var(--soft);font-size:15.5px}.facts b{color:var(--navy);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips span{font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--navy);background:#fff}
+
+/* Job description */
+.jd{background:var(--navy);color:#fff;border-radius:20px 20px 20px 80px;overflow:hidden}
+.jd summary{list-style:none;cursor:pointer;padding:48px 56px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.jd summary::-webkit-details-marker{display:none}
+.jd summary p{font-size:20px;opacity:.85;margin-top:6px}
+.jd-btn{display:inline-flex;gap:8px;align-items:center;background:var(--green);color:var(--navy);font-weight:600;border-radius:999px;padding:12px 22px}
+.jd-btn i{font-style:normal;font-size:20px;line-height:1;transition:transform .3s}
+.jd[open] .jd-btn i{transform:rotate(45deg)}.jd .c,.jd[open] .o{display:none}.jd[open] .c{display:inline}
+.jd-body{background:#fff;color:var(--ink);padding:44px 56px 52px}
+.jd-body h3{font-size:19px;color:var(--navy);margin:30px 0 10px}
+.jd-body p,.jd-body li{color:var(--soft);font-size:15.5px;line-height:1.6}
+.jd-body ul{padding-left:20px;display:grid;gap:6px}
+.jd-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 32px;margin:0 0 8px;padding-bottom:24px;border-bottom:1px solid #E3E8EC}
+.jd-facts dt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.jd-facts dd{margin:4px 0 0;color:var(--ink);font-weight:500}
+.jd-note{margin-top:30px;font-size:14px}.jd-note a{color:var(--teal)}
+footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
+@media (max-width:900px){.two,.hm{grid-template-columns:1fr!important}.stats{grid-template-columns:repeat(2,1fr)}.faces{grid-template-columns:repeat(3,1fr)}.org4{grid-template-columns:1fr 1fr}.org-fork,.cells{display:none}.jd summary,.jd-body{padding:32px 26px}.jd-facts{grid-template-columns:1fr}}
+</style></head><body>
+
+<div class="example"><b>Example page.</b> Tarnwell Energy, its people and this role are fictional. It shows the kind of candidate page Sonder &amp; Metric builds for every search.</div>
+
+<nav><div class="w"><a href="/" class="sm-logo">Sonder &amp; Metric</a><a class="pill" href="#talk">Talk to Josh →</a></div></nav>
+
+<div class="w">
+ <div class="hero">
+  <div class="meta">
+   <svg viewBox="0 0 262 48" overflow="visible" role="img" aria-label="Tarnwell Energy"><g fill="#F2A83B"><rect x="0" y="22" width="9" height="20" rx="2"/><rect x="13" y="13" width="9" height="29" rx="2"/><rect x="26" y="4" width="9" height="38" rx="2"/></g><text x="262" y="33" text-anchor="end" font-family="Poppins,sans-serif" font-size="26" letter-spacing="-.5"><tspan fill="#fff" font-weight="600">tarnwell</tspan><tspan fill="#F2A83B" font-weight="400"> energy</tspan></text></svg>
+   <span style="display:block">Backed by a long-term<br>infrastructure investor</span>
+  </div>
+  <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="in">
+   <div class="lines"><span>1.4 GW of batteries, built or building.</span><span>A business moving from building to running.</span><span>An operating engine to lead.</span></div>
+   <div><h1>Chief Operating Officer</h1><p class="hero-loc">Bristol · Hybrid, with time across UK sites</p></div>
+  </div>
+ </div>
+</div>
+
+<!-- 01 About -->
+<section style="margin-top:48px" class="reveal band"><div class="w">
+ <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>About Tarnwell</div>
+  <div><h2 class="mid">Storage that keeps the grid steady</h2>
+   <p style="margin-top:20px;font-size:18px">Tarnwell Energy develops, owns and operates grid-scale battery storage across Great Britain, plus private-wire networks that connect solar, storage and large energy users. It was founded in 2017, took on a long-term infrastructure investor in 2022, and is now one of the faster-growing independent storage platforms in the country.</p></div></div>
+ <div class="stats">
+  <div><b data-count="1400" data-suffix=" MW">0</b><span>Operating or in construction</span></div>
+  <div><b data-count="38">0</b><span>Sites across Great Britain</span></div>
+  <div><b data-count="140" data-suffix="+">0</b><span>People, half in operations</span></div>
+  <div><b data-count="96" data-suffix="%">0</b><span>Fleet availability today. The aim is 98%</span></div>
+ </div>
+</div></section>
+
+<!-- 02 The role -->
+<section class="w reveal">
+ <div class="chap" style="margin-bottom:22px"><b>02</b>The role</div>
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="0">The Role</button><button role="tab" aria-selected="false" data-t="1">Year One</button><button role="tab" aria-selected="false" data-t="2">Who'll Thrive</button><button role="tab" aria-selected="false" data-t="3">Package</button>
+  <span class="arrows"><button data-step="-1" aria-label="Previous">←</button><button data-step="1" aria-label="Next">→</button></span>
+ </div>
+ <div class="panel on"><div class="two" style="display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start">
+  <div style="padding-top:28px"><p class="lead">Turn a fast-built portfolio into one operating business: every site safe, available and earning, and every new site handed over properly.</p>
+   <p style="margin-top:36px;color:var(--soft)">Tarnwell has been very good at building. Over the next three years, most of its value will come from running what it has built. The COO brings asset management, construction delivery, operations and health and safety together under one leader.</p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+   <div class="area" style="border:2px solid var(--teal)"><span class="tag" style="background:var(--teal);color:#fff">First priority</span><h3>Availability</h3><p>Lift fleet availability from 96% to 98% and make outages rarer and shorter.</p></div>
+   <div class="area"><span class="tag">Delivery</span><h3>Build to operate</h3><p>Nine sites in construction. Bring them in on time, and set the handover standard so they run well from day one.</p></div>
+   <div class="area"><span class="tag" style="background:#EEF2F5;color:var(--mut)">Also yours</span><h3>Health and safety</h3><p>Own the safety culture across contractors, sites and the control room.</p></div>
+   <div class="area"><span class="tag" style="background:#EEF2F5;color:var(--mut)">Also yours</span><h3>Suppliers and O&amp;M</h3><p>Manage the battery suppliers and maintenance partners, and hold them to their warranties and service levels.</p></div>
+  </div></div>
+  <div class="org">
+   <p class="org-h">Where you sit</p>
+   <div class="box"><b>Ruth Okafor-Lane</b><span>Chief Executive Officer</span></div>
+   <div class="org-v"></div>
+   <div class="box org-you"><span class="org-chip">You</span><b>Chief Operating Officer</b></div>
+   <div class="org-v" style="height:26px"></div>
+   <div class="org-fork"></div>
+   <div class="org4">
+    <div class="box"><b>Head of Asset Management</b><span>Performance and commercial optimisation</span></div>
+    <div class="box"><b>Head of Construction</b><span>Nine sites in delivery</span></div>
+    <div class="box"><b>Head of Operations</b><span>Control room and O&amp;M partners</span></div>
+    <div class="box"><b>Head of HSEQ</b><span>Health, safety, environment, quality</span><br><span class="org-new">New role</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="panel"><p class="lead" style="margin-bottom:28px">After twelve months, Tarnwell wants one operating business rather than four teams: clear targets, a fleet running at 98% and a construction programme that lands on time.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px" class="two">
+  <div class="area"><span class="tag">First 100 days</span><p>Visit every site. Agree an operating plan and targets with the CEO and Board. Hire the Head of HSEQ.</p></div>
+  <div class="area"><span class="tag">By month six</span><p>One operating model across the four teams. A clear handover standard from construction to operations. Supplier warranty claims up to date.</p></div>
+  <div class="area"><span class="tag">By month twelve</span><p>Fleet availability at 98%. Nine construction sites on track. A safety record the Board and investor can point to.</p></div>
+ </div></div>
+ <div class="panel"><div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+  <div class="area" style="padding:30px"><h3>It might be you if…</h3><ul style="padding-left:20px;color:var(--soft);display:grid;gap:8px;margin-top:8px"><li>You've run operations for a portfolio of energy assets: storage, renewables, networks or generation</li><li>You've led construction through to operation, not only one or the other</li><li>You lead through senior heads and set clear targets</li><li>You're at ease in front of a Board and an infrastructure investor</li><li>You take safety personally</li></ul></div>
+  <div class="area" style="padding:30px;background:var(--paper)"><h3 style="color:var(--soft)">It probably isn't if…</h3><ul style="padding-left:20px;color:var(--soft);display:grid;gap:8px;margin-top:8px"><li>You want a large, settled corporate operation</li><li>You'd rather not be on site a couple of days a week</li><li>Your strength is development and deal-making rather than running assets</li></ul></div>
+ </div></div>
+ <div class="panel"><div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+  <div class="area" style="padding:30px"><span class="tag">Salary</span><h3 style="font-size:40px">£180k to £210k</h3><p>Plus a 40% bonus and a long-term incentive plan tied to the value of the business.</p></div>
+  <div class="area" style="padding:30px"><ul style="padding-left:20px;color:var(--soft);display:grid;gap:8px"><li>Hybrid: Bristol office, plus regular time at sites across Great Britain</li><li>Car allowance</li><li>10% employer pension</li><li>Private medical cover for you and your family</li><li>30 days' holiday plus bank holidays</li></ul></div>
+ </div></div>
+</section>
+
+<!-- 03 Meet the hiring manager -->
+<section class="w reveal" style="padding-top:24px">
+ <div class="chap" style="margin-bottom:22px"><b>03</b>Meet the hiring manager</div>
+ <div class="hm">
+  <div class="hm-side">
+   <div class="portrait" aria-hidden="true">RO</div>
+   <div><h3>Ruth Okafor-Lane</h3></div>
+   <p class="r">Chief Executive Officer</p>
+   <p style="opacity:.85;font-size:15px">Co-founded Tarnwell in 2017 after twelve years building wind and solar projects. The COO reports to Ruth.</p>
+   <p class="hm-meet">You'll meet Ruth at Stage 1, and again at the final interview.</p>
+  </div>
+  <div class="hm-main">
+   <p class="quote">We've built a lot, quickly. The next chapter is about running it brilliantly. I want someone who gets as excited about 98% availability as I used to get about a new grid connection.</p>
+   <div class="qa">
+    <details open><summary>Why does this role exist now? <i>+</i></summary><p>"Until now, our heads of construction, operations and asset management have all reported to me. That worked while we were small. With 38 sites and nine more in build, the operating side needs one leader who can make it a single business, while I focus on growth, funding and the Board."</p></details>
+    <details><summary>What does great look like after a year? <i>+</i></summary><p>"The fleet runs at 98%, new sites arrive ready to operate, and our people and contractors go home safe. I'd also like the four teams to feel like one, with shared targets and no gaps between build and run."</p></details>
+    <details><summary>Who has done well working with you? <i>+</i></summary><p>"People who tell me early when something's going wrong, and come with a plan. I don't need a deputy who agrees with me. I need someone who'll own the operation and run it better than I could."</p></details>
+    <details><summary>What would make you say no to someone? <i>+</i></summary><p>"If safety feels like a box to tick. Or if they've only ever been the client, and never had their hands on how a site actually runs."</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 Before you decide -->
+<section class="w reveal">
+ <div class="chap" style="margin-bottom:22px"><b>04</b>Before you decide</div>
+ <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start">
+  <div>
+   <h2 class="mid">Why now</h2>
+   <p style="margin-top:16px;color:var(--soft)">Tarnwell's investor backed a plan to double the portfolio by 2029. The build side is well resourced. The operating side has grown site by site, and it now needs one leader and one way of working.</p>
+   <h3 style="font-size:21px;color:var(--navy);margin-top:30px">How it's set up</h3>
+   <ul class="facts">
+    <li><b>Strong heads in place.</b> Asset management, construction and operations are led by experienced people who stay.</li>
+    <li><b>A new safety lead.</b> You'll hire the first Head of HSEQ.</li>
+    <li><b>On the executive team.</b> Reporting to the CEO, with time at every Board meeting.</li>
+   </ul>
+  </div>
+  <div class="area" style="padding:30px;background:var(--paper)">
+   <span class="tag" style="background:#FFF1DA;color:#8A5200">The honest version</span>
+   <h3>What's hard about it</h3>
+   <ul class="facts">
+    <li><b>Two suppliers are behind on warranty fixes.</b> Getting them back on track is an early job.</li>
+    <li><b>Systems grew up site by site.</b> Data on performance is good in places and patchy in others.</li>
+    <li><b>The heads are used to reporting to the founder.</b> Earning their trust matters more than the org chart.</li>
+    <li><b>Travel.</b> Sites run from Cornwall to the Scottish borders.</li>
+   </ul>
+   <p style="margin-top:22px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">What you'll work with</p>
+   <div class="chips"><span>Battery storage</span><span>Private wire</span><span>O&amp;M contracts</span><span>CDM</span><span>Availability KPIs</span><span>Board reporting</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 The people -->
+<section style="background:var(--paper)" class="reveal"><div class="w two" style="display:grid;grid-template-columns:1fr 1.7fr;gap:60px;align-items:start">
+ <div><div class="chap"><b>05</b>Who you'd be working with</div><div class="bio" id="bio" style="margin-top:28px"></div></div>
+ <div class="faces">
+  <button class="face on" data-p="0" style="background:linear-gradient(150deg,#145C46,#0D3B2E)" aria-label="Ruth Okafor-Lane">RO</button>
+  <button class="face" data-p="1" style="background:linear-gradient(150deg,#1E7A5C,#145C46)" aria-label="Daniel Ashby">DA</button>
+  <button class="face" data-p="2" style="background:linear-gradient(150deg,#E09A35,#C9761F)" aria-label="Priya Raman">PR</button>
+ </div>
+</div></section>
+
+<!-- 06 How it works -->
+<section class="reveal" id="talk"><div class="w two" style="display:grid;grid-template-columns:1.4fr 1fr;gap:64px">
+ <div><div class="chap" style="color:var(--sm)"><b style="color:var(--sm-orange)">06</b>How it works</div><h2 class="mid" style="margin:14px 0 12px">Five steps, no surprises</h2>
+  <p style="color:var(--mut);margin-bottom:26px">The whole process takes about six weeks from your first call with us.</p>
+  <div class="step"><h3>A confidential call<span class="when">Week 1</span></h3><p>30 minutes with Josh. Your questions first, no CV needed.</p></div>
+  <div class="step"><h3>Our assessment<span class="when">Weeks 1 to 3</span></h3><p>A structured interview against Tarnwell's scorecard.</p></div>
+  <div class="step"><h3>Stage 1 with Ruth<span class="when">Week 4</span></h3><p>A first conversation with the CEO in Bristol.</p></div>
+  <div class="step"><h3>Stage 2: an operating plan<span class="when">Week 5</span></h3><p>Present your first 100 days to Ruth and Daniel Ashby, CFO.</p></div>
+  <div class="step" style="border-bottom:1px solid #D8DFE2"><h3>Meet the Chair<span class="when">Week 6</span></h3><p>A conversation with the Chair, then references and an offer.</p></div></div>
+ <div style="align-self:start"><div class="sm-card"><div style="width:64px;height:64px;border-radius:50%;background:#2A6578;display:grid;place-items:center;font-weight:600">JF</div>
+  <h3 style="font-size:30px;margin-top:20px">You talk to us before anyone else.</h3><p style="margin-top:12px;opacity:.85">Nothing about you goes to the client until you say so.</p>
+  <p style="margin-top:24px"><a class="cta" href="mailto:josh@sonderandmetric.com?subject=Your%20example%20candidate%20page">→ Talk to Josh about a page like this</a></p><p style="margin-top:12px;font-size:14px;opacity:.8"><a href="mailto:josh@sonderandmetric.com" style="color:#fff">josh@sonderandmetric.com</a></p></div></div>
+</div></section>
+
+<section class="w reveal" style="padding-top:0"><details class="jd">
+ <summary><div><h2 class="mid">The full job description</h2><p>Everything in the role profile</p></div><span class="jd-btn"><span class="o">Read it here</span><span class="c">Close</span> <i>+</i></span></summary>
+ <div class="jd-body"><dl class="jd-facts"><div><dt>Reports to</dt><dd>Ruth Okafor-Lane, Chief Executive Officer</dd></div><div><dt>Team</dt><dd>Heads of Asset Management, Construction, Operations and HSEQ (around 70 people)</dd></div><div><dt>Location</dt><dd>Bristol · hybrid, with regular site travel across Great Britain</dd></div><div><dt>Package</dt><dd>£180k to £210k, 40% bonus, long-term incentive plan</dd></div></dl>
+ <h3>Purpose of the role</h3><p>Lead Tarnwell's operating business: the safe, reliable and profitable running of its storage and private-wire portfolio, and the delivery of new sites from construction into operation. Make asset management, construction, operations and HSEQ work as one, with clear targets and accountability.</p>
+ <h3>Operations and asset performance</h3><ul><li>Own fleet availability, performance and operating cost across all sites.</li><li>Set the operating model, targets and reporting for the four teams.</li><li>Lead the control room and maintenance partners, with clear service levels.</li><li>Manage battery and balance-of-plant suppliers, warranties and claims.</li><li>Work with the trading team so assets earn as much as they can.</li></ul>
+ <h3>Construction and handover</h3><ul><li>Deliver the construction programme on time and on budget.</li><li>Set the standard for handing new sites from construction to operations.</li><li>Feed operating lessons back into design and procurement.</li></ul>
+ <h3>Health, safety, environment and quality</h3><ul><li>Lead a strong safety culture across staff and contractors.</li><li>Recruit and lead the first Head of HSEQ.</li><li>Report safety performance to the executive team and Board.</li></ul>
+ <h3>Leadership</h3><ul><li>Lead and develop four senior heads and their teams.</li><li>Sit on the executive team and contribute to strategy, budgets and funding.</li><li>Present operating performance to the Board and investor.</li></ul>
+ <h3>Experience</h3><ul><li>Senior operations leadership for a portfolio of energy or infrastructure assets.</li><li>A record of taking projects through construction into reliable operation.</li><li>Experience managing suppliers, O&amp;M contracts and warranties.</li><li>Comfortable reporting to a Board and an infrastructure investor.</li><li>An engineering background or equivalent operating experience.</li></ul>
+ <p class="jd-note">This is an example job description for a fictional company. <a href="mailto:josh@sonderandmetric.com?subject=Your%20example%20candidate%20page">Ask Josh</a> about building one for your search.</p></div>
+</details></section>
+
+<footer class="w">An example candidate page by Sonder &amp; Metric. Tarnwell Energy, its people and this role are fictional. <a href="/" style="color:inherit">sonderandmetric.com</a></footer>
+
+<script>
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
+function count(el){const end=+el.dataset.count,suf=el.dataset.suffix||'',t0=performance.now(),d=1600;
+ (function f(t){const p=Math.max(0,Math.min(1,(t-t0)/d)),v=Math.round(end*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-GB')+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+const tabs=[...document.querySelectorAll('[data-t]')],panels=[...document.querySelectorAll('.panel')];let cur=0;
+function tab(i){cur=(i+tabs.length)%tabs.length;tabs.forEach((b,k)=>b.setAttribute('aria-selected',k===cur));panels.forEach((p,k)=>p.classList.toggle('on',k===cur))}
+tabs.forEach(b=>b.onclick=()=>tab(+b.dataset.t));document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>tab(cur+ +b.dataset.step));
+const P=[["Ruth Okafor-Lane","Chief Executive Officer","Co-founder and CEO. The role reports to Ruth, and she meets you at Stage 1 and the final interview."],["Daniel Ashby","Chief Financial Officer","Daniel owns funding, budgets and investor reporting. He joins Stage 2, where you present your operating plan."],["Priya Raman","Chief People Officer","Priya runs the process with Ruth and will help you hire the new Head of HSEQ."]];
+function person(i){document.querySelectorAll('.face').forEach((f,k)=>f.classList.toggle('on',k===i));const b=document.getElementById('bio');b.style.opacity=0;setTimeout(()=>{b.innerHTML=`<h3>${P[i][0]}</h3><div class="role">${P[i][1]}</div><p>${P[i][2]}</p>`;b.style.transition='opacity .4s';b.style.opacity=1},150)}
+document.querySelectorAll('.face').forEach(f=>f.onclick=()=>person(+f.dataset.p));person(0);
+</script>
+</body></html>
