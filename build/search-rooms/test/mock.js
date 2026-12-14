@@ -24,6 +24,7 @@ if (ME!=='u1') DB.staff=[];
 // Brief confirmations: window.CONFIRMED = 'now' (matches the brief) or 'old' (brief changed since)
 DB.brief_confirmations = window.CONFIRMED ? [{id:'bc1',search_id:SR,user_id:'u2',name:'Vicky Bell',confirmed_at:'2026-12-08T10:00:00Z',snapshot:window.CONFIRMED==='old'?{mission:'An older version'}:JSON.parse(JSON.stringify(T.pages.brief))}] : [];
 if (window.LEEPCOL) Object.assign(DB.clients[0],{brand_primary:'#146BA1',brand_accent:'#248D6E'}); // preview in Leep's live colours
+if (window.DEMO) DB.clients[0].is_demo = true; // a demo client shown to prospects
 if (window.DEMO) { // neutral sample client for marketing screenshots
   const R=[["Leep Utilities","Northline Energy"],["Leep’s","Northline’s"],["Leep's","Northline's"],["Leep","Northline"],["Backed by Ancala","Backed by an infrastructure fund"],["Ancala","the fund"],["Vicky Bell","Rachel Hughes"],["Vicky","Rachel"],["Alison Wheeler","Helen Moss"],["Alison","Helen"],["Internal Audit & Governance Assurance Manager","Chief Operations Officer"],["Director of Regulation & Compliance","Chief Executive Officer"],["Director of Regulation","Chief Executive Officer"],
    ["Built a risk-based plan from scratch at a regulated water company and presents to the Audit Committee every quarter.","Ran operations across 1.2GW of wind and solar through a sale process, and took availability above 98%."],
