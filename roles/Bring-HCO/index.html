@@ -165,6 +165,27 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 .hm-modal .x{position:absolute;top:18px;right:22px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
 .org-sec .org{margin-top:0;border-top:0;padding-top:0}
 @media (max-width:900px){.hm{grid-template-columns:1fr}}
+</style><style>
+/* The story so far */
+.tl{list-style:none;padding:0;margin:64px 0 0;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:22px;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:41px;height:2px;background:rgba(255,255,255,.25)}
+.tl::after{content:"";position:absolute;left:0;top:41px;height:2px;width:0;background:var(--tl);transition:width 2.4s ease .3s}
+.reveal.in .tl::after{width:calc(100% - 20px)}
+.tl li{position:relative;padding-top:66px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in .tl li{opacity:1;transform:none}
+.tl li:nth-child(1){transition-delay:.3s}.tl li:nth-child(2){transition-delay:.65s}.tl li:nth-child(3){transition-delay:1s}.tl li:nth-child(4){transition-delay:1.35s}.tl li:nth-child(5){transition-delay:1.7s}.tl li:nth-child(6){transition-delay:2.05s}
+.tl li::before{content:"";position:absolute;left:0;top:35px;width:14px;height:14px;border-radius:50%;background:var(--tl-dot);border:2px solid var(--tl)}
+.tl li.now::before{background:var(--tl);box-shadow:0 0 0 6px rgba(255,255,255,.2)}
+.tl .y{position:absolute;top:0;left:0;font-size:24px;font-weight:600;color:var(--tl);letter-spacing:-.02em}
+.tl b{display:block;font-size:16.5px;font-weight:600;line-height:1.3;color:#fff}
+.tl p{margin-top:6px;font-size:14px;line-height:1.55;color:#fff!important;opacity:.85}
+.story-band .stats{margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,.22)}
+.next{margin-top:56px;display:flex;align-items:center;gap:24px;background:var(--nx-bg);color:var(--nx-fg);border-radius:18px;padding:26px 32px;text-decoration:none;transition:transform .25s}
+.next:hover{transform:translateY(-2px)}
+.next .nk{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.next .nt{flex:1;font-size:clamp(18px,1.8vw,23px);font-weight:600;line-height:1.3}
+.next .na{font-size:30px}
+@media (max-width:900px){.tl{grid-template-columns:1fr;gap:0}.tl::before,.tl::after{left:6px;right:auto;top:0;bottom:0;width:2px;height:auto}.reveal.in .tl::after{width:2px;height:100%}.tl li{padding:0 0 26px 34px}.tl li::before{top:4px}.tl .y{position:static;display:block;font-size:20px}.next{flex-direction:column;align-items:flex-start;gap:8px}}
 </style></head><body>
 
 <nav><div class="w"><a href="/" class="sm-logo" style="text-decoration:none">Sonder <span>&amp;</span> Metric</a><a class="pill" href="mailto:josh@sonderandmetric.com?subject=Bring%20Energy%20Head%20of%20Customer%20Operations">Talk to Josh →</a></div></nav>
@@ -181,20 +202,32 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 </div>
 
 <!-- 01 Bring -->
-<section style="margin-top:48px" class="reveal bring-band"><div class="w">
- <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>About Bring</div>
-  <div><h2 class="mid">Low-carbon heat for whole neighbourhoods</h2>
+<section style="margin-top:48px;--n:6;--tl:#64E291;--tl-dot:#060046;--nx-bg:#64E291;--nx-fg:#060046" class="reveal story-band bring-band"><div class="w">
+ <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>The story so far</div>
+  <div><h2 class="mid">Nearly forty years of heating UK cities</h2>
    <p style="margin-top:20px;font-size:18px;color:var(--soft)">Bring Energy designs, builds and runs heating and cooling networks that serve homes and businesses across UK cities, from Battersea Power Station to the Queen Elizabeth Olympic Park, Birmingham and Newcastle. It is the UK's largest operator of heat networks, and its growth over the coming years is expected to be mainly residential.</p></div></div>
+
+ <ol class="tl">
+  <li><span class="y">1986</span><b>The first geothermal heat network</b><p>In Southampton, heat from a borehole 1,800 metres down starts warming the city centre, the start of the business Bring is today.</p></li>
+  <li><span class="y">2010</span><b>Growing city by city</b><p>Networks follow in Birmingham, Manchester and beyond, and the business becomes part of a large European energy group.</p></li>
+  <li><span class="y">2012</span><b>London 2012</b><p>A 40-year concession to heat and cool the Olympic Park and Westfield Stratford City through 16 km of network.</p></li>
+  <li><span class="y">2023</span><b>New owners</b><p>Swiss Life Asset Managers and Schroders Greencoat buy the UK networks, investing for the long term.</p></li>
+  <li><span class="y">2024</span><b>Bring Energy</b><p>The business relaunches under its own name, with a plan to move from gas to heat pumps and waste heat.</p></li>
+  <li class="now"><span class="y">Today</span><b>The UK’s largest</b><p>Heat networks from Battersea Power Station and the Olympic Park to Birmingham, Edinburgh, Newcastle and Southampton.</p></li>
+ </ol>
+
  <div class="stats">
   <div><b data-count="12000" data-suffix="+">0</b><span>Residential customers</span></div>
   <div><b style="font-size:clamp(30px,3vw,40px);padding-top:8px">No. 1</b><span>Operator of UK heat networks</span></div>
   <div><b style="font-size:clamp(30px,3vw,40px);padding-top:8px">3</b><span>Managers reporting to you</span></div>
   <div><b style="font-size:clamp(24px,2.4vw,32px);padding-top:8px">Swiss Life &amp; Schroders Greencoat</b><span>Owners, infrastructure investors</span></div>
  </div>
+
+ <a class="next" href="#role"><span class="nk">The next chapter</span><span class="nt">Most of Bring’s growth from here is residential, and regulation puts customers first. Its customer function now needs a leader. That’s this role.</span><span class="na">&rarr;</span></a>
 </div></section>
 
 <!-- 02 The role -->
-<section class="w reveal">
+<section class="w reveal" id="role">
  <div class="chap" style="margin-bottom:22px"><b>02</b>The role</div>
  <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-t="0">The Role</button><button role="tab" aria-selected="false" data-t="1">Year One</button><button role="tab" aria-selected="false" data-t="2">Who'll Thrive</button><button role="tab" aria-selected="false" data-t="3">Package</button>
