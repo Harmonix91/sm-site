@@ -87,6 +87,14 @@ nav .w{height:72px;display:flex;align-items:center;justify-content:space-between
 .hm{background:var(--navy);color:#fff;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:minmax(260px,.8fr) 1.4fr}
 .hm-side{padding:clamp(32px,4vw,52px);background:radial-gradient(110% 80% at 20% 0%,#1E7A5C 0%,#0D3B2E 70%);display:flex;flex-direction:column;gap:18px}
 .portrait{width:clamp(150px,16vw,210px);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#F2A83B,#E07B2A);display:grid;place-items:center;font:600 clamp(48px,5vw,68px) Poppins,sans-serif;color:var(--navy);box-shadow:0 0 0 8px rgba(255,255,255,.08)}
+.portrait{position:relative;border:0;cursor:pointer;padding:0}
+.portrait .pb{position:absolute;right:-4px;bottom:-4px;width:clamp(58px,5.6vw,72px);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .25s}
+.portrait .pb svg{width:44%;fill:var(--navy);margin-left:8%}
+.portrait::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(242,168,59,.6);animation:ring 2.2s ease-out infinite}
+.portrait:hover .pb{transform:scale(1.08)}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+.vlabel{font-size:14px;opacity:.9}.vlabel b{color:var(--green);font-weight:600}
+.vnote{font-size:13.5px;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;opacity:.9}
 .hm-side h3{font-size:30px}.hm-side .r{color:var(--green);font-weight:600;margin-top:-10px}
 .hm-meet{margin-top:auto;font-size:14px;opacity:.85;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
 .hm-main{padding:clamp(32px,4vw,56px);display:grid;gap:30px;align-content:start}
@@ -218,7 +226,9 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
  <div class="chap" style="margin-bottom:22px"><b>03</b>Meet the hiring manager</div>
  <div class="hm">
   <div class="hm-side">
-   <div class="portrait" aria-hidden="true">RO</div>
+   <button type="button" class="portrait" id="hmplay" aria-label="Play: Ruth Okafor-Lane on the role"><span class="pi">RO</span><span class="pb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+   <p class="vlabel"><b>▶ Watch Ruth on the role</b> · 4 min</p>
+   <p class="vnote" id="vnote" hidden>The hiring manager's video plays here. On a live search, we record a short conversation with them about the role.</p>
    <div><h3>Ruth Okafor-Lane</h3></div>
    <p class="r">Chief Executive Officer</p>
    <p style="opacity:.85;font-size:15px">Co-founded Tarnwell in 2017 after twelve years building wind and solar projects. The COO reports to Ruth.</p>
@@ -314,5 +324,6 @@ tabs.forEach(b=>b.onclick=()=>tab(+b.dataset.t));document.querySelectorAll('[dat
 const P=[["Ruth Okafor-Lane","Chief Executive Officer","Co-founder and CEO. The role reports to Ruth, and she meets you at Stage 1 and the final interview."],["Daniel Ashby","Chief Financial Officer","Daniel owns funding, budgets and investor reporting. He joins Stage 2, where you present your operating plan."],["Priya Raman","Chief People Officer","Priya runs the process with Ruth and will help you hire the new Head of HSEQ."]];
 function person(i){document.querySelectorAll('.face').forEach((f,k)=>f.classList.toggle('on',k===i));const b=document.getElementById('bio');b.style.opacity=0;setTimeout(()=>{b.innerHTML=`<h3>${P[i][0]}</h3><div class="role">${P[i][1]}</div><p>${P[i][2]}</p>`;b.style.transition='opacity .4s';b.style.opacity=1},150)}
 document.querySelectorAll('.face').forEach(f=>f.onclick=()=>person(+f.dataset.p));person(0);
+document.getElementById('hmplay').onclick=()=>{const n=document.getElementById('vnote');n.hidden=!n.hidden};
 </script>
 </body></html>
