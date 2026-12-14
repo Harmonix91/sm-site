@@ -12,7 +12,7 @@ const TILES = [
   ["candidate", "Candidate Attraction", null, "What candidates see about you and the role.", "Preview"],
   ["market", "Market Intelligence", "market", "Who we mapped, what they earn, how they see you.", "Explore"],
   ["shortlist", "Shortlist", "shortlist", "Who we recommend, and your decisions.", "Open shortlist"],
-  ["interviews", "Client Interviews", null, "Your feedback, through to offer.", "Open"]
+  ["interviews", "Client Interviews", "interviews", "Your feedback, through to offer.", "Open"]
 ];
 // Default tile pictures for every search. A picture set in a search's edit view replaces these.
 const DEFAULT_IMG = Y.DEFAULT_IMG;

@@ -47,6 +47,45 @@ if (window.CAND) { const S=DB.searches[0]; S.page_access.candidate=true; S.pages
 if (window.DASH) { const H=(h)=>new Date(Date.now()-h*36e5).toISOString(); DB.last_seen.push({user_id:'u2',search_id:SR,seen_at:H(5)},{user_id:'u3',search_id:SR,seen_at:H(50)}); DB.decisions.forEach((d,i)=>d.updated_at=H(2+i*3)); const a4=DB.search_actions.find(a=>a.id==='a4'); if(a4) a4.due_on='2026-12-04'; DB.search_updates[0].sent_at=H(24*5); DB.search_updates[0].recipients=['vicky@leep.example','alison@leep.example']; if (window.LS2) DB.searches.push({id:'s3',client_id:'c2',title:'Chief Commercial Officer',status:'live',stage:1,created_at:H(400),updated_at:H(20),pages:{},page_access:{brief:true}}); } // agency dashboard preview
 if (window.ALLMAPPED) DB.search_profiles.forEach(p=>p.stage='mapped');
 if (window.EMPTY) { DB.searches[0].pages={}; DB.search_candidates=[]; }
+
+// Client Interviews sample (window.IV): Hannah through Stage 1 and booked for Stage 2, Daniel interviewed yesterday
+// (Alison has sent, Vicky has not), Priya booked, Tom not progressing. window.IV='offer' adds an offer for Hannah.
+if (window.IV) {
+  const H=(h)=>new Date(Date.now()+h*36e5).toISOString(); const S=DB.searches[0];
+  S.page_access=Object.assign({},S.page_access,{interviews:true,shortlist:true});
+  S.pages=JSON.parse(JSON.stringify(S.pages||{})); S.pages.brief=S.pages.brief||{};
+  S.pages.brief.people=[{n:'Vicky Bell',r:'Director of Regulation',team:'panel',stages:['Stage 1 interviews']},{n:'Alison Wheeler',r:'HR Director',team:'panel',stages:['Stage 1 interviews']},{n:'Lee Kitchen',r:'CFO',team:'panel',stages:['Stage 2']},{n:'Josh Foulkes',r:'Sonder & Metric · leads the search',team:'sm'}];
+  const at=(d,hh)=>{const t=new Date(Date.now()+d*864e5);t.setHours(hh,0,0,0);return t.toISOString();};
+  DB.search_interviews=[
+   {id:'i1',search_id:SR,candidate_id:'k0',stage:'Stage 1 interviews',starts_at:at(-4,10),place:'Leep boardroom, Manchester',panel:['Vicky Bell','Alison Wheeler'],status:'done',pack:{},cand_after:'Very keen. Wants it.',outcome:'through',outcome_name:'Alison Wheeler'},
+   {id:'i2',search_id:SR,candidate_id:'k0',stage:'Stage 2',starts_at:at(3,14),place:'Teams',panel:['Lee Kitchen'],status:'booked',pack:{cand_view:'Excited about presenting to Lee. Wants to understand the Board’s appetite for challenge.',cand_view_at:'Josh, after his call with Hannah'}},
+   {id:'i3',search_id:SR,candidate_id:'k1',stage:'Stage 1 interviews',starts_at:at(-1,10),place:'Leep boardroom, Manchester',panel:['Vicky Bell','Alison Wheeler'],status:'booked',pack:{},cand_after:'Keen, but has another process running.'},
+   {id:'i4',search_id:SR,candidate_id:'k2',stage:'Stage 1 interviews',starts_at:at(2,11),place:'Leep boardroom, Manchester',panel:['Vicky Bell','Alison Wheeler'],status:'booked',pack:{probe:[{area:'Board reporting',why:'Reports to an audit committee, not yet a main Board.',q:'Take us through the last paper you took to committee. What did they push back on?'}],cand_view:'Keen. The new function is the draw.',cand_view_at:'Josh, after his call with Priya on 13 Jan'}},
+   {id:'i5',search_id:SR,candidate_id:'k3',stage:'Stage 1 interviews',starts_at:at(-5,15),place:'Teams',panel:['Vicky Bell','Alison Wheeler'],status:'done',pack:{},outcome:'no',outcome_name:'Vicky Bell'}
+  ];
+  DB.interview_feedback=[
+   {id:'f1',interview_id:'i1',search_id:SR,panellist:'Vicky Bell',user_id:'u2',source:'self',scores:[5,5,5,4,4,5],call:'through',note:'Strongest on Board reporting of anyone we have seen.',status:'sent',sent_at:at(-3,9)},
+   {id:'f2',interview_id:'i1',search_id:SR,panellist:'Alison Wheeler',user_id:'u3',source:'self',scores:[5,4,5,5,4,5],call:'through',note:'',status:'sent',sent_at:at(-3,11)},
+   {id:'f3',interview_id:'i3',search_id:SR,panellist:'Alison Wheeler',user_id:'u3',source:'self',scores:[4,4,5,5,4,4],call:'through',note:'Calm and clear.',status:'sent',sent_at:at(0,8)},
+   {id:'f4',interview_id:'i5',search_id:SR,panellist:'Vicky Bell',user_id:'u2',source:'self',scores:[4,4,3,4,3,4],call:'no',note:'',status:'sent',sent_at:at(-4,9)},
+   {id:'f5',interview_id:'i5',search_id:SR,panellist:'Alison Wheeler',user_id:'u3',source:'call',scores:[4,5,3,4,3,4],call:'no',note:'',status:'sent',sent_at:at(-4,12)}
+  ];
+  if (window.IV==='both') DB.interview_feedback.push({id:'f6',interview_id:'i3',search_id:SR,panellist:'Vicky Bell',user_id:'u2',source:'self',scores:[5,4,3,5,4,4],call:'talk',note:'',status:'sent',sent_at:at(0,9)});
+  DB.search_offers = window.IV==='offer' ? [{candidate_id:'k0',search_id:SR,now_pkg:'£78k + 10%',wants_pkg:'£85k + 10%',suggest_pkg:'£84k + 10%',notice:'3 months',start_note:'Earliest start 3 May',steps:{}}] : [];
+}
+DB.search_interviews=DB.search_interviews||[];DB.interview_feedback=DB.interview_feedback||[];DB.search_offers=DB.search_offers||[];
+const MYNAMES={u2:'Vicky Bell',u3:'Alison Wheeler'};
+window.IVRPC={
+ submit_feedback:async(a)=>{const i=DB.search_interviews.find(r=>r.id===a.p_interview);const n=MYNAMES[ME];let f=DB.interview_feedback.find(r=>r.interview_id===i.id&&r.panellist===n);if(!f){f={id:'n'+Math.random(),interview_id:i.id,search_id:i.search_id,panellist:n,user_id:ME,source:'self'};DB.interview_feedback.push(f);}Object.assign(f,{scores:a.p_scores,call:a.p_call||null,note:a.p_note,status:a.p_send?'sent':(f.status==='sent'?'sent':'draft'),sent_at:a.p_send?new Date().toISOString():f.sent_at});return{data:null,error:null};},
+ request_call:async(a)=>{const i=DB.search_interviews.find(r=>r.id===a.p_interview);const n=MYNAMES[ME];let f=DB.interview_feedback.find(r=>r.interview_id===i.id&&r.panellist===n);if(!f){f={id:'n'+Math.random(),interview_id:i.id,search_id:i.search_id,panellist:n,user_id:ME,source:'self'};DB.interview_feedback.push(f);}Object.assign(f,{status:'call',call_slot:a.p_slot});return{data:null,error:null};},
+ set_outcome:async(a)=>{const i=DB.search_interviews.find(r=>r.id===a.p_interview);Object.assign(i,{outcome:a.p_outcome,outcome_name:MYNAMES[ME]||'Josh Foulkes'});return{data:null,error:null};},
+ feedback_status:async(a)=>({data:DB.interview_feedback.filter(f=>f.status==='sent'||f.status==='call').map(f=>({interview_id:f.interview_id,panellist:f.panellist,status:f.status,sent_at:f.sent_at})),error:null}),
+ approve_offer:async(a)=>{const o=DB.search_offers.find(r=>r.candidate_id===a.p_candidate);const n=MYNAMES[ME]||'Josh Foulkes';Object.assign(o,{approved_at:new Date().toISOString(),approved_name:n,steps:Object.assign({},o.steps,{approved:{at:new Date().toISOString(),by:n}})});return{data:null,error:null};}
+};
+// The database's rule for feedback, so client previews show what a client would see
+function fbVisible(f){ if(ME==='u1')return true; const me=MYNAMES[ME]; const i=DB.search_interviews.find(r=>r.id===f.interview_id)||{}; const onP=(i.panel||[]).includes(me); const isAdmin=(DB.client_contacts.find(c=>c.user_id===ME)||{}).role==='admin';
+  if(f.user_id===ME||f.panellist===me)return true; if(f.status!=='sent')return false;
+  if(onP) return DB.interview_feedback.some(g=>g.interview_id===f.interview_id&&g.panellist===me&&g.status==='sent'); return isAdmin; }
 function Q(t){this.t=t;this.f=[];this.op='select';}
 ['order','limit'].forEach(m=>Q.prototype[m]=function(){return this});
 Q.prototype.select=function(s,o){if(o&&o.head)this.head=true;return this};
@@ -58,7 +97,7 @@ Q.prototype.update=function(v){this.op='update';this.v=v;return this};
 Q.prototype.insert=function(v){this.op='insert';this.v=v;return this};
 Q.prototype.upsert=function(v){this.op='upsert';this.v=v;return this};
 Q.prototype.delete=function(){this.op='delete';return this};
-Q.prototype.rows=function(){return (DB[this.t]||[]).filter(r=>this.f.every(f=>f(r)))};
+Q.prototype.rows=function(){return (DB[this.t]||[]).filter(r=>this.f.every(f=>f(r))).filter(r=>this.t!=='interview_feedback'||fbVisible(r))};
 Q.prototype.then=function(res){
   const tbl=DB[this.t]=DB[this.t]||[];
   if(this.op==='update'){this.rows().forEach(r=>Object.assign(r,this.v));return res({data:null,error:null});}
@@ -74,7 +113,7 @@ Q.prototype.then=function(res){
 if (window.AURORA) window.AURORA(DB, SR, CL); // replace the sample with a given search (e.g. a demo room) for preview
 window.supabase={createClient:()=>({
  from:t=>new Q(t),
- rpc:async(fn,a)=>{if(fn==='tick_action'){const r=DB.search_actions.find(x=>x.id===a.p_id);if(!r)return{data:null,error:{message:'Action not found.'}};Object.assign(r,a.p_done?{status:'Done',done_by:ME,done_name:ME==='u2'?'Vicky Bell':'Josh Foulkes',done_at:new Date().toISOString()}:{status:'Open',done_by:null,done_name:null,done_at:null});return{data:r,error:null};}return{data:'x',error:null};},
+ rpc:async(fn,a)=>{if(window.IVRPC[fn])return window.IVRPC[fn](a);if(fn==='tick_action'){const r=DB.search_actions.find(x=>x.id===a.p_id);if(!r)return{data:null,error:{message:'Action not found.'}};Object.assign(r,a.p_done?{status:'Done',done_by:ME,done_name:ME==='u2'?'Vicky Bell':'Josh Foulkes',done_at:new Date().toISOString()}:{status:'Open',done_by:null,done_name:null,done_at:null});return{data:r,error:null};}return{data:'x',error:null};},
  functions:{invoke:async(fn,o)=>{window.SENT=(window.SENT||[]).concat([{fn,body:o.body}]);if(fn==='client-access'){const x=DB.client_contacts.find(r=>r.id===o.body.contact_id);if(x&&o.body.action==='welcome'){x.welcomed_at=new Date().toISOString();return{data:{ok:true,welcomed_at:x.welcomed_at},error:null};}if(x&&o.body.action==='enable'){x.has_access=true;x.user_id=x.user_id||('u-'+x.id);}if(x&&o.body.action==='disable')x.has_access=false;}if(fn==='send-update')DB.search_updates.push({search_id:o.body.search_id,sent_at:new Date().toISOString(),snapshot:o.body.snapshot});return{data:{ok:true},error:null};}},
  auth:{getSession:async()=>({data:{session:{user:{id:ME,email:ME==='u1'?'josh@sonderandmetric.com':'vicky@leep.example'}}}}),onAuthStateChange:()=>{},signOut:async()=>{}},
  storage:{from:()=>({createSignedUrl:async()=>({data:null}),upload:async()=>({error:null})})}
