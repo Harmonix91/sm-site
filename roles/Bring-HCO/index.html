@@ -284,7 +284,7 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
  <div class="hm" style="--hm-accent:#64E291;--hm-glow:#25147C">
   <div class="hm-side">
    <button type="button" class="portrait" id="hmplay" style="background-image:url(img/mark-raymond.jpg)" aria-label="Play: Mark Raymond on the role"><span class="pb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
-   <p class="vlabel"><b>&#9654; Watch Mark on the role</b> · coming soon</p>
+   <p class="vlabel"><b>&#9654; Watch Mark on the role</b> · 8 min</p>
    <div><h3>Mark Raymond</h3></div>
    <p class="r">Director, Concession Management</p>
    <p style="opacity:.85;font-size:15px">The role reports to Mark. He leads the search on Bring’s side.</p>
@@ -298,7 +298,7 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 </section>
 <div class="hm-modal" id="hmmodal" role="dialog" aria-label="Video: Mark Raymond"><button class="x" id="hmclose" aria-label="Close">&times;</button><div class="box2" id="hmbox"></div></div>
 <script>
-(function(){var m=document.getElementById('hmmodal'),b=document.getElementById('hmbox'),SRC='';
+(function(){var m=document.getElementById('hmmodal'),b=document.getElementById('hmbox'),SRC='https://api.riverside.fm/embeddable-components/embedded-assets/public/QV0CpcXsNd4m';
 document.getElementById('hmplay').onclick=function(){b.innerHTML=SRC?'<iframe src="'+SRC+'" title="Meet the hiring manager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>':'<div class="soon"><div><b style="font-size:22px">Mark’s video is coming soon</b></div></div>';m.classList.add('on')};
 function close(){m.classList.remove('on');b.innerHTML=''}document.getElementById('hmclose').onclick=close;m.onclick=function(e){if(e.target===m)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});})();
 </script>
