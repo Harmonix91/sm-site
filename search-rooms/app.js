@@ -70,6 +70,13 @@
           c.examplePaths = filled; c.pages = pg; c.search.pages = pg; c.template = T;
         } catch (e) { /* template unavailable: show what is saved */ }
       }
+      // Demo account: fill in the loaded prospect's names; the placeholders stay safe because nobody edits a demo room in the browser
+      if (c.client && c.client.is_demo) {
+        const m = demoMap(c.client);
+        c.pages = demoFill(c.pages, m); c.search.pages = c.pages;
+        ["title", "department", "location"].forEach((k) => { c.search[k] = demoFill(c.search[k], m); });
+        c.canEdit = false; c.demo = true; c.examplePaths = [];
+      }
       applyBrand(c.client);
       if (c.client && c.client.brand_bg) document.documentElement.style.setProperty("--bg", c.client.brand_bg);
     }
@@ -385,7 +392,24 @@
     return a.status !== "Done" || a.done_by === c.user.id;
   }
   // Admin-only actions are hidden from hiring-team logins by the database; previews hide them the same way
-  function visibleActs(c, acts) { return (acts || []).filter((a) => !a.admin_only || !(c.preview && c.previewAs === "hiring")); }
+  // The demo account takes on whichever prospect is loaded: page text holds {client}, {short}, {office}, {hm}, {hm_first}, {hm_title}, {hm_photo} (and the same for people, cfo, ceo)
+  function demoMap(cl) {
+    const m = { client: cl.name || "", short: cl.demo_short || cl.name || "", office: cl.offices || "" };
+    (cl.demo_people || []).forEach((p) => { if (!p || !p.k) return; m[p.k] = p.n || ""; m[p.k + "_first"] = (p.n || "").split(" ")[0]; m[p.k + "_title"] = p.r || ""; m[p.k + "_photo"] = p.photo || ""; });
+    return m;
+  }
+  function demoFill(v, m) {
+    if (typeof v === "string") return v.replace(/\{([a-z_]+)\}/g, (x, k) => (k in m ? m[k] : x));
+    if (Array.isArray(v)) return v.map((x) => demoFill(x, m));
+    if (v && typeof v === "object") { const o = {}; Object.keys(v).forEach((k) => { o[k] = demoFill(v[k], m); }); return o; }
+    return v;
+  }
+  function visibleActs(c, acts) {
+    const list = (acts || []).filter((a) => !a.admin_only || !(c.preview && c.previewAs === "hiring"));
+    if (!(c.client && c.client.is_demo)) return list;
+    const m = demoMap(c.client);
+    return list.map((a) => Object.assign({}, a, { action: demoFill(a.action, m), owner: demoFill(a.owner, m), done_name: demoFill(a.done_name, m) }));
+  }
   function actionRow(c, a, o) {
     o = o || {};
     const done = a.status === "Done";
@@ -407,5 +431,5 @@
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick, visibleActs };
+  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick, visibleActs, demoMap, demoFill };
 })();
