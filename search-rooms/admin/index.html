@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612141141">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612141239">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612141141"></script>
-<script src="/search-rooms/app.js?v=202612141141"></script>
+<script src="/search-rooms/portal.js?v=202612141239"></script>
+<script src="/search-rooms/app.js?v=202612141239"></script>
 <script>
 (async () => {
 const { sb, esc, $, fmtDate, ROOT } = window.YS;
@@ -33,6 +33,7 @@ let staff = new Set();
 const VIEW_KEY = "ys-admin-menu";
 function viewFromHash() { const h = location.hash.slice(1); if (h === "board") return "board"; if (h.startsWith("c=")) return h.slice(2); return "overview"; }
 let view = viewFromHash();
+let demos = [];
 let collapsed = false; try { collapsed = localStorage.getItem(VIEW_KEY) === "closed"; } catch (_) {}
 
 async function load() {
@@ -52,6 +53,9 @@ async function load() {
   clients = a.data || []; searches = b.data || []; contacts = d.data || []; members = e.data || []; recent = f.data || [];
   acts = g.data || []; seen = h.data || []; updates = i.data || []; confs = j.data || []; decs = k.data || []; cands = l.data || [];
   staff = await Y.staffIds();
+  const dp = await sb.from("demo_profiles").select("*").order("name"); demos = dp.data || [];
+  // Activity lines for the demo account read with the loaded prospect's names
+  acts = acts.map((x) => { const cl = clientOf(x.search_id); return cl.is_demo ? Object.assign({}, x, { action: Y.demoFill(x.action, Y.demoMap(cl)), owner: Y.demoFill(x.owner, Y.demoMap(cl)), done_name: Y.demoFill(x.done_name, Y.demoMap(cl)) }) : x; });
 }
 
 // ----- Helpers -----
@@ -112,14 +116,14 @@ function needsList() {
 // ----- Parts -----
 function menu(needs) {
   const count = (cid) => needs.filter((n) => n.cid === cid).length;
-  const sub = (cl) => { const ss = searches.filter((s) => s.client_id === cl.id); const lv = ss.filter((s) => s.status === "live").length, rq = ss.filter((s) => s.status === "requested").length; return cl.is_demo ? "Demo for prospects" : ([lv ? lv + " live" : "", rq ? rq + " requested" : ""].filter(Boolean).join(" · ") || "No searches"); };
+  const sub = (cl) => { const ss = searches.filter((s) => s.client_id === cl.id); const lv = ss.filter((s) => s.status === "live").length, rq = ss.filter((s) => s.status === "requested").length; return cl.is_demo ? "Showing " + cl.name : ([lv ? lv + " live" : "", rq ? rq + " requested" : ""].filter(Boolean).join(" · ") || "No searches"); };
   const item = (key, icon, name, subline, n, on) => `<a class="dm-it${on ? " on" : ""}" href="#${key}" title="${esc(name)}">${icon}${collapsed ? "" : `<span class="dm-txt"><b>${esc(name)}</b>${subline ? `<span>${esc(subline)}</span>` : ""}</span>`}${n ? `<span class="dm-badge">${n}</span>` : ""}</a>`;
   return `<aside class="dm${collapsed ? " closed" : ""}">
     <div class="dm-hd">${collapsed ? "" : "<span>Clients</span>"}<button type="button" class="dm-tog" data-menu aria-label="${collapsed ? "Show the client menu" : "Hide the client menu"}">${collapsed ? "»" : "«"}</button></div>
     ${item("", `<span class="mono dm-home">⌂</span>`, "All searches", "", 0, view === "overview" || view === "board")}
     ${clients.filter((cl) => !cl.is_demo).map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), count(cl.id), view === cl.id)).join("")}
     ${collapsed ? `<button type="button" class="dm-it" data-addclient title="Add client"><span class="mono dm-add">+</span></button>` : `<button type="button" class="b sm dm-addbtn" data-addclient>+ Add client</button>`}
-    ${clients.some((cl) => cl.is_demo) ? `<div class="dm-hd dm-sep">${collapsed ? "" : "<span>Demos</span>"}</div>${clients.filter((cl) => cl.is_demo).map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), 0, view === cl.id)).join("")}` : ""}
+    ${clients.some((cl) => cl.is_demo) ? `<div class="dm-hd dm-sep">${collapsed ? "" : "<span>Demos</span>"}</div>${clients.filter((cl) => cl.is_demo).map((cl) => item("c=" + cl.id, `<span class="mono dm-home">D</span>`, "Demo account", "Showing " + cl.name, 0, view === cl.id)).join("")}` : ""}
   </aside>`;
 }
 
@@ -222,11 +226,15 @@ function clientView(cl, needs) {
   searches.filter((s) => sids.has(s.id) && s.status === "requested").forEach((s) => ev.push({ t: new Date(s.created_at), dot: "acc", html: `New search requested: ${esc(s.title)}` }));
   ev.sort((x, y) => y.t - x.t);
   const when = (t) => days(t) < 1 ? ago(t) : days(t) === 1 ? "Yesterday" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const profilesCard = cl.is_demo ? `<section class="card"><div class="hd"><h2>Who the demo is for</h2><button type="button" class="b sm" data-dprof="new">+ New prospect</button></div>
+    <p class="small muted">Pick the prospect you're showing. Their name, logo, colours and people appear across the demo. The search, candidates and figures stay the same examples.</p>
+    ${demos.map((d) => { const on = d.name === cl.name; return `<div class="dm-p"><span class="mono" style="width:34px;height:34px;background:${esc(d.brand_primary || "#0F4A5E")}">${esc(Y.initials(d.name))}</span><div style="flex:1;min-width:0"><b>${esc(d.name)}</b><div class="small muted">${esc((d.people || []).map((p) => p.n).filter(Boolean).join(", ") || "No people yet")}</div></div>${on ? `<span class="chip acc">Showing now</span>` : `<button type="button" class="b sm" data-duse="${esc(d.id)}">Show this</button>`}<button type="button" class="b sm" data-dprof="${esc(d.id)}">Edit</button></div>`; }).join("") || `<p class="muted small">No prospects yet.</p>`}</section>` : "";
   return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/search-rooms/img/brief.jpg')"></div>
-    <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}${cl.is_demo ? ' <span class="chip demo" style="vertical-align:middle">Demo</span>' : ""}</h1>
+    <div class="in"><div class="kick">${cl.is_demo ? "For showing prospects" : "Client" + (cl.owner_name ? " · " + esc(cl.owner_name) : "")}</div><h1>${cl.is_demo ? "Demo account" : esc(cl.name)}${cl.is_demo ? ' <span class="chip demo" style="vertical-align:middle">Showing ' + esc(cl.name) + '</span>' : ""}</h1>
     <div class="dm-acts"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage access</button><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></section>
   <div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
     <div class="stack">
+      ${profilesCard}
       <section class="card"><div class="hd"><h2>Searches</h2><button type="button" class="b sm" data-newsearch="${esc(cl.id)}">+ New search room</button></div>
         ${ss.map((s) => { if (s.status === "requested") return `<a class="dm-s req" href="${roomUrl(s.id, "room")}"><div class="dm-s1"><b>${esc(s.title)}</b><span class="chip brand">Requested ${esc(fmtDay(s.created_at))}</span></div><div class="small muted">Book the briefing, then set up the room</div></a>`;
           const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id);
@@ -404,6 +412,38 @@ main.addEventListener("click", async (e) => {
       location.href = roomUrl(data.id, "room");
     } });
   const m = e.target.closest("[data-manage]"); if (m) return drawer(m.dataset.manage, m.dataset.tab);
+  // Demo account: show a prospect (copies their details onto the demo client), or add / edit one
+  const du = e.target.closest("[data-duse]");
+  if (du) {
+    const d = demos.find((x) => x.id === du.dataset.duse), cl = clients.find((x) => x.is_demo); if (!d || !cl) return;
+    du.disabled = true;
+    const { error } = await sb.from("clients").update({ name: d.name, demo_short: d.short_name || d.name, owner_name: d.owner_name, offices: d.offices, logo_path: d.logo_path, brand_primary: d.brand_primary, brand_accent: d.brand_accent, brand_bg: null, demo_people: d.people || [] }).eq("id", cl.id);
+    if (error) { du.disabled = false; return alert("Could not switch: " + error.message); }
+    await load(); return draw();
+  }
+  const dpb = e.target.closest("[data-dprof]");
+  if (dpb) {
+    const d = demos.find((x) => x.id === dpb.dataset.dprof) || { people: [] };
+    const SLOTS = [["hm", "Hiring manager"], ["people", "Head of people"], ["cfo", "Finance lead"], ["ceo", "Chief executive"]];
+    const val = { name: d.name || "", short_name: d.short_name || "", owner_name: d.owner_name || "", offices: d.offices || "", logo_path: d.logo_path || "", brand_primary: d.brand_primary || "", brand_accent: d.brand_accent || "" };
+    SLOTS.forEach(([k]) => { const p = (d.people || []).find((x) => x.k === k) || {}; val[k + "_n"] = p.n || ""; val[k + "_r"] = p.r || ""; val[k + "_photo"] = p.photo || ""; });
+    const fields = [{ k: "name", label: "Company name", type: "text" }, { k: "short_name", label: "Short name used in sentences (e.g. Aurora)", type: "text" }, { k: "owner_name", label: "Owner or backer", type: "text" }, { k: "offices", label: "Office (e.g. London)", type: "text" },
+      { k: "logo_path", label: "Logo web address (white or light version)", type: "text" }, { k: "brand_primary", label: "Main colour (#002552)", type: "text" }, { k: "brand_accent", label: "Accent colour (#2CD4C0)", type: "text" }];
+    SLOTS.forEach(([k, l]) => fields.push({ k: k + "_n", label: l + ": name", type: "text" }, { k: k + "_r", label: l + ": job title", type: "text" }, { k: k + "_photo", label: l + ": photo web address (optional)", type: "text" }));
+    return Y.openEditor({ title: d.id ? "Edit " + d.name : "New prospect", help: "Used only in the demo account. The search, candidates and figures stay the same examples.", fields, value: val,
+      onSave: async (v) => {
+        if (!(v.name || "").trim()) throw new Error("Add a company name");
+        const hex = (x) => /^#[0-9a-f]{6}$/i.test((x || "").trim()) ? x.trim().toUpperCase() : null;
+        const row = { name: v.name.trim(), short_name: (v.short_name || "").trim() || null, owner_name: (v.owner_name || "").trim() || null, offices: (v.offices || "").trim() || null, logo_path: (v.logo_path || "").trim() || null, brand_primary: hex(v.brand_primary), brand_accent: hex(v.brand_accent),
+          people: SLOTS.map(([k]) => ({ k, n: (v[k + "_n"] || "").trim(), r: (v[k + "_r"] || "").trim(), photo: (v[k + "_photo"] || "").trim() })).filter((p) => p.n) };
+        const r = d.id ? await sb.from("demo_profiles").update(row).eq("id", d.id) : await sb.from("demo_profiles").insert(row);
+        if (r.error) throw r.error;
+        const cl = clients.find((x) => x.is_demo);
+        // Editing the prospect being shown updates the demo straight away
+        if (d.id && cl && cl.name === d.name) await sb.from("clients").update({ name: row.name, demo_short: row.short_name || row.name, owner_name: row.owner_name, offices: row.offices, logo_path: row.logo_path, brand_primary: row.brand_primary, brand_accent: row.brand_accent, demo_people: row.people }).eq("id", cl.id);
+        await load(); draw();
+      } });
+  }
   if (e.target.closest("[data-addclient]")) Y.openEditor({ title: "Add a client", fields: [{ k: "name", label: "Company name", type: "text" }, { k: "owner_name", label: "Owner or backer", type: "text" }, { k: "brand_primary", label: "Main colour (#0F4A5E)", type: "text" }, { k: "brand_accent", label: "Accent colour (#DB6F2A)", type: "text" }], value: {}, onSave: async (v) => {
     if (!(v.name || "").trim()) throw new Error("Add a company name");
     const hex = (x) => /^#[0-9a-f]{6}$/i.test((x || "").trim()) ? x.trim().toUpperCase() : null;
