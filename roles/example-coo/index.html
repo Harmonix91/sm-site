@@ -140,6 +140,31 @@ nav .w{height:72px;display:flex;align-items:center;justify-content:space-between
 .jd-facts dt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .jd-facts dd{margin:4px 0 0;color:var(--ink);font-weight:500}
 .jd-note{margin-top:30px;font-size:14px}.jd-note a{color:var(--teal)}
+
+/* The story so far */
+.founder{margin:64px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 18px;max-width:900px}
+.founder .fq{font-size:90px;line-height:.8;color:var(--green);font-weight:600}
+.founder blockquote{font-size:clamp(22px,2.4vw,31px);line-height:1.35;font-weight:500;letter-spacing:-.01em}
+.founder figcaption{grid-column:2;margin-top:14px;font-size:15px;opacity:.85}.founder figcaption b{color:var(--green);font-weight:600}
+.tl{list-style:none;padding:0;margin:72px 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:22px;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:41px;height:2px;background:rgba(255,255,255,.18)}
+.tl::after{content:"";position:absolute;left:0;top:41px;height:2px;width:0;background:var(--green);transition:width 2.4s ease .3s}
+.reveal.in .tl::after{width:calc(100% - 20px)}
+.tl li{position:relative;padding-top:66px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in .tl li{opacity:1;transform:none}
+.tl li:nth-child(1){transition-delay:.3s}.tl li:nth-child(2){transition-delay:.65s}.tl li:nth-child(3){transition-delay:1s}.tl li:nth-child(4){transition-delay:1.35s}.tl li:nth-child(5){transition-delay:1.7s}.tl li:nth-child(6){transition-delay:2.05s}
+.tl li::before{content:"";position:absolute;left:0;top:35px;width:14px;height:14px;border-radius:50%;background:var(--navy);border:2px solid var(--green)}
+.tl li.now::before{background:var(--green);box-shadow:0 0 0 6px rgba(242,168,59,.25)}
+.tl .y{position:absolute;top:0;left:0;font-size:24px;font-weight:600;color:var(--green);letter-spacing:-.02em}
+.tl b{display:block;font-size:16.5px;font-weight:600;line-height:1.3}
+.tl p{margin-top:6px;font-size:14px;line-height:1.55;opacity:.82}
+.band .stats{margin-top:72px;padding-top:40px;border-top:1px solid rgba(255,255,255,.18)}
+.next{margin-top:56px;display:flex;align-items:center;gap:24px;background:var(--green);color:var(--navy);border-radius:18px;padding:26px 32px;text-decoration:none;transition:transform .25s}
+.next:hover{transform:translateY(-2px)}
+.next .nk{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.next .nt{flex:1;font-size:clamp(18px,1.8vw,23px);font-weight:600;line-height:1.3}
+.next .na{font-size:30px}
+@media (max-width:900px){.tl{grid-template-columns:1fr;gap:0}.tl::before,.tl::after{left:6px;right:auto;top:0;bottom:0;width:2px;height:auto}.reveal.in .tl::after{width:2px;height:100%}.tl li{padding:0 0 26px 34px}.tl li::before{top:4px}.tl .y{position:static;display:block;font-size:20px}.next{flex-direction:column;align-items:flex-start;gap:8px}}
 footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 @media (max-width:900px){.two,.hm{grid-template-columns:1fr!important}.stats{grid-template-columns:repeat(2,1fr)}.faces{grid-template-columns:repeat(3,1fr)}.org4{grid-template-columns:1fr 1fr}.org-fork,.cells{display:none}.jd summary,.jd-body{padding:32px 26px}.jd-facts{grid-template-columns:1fr}}
 </style></head><body>
@@ -162,21 +187,39 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
  </div>
 </div>
 
-<!-- 01 About -->
+<!-- 01 The story so far -->
 <section style="margin-top:48px" class="reveal band"><div class="w">
- <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>About Tarnwell</div>
-  <div><h2 class="mid">Storage that keeps the grid steady</h2>
-   <p style="margin-top:20px;font-size:18px">Tarnwell Energy develops, owns and operates grid-scale battery storage across Great Britain, plus private-wire networks that connect solar, storage and large energy users. It was founded in 2017, took on a long-term infrastructure investor in 2022, and is now one of the faster-growing independent storage platforms in the country.</p></div></div>
+ <div class="two" style="display:grid;grid-template-columns:1fr 1.6fr;gap:60px"><div class="chap"><b>01</b>The story so far</div>
+  <div><h2 class="mid">From one field in Somerset to 38 sites</h2>
+   <p style="margin-top:20px;font-size:18px">Tarnwell Energy builds, owns and runs grid-scale battery storage across Great Britain, plus private-wire networks that link solar, storage and large energy users. It stores cheap clean power when there's too much of it, and gives it back when the grid needs it.</p></div></div>
+
+ <figure class="founder">
+  <span class="fq">“</span>
+  <blockquote>We started Tarnwell because the grid needed somewhere to keep clean power for later. Nobody was building storage at the size it needed, so we did.</blockquote>
+  <figcaption><b>Ruth Okafor-Lane</b> · Co-founder and CEO</figcaption>
+ </figure>
+
+ <ol class="tl">
+  <li><span class="y">2017</span><b>Two founders, one site</b><p>Ruth Okafor-Lane and engineer Tom Ellery start Tarnwell in Bristol and build a 20 MW battery in Somerset.</p></li>
+  <li><span class="y">2019</span><b>First 100 MW</b><p>Five sites running and the first contracts to balance the national grid.</p></li>
+  <li><span class="y">2021</span><b>Private wire</b><p>A first network linking solar, storage and a food factory next door, cutting the factory's bills by a quarter.</p></li>
+  <li><span class="y">2022</span><b>An investor for the long term</b><p>An infrastructure fund backs a £300m plan to build across Great Britain.</p></li>
+  <li><span class="y">2024</span><b>Past 1 GW</b><p>Thirty sites built or building, from Cornwall to the Scottish borders.</p></li>
+  <li class="now"><span class="y">Today</span><b>Building to running</b><p>Most of the value now comes from running what's been built well.</p></li>
+ </ol>
+
  <div class="stats">
   <div><b data-count="1400" data-suffix=" MW">0</b><span>Operating or in construction</span></div>
   <div><b data-count="38">0</b><span>Sites across Great Britain</span></div>
   <div><b data-count="140" data-suffix="+">0</b><span>People, half in operations</span></div>
   <div><b data-count="96" data-suffix="%">0</b><span>Fleet availability today. The aim is 98%</span></div>
  </div>
+
+ <a class="next" href="#role"><span class="nk">The next chapter</span><span class="nt">Double the portfolio by 2029, and run it brilliantly. That's where the COO comes in.</span><span class="na">→</span></a>
 </div></section>
 
 <!-- 02 The role -->
-<section class="w reveal">
+<section class="w reveal" id="role">
  <div class="chap" style="margin-bottom:22px"><b>02</b>The role</div>
  <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-t="0">The Role</button><button role="tab" aria-selected="false" data-t="1">Year One</button><button role="tab" aria-selected="false" data-t="2">Who'll Thrive</button><button role="tab" aria-selected="false" data-t="3">Package</button>
