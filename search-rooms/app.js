@@ -348,6 +348,8 @@
   }
   async function fileUrl(path, secs) {
     if (!path) return "";
+    // A file on the website itself (e.g. the demo account's example CVs) opens directly
+    if (/^\/[^/]/.test(path)) return path;
     const { data } = await sb.storage.from("client-files").createSignedUrl(path, secs || 3600);
     return (data && data.signedUrl) || "";
   }
