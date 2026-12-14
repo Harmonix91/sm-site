@@ -99,8 +99,9 @@ function menu(needs) {
   return `<aside class="dm${collapsed ? " closed" : ""}">
     <div class="dm-hd">${collapsed ? "" : "<span>Clients</span>"}<button type="button" class="dm-tog" data-menu aria-label="${collapsed ? "Show the client menu" : "Hide the client menu"}">${collapsed ? "»" : "«"}</button></div>
     ${item("", `<span class="mono dm-home">⌂</span>`, "All searches", "", 0, view === "overview" || view === "board")}
-    ${clients.map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), count(cl.id), view === cl.id)).join("")}
+    ${clients.filter((cl) => !cl.is_demo).map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), count(cl.id), view === cl.id)).join("")}
     ${collapsed ? `<button type="button" class="dm-it" data-addclient title="Add client"><span class="mono dm-add">+</span></button>` : `<button type="button" class="b sm dm-addbtn" data-addclient>+ Add client</button>`}
+    ${clients.some((cl) => cl.is_demo) ? `<div class="dm-hd dm-sep">${collapsed ? "" : "<span>Demos</span>"}</div>${clients.filter((cl) => cl.is_demo).map((cl) => item("c=" + cl.id, mono(cl, 34), cl.name, sub(cl), 0, view === cl.id)).join("")}` : ""}
   </aside>`;
 }
 
@@ -138,7 +139,7 @@ document.addEventListener("input", (e) => {
 function overview(needs) {
   const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && !clientOf(a.search_id).is_demo && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
     .sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : 1);
-  const live = searches.filter((s) => s.status === "live");
+  const live = searches.filter((s) => s.status === "live" && !clientOf(s.id).is_demo);
   return `<section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
     ${live.length ? `<div class="ls-list">${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id); const st = s.stage || 0;
       return `<div class="ls-row">
@@ -182,7 +183,7 @@ function board(needs) {
       ${s.status === "requested" ? `<a class="b sm" style="justify-self:start" href="${roomUrl(s.id, "room")}">Set up room</a>` : `<div class="bd-foot">${v ? `${esc(short(userName(v.user_id)))} visited ${ago(v.seen_at)}` : "No client visit yet"} · ${u ? "update " + ago(u.sent_at) : "no update sent"}</div>`}
     </div>`;
   };
-  return `<div class="bd">${cols.map(([k, t]) => { const list = searches.filter((s) => k === "requested" ? s.status === "requested" : s.status === "live" && String(s.stage || 0) === k);
+  return `<div class="bd">${cols.map(([k, t]) => { const list = searches.filter((s) => !clientOf(s.id).is_demo).filter((s) => k === "requested" ? s.status === "requested" : s.status === "live" && String(s.stage || 0) === k);
     return `<div class="bd-col" ${k !== "requested" ? `data-drop="${k}"` : ""}><h3><span>${esc(t)}</span><span>${list.length}</span></h3>${list.map(card).join("")}</div>`; }).join("")}</div>
   <p class="small muted">Drag a card to move a search to another stage. The client's search room shows the new stage straight away.</p>`;
 }
