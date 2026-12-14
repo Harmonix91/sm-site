@@ -476,3 +476,5 @@ body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.
 
 /* Demo rooms shown to prospects */
 .chip.demo{background:#FFF4D6;color:#8A6000;border:1px solid #F0D58A;font-weight:600;letter-spacing:.02em}
+.dm-sep{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.cl-ex{cursor:default}.cl-ex:hover{transform:none;box-shadow:none}
