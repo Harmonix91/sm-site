@@ -34,7 +34,7 @@ async def main():
                 except Exception as e: errs.append(f'{name} click {c}: {e}')
             await pg.screenshot(path=f'{OUT}/{name}.png', full_page=True)
             await pg.close()
-        jobs=json.loads(sys.argv[1])
+        jobs=json.loads(open(sys.argv[1][1:]).read() if sys.argv[1].startswith('@') else sys.argv[1])  # @file for long jobs
         for j in jobs: await shoot(**j)
         print('\n'.join(errs) or 'no errors')
         await b.close()
