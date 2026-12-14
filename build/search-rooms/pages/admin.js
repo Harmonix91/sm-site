@@ -86,13 +86,15 @@ function needsList() {
     const u = lastUpdate(s.id);
     if (!u || days(u.sent_at) >= 7) out.push({ cid: cl.id, t: new Date(0), dot: "", html: `No update sent to ${esc(cl.name || "")} ${u ? "for " + days(u.sent_at) + " days" : "yet"}`, sub: esc(s.title), cta: "Update", href: roomUrl(s.id, "room") });
   });
-  return out.sort((x, y) => y.t - x.t);
+  // Demo clients are for showing prospects, so they never need anything
+  const demo = new Set(clients.filter((cl) => cl.is_demo).map((cl) => cl.id));
+  return out.filter((x) => !demo.has(x.cid)).sort((x, y) => y.t - x.t);
 }
 
 // ----- Parts -----
 function menu(needs) {
   const count = (cid) => needs.filter((n) => n.cid === cid).length;
-  const sub = (cl) => { const ss = searches.filter((s) => s.client_id === cl.id); const lv = ss.filter((s) => s.status === "live").length, rq = ss.filter((s) => s.status === "requested").length; return [lv ? lv + " live" : "", rq ? rq + " requested" : ""].filter(Boolean).join(" · ") || "No searches"; };
+  const sub = (cl) => { const ss = searches.filter((s) => s.client_id === cl.id); const lv = ss.filter((s) => s.status === "live").length, rq = ss.filter((s) => s.status === "requested").length; return cl.is_demo ? "Demo for prospects" : ([lv ? lv + " live" : "", rq ? rq + " requested" : ""].filter(Boolean).join(" · ") || "No searches"); };
   const item = (key, icon, name, subline, n, on) => `<a class="dm-it${on ? " on" : ""}" href="#${key}" title="${esc(name)}">${icon}${collapsed ? "" : `<span class="dm-txt"><b>${esc(name)}</b>${subline ? `<span>${esc(subline)}</span>` : ""}</span>`}${n ? `<span class="dm-badge">${n}</span>` : ""}</a>`;
   return `<aside class="dm${collapsed ? " closed" : ""}">
     <div class="dm-hd">${collapsed ? "" : "<span>Clients</span>"}<button type="button" class="dm-tog" data-menu aria-label="${collapsed ? "Show the client menu" : "Hide the client menu"}">${collapsed ? "»" : "«"}</button></div>
@@ -134,14 +136,14 @@ document.addEventListener("input", (e) => {
 });
 
 function overview(needs) {
-  const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
+  const waitingOn = acts.filter((a) => a.side === "client" && a.status !== "Done" && !clientOf(a.search_id).is_demo && (searches.find((s) => s.id === a.search_id) || {}).status === "live")
     .sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : 1);
   const live = searches.filter((s) => s.status === "live");
   return `<section class="card"><div class="hd"><h2>Live searches</h2><span class="small muted">${live.length}</span></div>
     ${live.length ? `<div class="ls-list">${live.map((s) => { const cl = clientOf(s.id); const v = lastVisit(s.id), u = lastUpdate(s.id), cf = confirmedOn(s.id); const st = s.stage || 0;
       return `<div class="ls-row">
         ${mono(cl, 42)}
-        <div class="ls-main"><a class="ls-title" href="${roomUrl(s.id, "room")}">${esc(s.title)}</a><div class="small muted">${esc(cl.name || "")}</div></div>
+        <div class="ls-main"><a class="ls-title" href="${roomUrl(s.id, "room")}">${esc(s.title)}</a><div class="small muted">${esc(cl.name || "")}${cl.is_demo ? ' <span class="chip demo">Demo</span>' : ""}</div></div>
         <div class="ls-stage"><div class="ls-bar">${STG.map((_, i) => `<i class="${i < st ? "done" : i === st ? "on" : ""}"></i>`).join("")}</div><span>${esc(STG[st])}</span></div>
         <div class="ls-f"><span>Brief</span><b>${cf ? `<em class="ok">✓ ${esc(fmtDay(cf.confirmed_at))}</em>` : "Not confirmed"}</b></div>
         <div class="ls-f"><span>Client last in</span><b${v && days(v.seen_at) >= 7 ? ' class="late"' : ""}>${v ? `${esc(short(userName(v.user_id)))}, ${ago(v.seen_at)}` : "Not yet"}</b></div>
@@ -202,7 +204,7 @@ function clientView(cl, needs) {
   ev.sort((x, y) => y.t - x.t);
   const when = (t) => days(t) < 1 ? ago(t) : days(t) === 1 ? "Yesterday" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   return `<section class="hero dm-hero" style="--brand:${esc(cl.brand_primary || "#0F4A5E")}"><div class="ph" style="background-image:url('/search-rooms/img/brief.jpg')"></div>
-    <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}</h1>
+    <div class="in"><div class="kick">Client${cl.owner_name ? " · " + esc(cl.owner_name) : ""}</div><h1>${esc(cl.name)}${cl.is_demo ? ' <span class="chip demo" style="vertical-align:middle">Demo</span>' : ""}</h1>
     <div class="dm-acts"><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=0">Open</a><a class="b sm" href="${ROOT}client/?c=${esc(cl.id)}&preview=1">View as client</a><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="access">Manage access</button><button type="button" class="b sm" data-manage="${esc(cl.id)}" data-tab="brand">Branding</button></div></div></section>
   <div class="cols" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
     <div class="stack">

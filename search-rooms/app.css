@@ -473,3 +473,6 @@ body.dash-page .me>button{background:transparent;border-color:rgba(255,255,255,.
 .pv-o{border:0;background:none;font:inherit;font-weight:600;padding:5px 10px;white-space:nowrap;border-radius:999px;cursor:pointer;color:var(--soft)}
 .pv-o.on{background:var(--accent);color:var(--on-accent,#fff)}
 .pv-x{color:var(--mut);font-weight:500}.pv-x:hover{color:var(--ink)}
+
+/* Demo rooms shown to prospects */
+.chip.demo{background:#FFF4D6;color:#8A6000;border:1px solid #F0D58A;font-weight:600;letter-spacing:.02em}
