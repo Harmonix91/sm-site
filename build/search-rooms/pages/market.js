@@ -155,7 +155,8 @@ function draw() {
   ${mapView(M, G)}
   ${noSurvey && (P.adverts || []).length ? advertCard(P) : ""}
   <div class="cols" style="align-items:stretch">
-    ${noReasons ? pending("Why people said no", "", (M.map || {}).pending_reasons || "Fills in from our first conversations.") : `<section class="card">${head("Why people said no", M.reasons_title, Y.editBtn(c, "reasons"))}</section>`}
+    ${noReasons ? pending("Why people said no", "", (M.map || {}).pending_reasons || "Fills in from our first conversations.") : `<section class="card">${head("Why people said no", M.reasons_title, Y.editBtn(c, "reasons") + Y.commentBtn("Why people said no"))}
+      <div style="display:grid;gap:10px">${R.map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding-bottom:10px;border-bottom:1px solid var(--line)"><span>${esc(r.k)}</span><b>${esc(r.n)}</b></div>`).join("")}</div></section>`}
     ${noBrand ? pending("What they think of " + c.client.name, "", (M.map || {}).pending_brand || "Fills in from our first conversations.") : ""}
   </div>`;
     return;
