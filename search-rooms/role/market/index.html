@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612171155">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612171157">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612171155"></script>
-<script src="/search-rooms/app.js?v=202612171155"></script>
+<script src="/search-rooms/portal.js?v=202612171157"></script>
+<script src="/search-rooms/app.js?v=202612171157"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -37,7 +37,7 @@ const SAMPLE = { R: "recommended", P: "presented", E: "assessed", S: "spoken", A
 const FIT = { strong: ["Strong fit", "acc"], call: ["Worth a call", "brand"], step: ["Step-up", ""], adj: ["Adjacent", ""], notfit: ["Not a fit", ""], top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
 const FITC = { strong: "var(--accent)", top: "var(--accent)", call: "var(--brand)", rel: "var(--brand)", step: "color-mix(in srgb,var(--brand) 45%,#fff)", pos: "color-mix(in srgb,var(--brand) 45%,#fff)", adj: "#C9D6DB", notfit: "#E6ECEE", sen: "#E6ECEE", far: "#E6ECEE", no: "#E6ECEE" };
 const FITO = ["strong", "call", "step", "adj", "notfit"];
-let pop = new URLSearchParams(location.search).get("tab") || "", fit = "all", q = "";
+let pop = new URLSearchParams(location.search).get("tab") || "", fit = "all", q = "", sec = "all";
 let people = [], salaries = [], exampleDots = false;
 
 async function load() {
@@ -224,11 +224,14 @@ function openPop(kind) {
 }
 
 function mapTab() {
-  const counts = { all: people.length }; Object.keys(FIT).forEach((k) => { counts[k] = people.filter((p) => p.fit === k).length; });
+  const pool = people.filter((p) => sec === "all" || (p.area || "Other") === sec);
+  const counts = { all: pool.length }; Object.keys(FIT).forEach((k) => { counts[k] = pool.filter((p) => p.fit === k).length; });
   const fo = (p) => { const i = FITO.indexOf(fitKey(p.fit)); return i < 0 ? 9 : i; };
-  const rows = people.filter((p) => (fit === "all" || p.fit === fit) && (!q || (p.full_name + " " + p.company + " " + p.role_title).toLowerCase().includes(q))).sort((a, b) => fo(a) - fo(b) || String(a.company).localeCompare(String(b.company)));
+  const secs = [...new Set(people.map((p) => p.area || "Other"))].sort();
+  const inSec = (p) => sec === "all" || (p.area || "Other") === sec;
+  const rows = people.filter((p) => inSec(p) && (fit === "all" || p.fit === fit) && (!q || (p.full_name + " " + p.company + " " + p.role_title).toLowerCase().includes(q))).sort((a, b) => fo(a) - fo(b) || String(a.company).localeCompare(String(b.company)));
   const btn = (k, l) => counts[k] || k === "all" ? `<button type="button" class="b ${fit === k ? "pri" : ""}" data-fit="${k}">${esc(l)} ${counts[k]}</button>` : "";
-  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${btn("all", "All")}${Object.entries(FIT).map(([k, [l]]) => btn(k, l)).join("")}<span style="flex:1"></span><label class="sr" for="mq">Search name or company</label><input id="mq" class="in-text" style="width:240px" placeholder="Search name or company" value="${esc(q)}"></div>
+  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${btn("all", "All")}${Object.entries(FIT).map(([k, [l]]) => btn(k, l)).join("")}<label class="sr" for="msec">Sector</label><select id="msec" class="in-text" style="width:auto"><option value="all">All sectors</option>${secs.map((k) => `<option value="${esc(k)}"${sec === k ? " selected" : ""}>${esc(k)} (${people.filter((p) => (p.area || "Other") === k).length})</option>`).join("")}</select><span style="flex:1"></span><label class="sr" for="mq">Search name or company</label><input id="mq" class="in-text" style="width:240px" placeholder="Search name or company" value="${esc(q)}"></div>
   <div style="border:1px solid var(--line2);border-radius:14px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;background:#F8FAFA">${["Name", "Current role", "Company", "Location", "Fit", "Stage"].map((h) => `<th style="padding:12px;border-bottom:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--brand-ink)">${h}</th>`).join("")}</tr></thead>
   <tbody>${rows.map((p) => { const f = FIT[p.fit] || ["", ""]; const s = STG[RANK[p.stage] || 0]; return `<tr><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;font-weight:600">${p.url ? `<a href="${esc(window.YS.safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.full_name)}</a>` : esc(p.full_name)}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.role_title || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.company || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4;color:#2C424D">${esc(p.location || "")}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${f[0] ? `<span class="chip ${f[1]}" ${p.fit_note ? `title="${esc(p.fit_note)}"` : ""}>${esc(f[0])}</span>` : ""}</td><td style="padding:11px 12px;border-bottom:1px solid #EEF2F4">${c.canEdit ? `<select data-stage="${esc(p.id)}" class="in-text" style="padding:4px 8px;width:auto">${STG.map(([k, l]) => `<option value="${k}" ${k === p.stage ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap"><i class="dot" style="width:10px;height:10px;${s[2]}"></i>${esc(s[1])}</span>`}</td></tr>`; }).join("") || `<tr><td colspan="6" style="padding:20px" class="muted">Nobody matches.</td></tr>`}</tbody></table></div>
   <p class="small muted">Showing ${rows.length} of ${people.length}.${c.canEdit ? " Stages save as you change them." : ""}</p>`;
@@ -269,6 +272,7 @@ document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-pop]"); if (o) return openPop(o.dataset.pop);
   const ft = e.target.closest(".pop [data-fit]"); if (ft) { fit = ft.dataset.fit; openPop("map"); }
 });
+document.addEventListener("change", (e) => { if (e.target.id === "msec") { sec = e.target.value; openPop("map"); } });
 document.addEventListener("input", (e) => { if (e.target.id === "mq") { q = e.target.value.toLowerCase(); const at = e.target.selectionStart; openPop("map"); const i = $("mq"); i.focus(); i.setSelectionRange(at, at); } });
 document.addEventListener("change", async (e) => {
   const s = e.target.closest("[data-stage]"); if (!s) return;
