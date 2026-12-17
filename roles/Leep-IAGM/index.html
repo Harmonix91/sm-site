@@ -165,7 +165,20 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 .next .nt{flex:1;font-size:clamp(18px,1.8vw,23px);font-weight:600;line-height:1.3}
 .next .na{font-size:30px}
 @media (max-width:900px){.tl{grid-template-columns:1fr;gap:0}.tl::before,.tl::after{left:6px;right:auto;top:0;bottom:0;width:2px;height:auto}.reveal.in .tl::after{width:2px;height:100%}.tl li{padding:0 0 26px 34px}.tl li::before{top:4px}.tl .y{position:static;display:block;font-size:20px}.next{flex-direction:column;align-items:flex-start;gap:8px}}
-</style></head><body>
+</style><style>
+.offices{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}
+.office{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.office iframe{display:block;width:100%;height:300px;border:0;filter:saturate(.85)}
+.office .ob{padding:26px 28px 28px;display:grid;gap:14px}
+.office .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sm-orange)}
+.office h3{font-size:clamp(24px,2.4vw,30px);color:var(--sm);margin-top:2px}
+.office address{font-style:normal;color:var(--soft);line-height:1.55}
+.office .travel{display:grid;gap:6px;color:var(--mut);font-size:15px;padding-top:14px;border-top:1px solid var(--line)}
+.office .travel b{color:var(--ink);font-weight:600}
+.office .dir{justify-self:start;margin-top:4px}
+@media(max-width:820px){.offices{grid-template-columns:1fr}.office iframe{height:240px}}
+</style>
+</head><body>
 
 <nav><div class="w"><a href="/" class="sm-logo" style="text-decoration:none">Sonder <span>&amp;</span> Metric</a><a class="pill" href="mailto:josh@sonderandmetric.com?subject=Leep%20Internal%20Audit%20role">Talk to Josh →</a></div></nav>
 
@@ -265,7 +278,7 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
    <div><h3>Vicky Bell</h3></div>
    <p class="r">Director of Regulation &amp; Compliance</p>
    <p style="opacity:.85;font-size:15px">The role reports to Vicky. She leads the search on Leep’s side and works with you day to day.</p>
-   <p class="hm-meet">You’ll meet Vicky at Stage 1 at Leep’s Salford Quays office.</p>
+   <p class="hm-meet">You’ll meet Vicky in person at Stage 1.</p>
   </div>
   <div class="hm-main">
    <p class="quote">This function needs to be built, not inherited. I want someone who can write the strategy and do the testing: from the weeds all the way up to the stars.</p>
@@ -311,8 +324,35 @@ function close(){m.classList.remove('on');b.innerHTML=''}document.getElementById
 </section>
 
 <!-- 05 The people -->
+<!-- 06 Where you'd work -->
+<section class="w reveal" id="offices">
+ <div class="chap"><b>06</b>Where you’d work</div>
+ <h2 class="mid" style="margin:14px 0 12px">Two offices. You pick your base.</h2>
+ <p style="color:var(--mut);max-width:720px">The role is hybrid, three days a week in the office. Base yourself at either site.</p>
+ <div class="offices">
+  <div class="office">
+   <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of Leep's Salford Quays office" src="https://www.google.com/maps?q=Metro,+33+Trafford+Road,+Salford,+M5+3NN&amp;z=15&amp;output=embed"></iframe>
+   <div class="ob">
+    <div><span class="tag">North · Head office</span><h3>Salford Quays, Manchester</h3></div>
+    <address>Leep Utilities<br>Level 2, Metro<br>33 Trafford Road<br>Salford Quays, M5 3NN</address>
+    <div class="travel"><span><b>Tram:</b> Metrolink, Exchange Quay stop</span><span><b>Nearby:</b> MediaCityUK, Old Trafford, M602</span></div>
+    <a class="pill dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=33+Trafford+Road,+Salford,+M5+3NN">Get directions →</a>
+   </div>
+  </div>
+  <div class="office">
+   <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of Leep's Reading office" src="https://www.google.com/maps?q=100+Brook+Drive,+Green+Park,+Reading&amp;z=15&amp;output=embed"></iframe>
+   <div class="ob">
+    <div><span class="tag">South</span><h3>Green Park, Reading</h3></div>
+    <address>Leep Utilities<br>100 Brook Drive<br>Green Park<br>Reading, RG2</address>
+    <div class="travel"><span><b>Train:</b> Reading Green Park station</span><span><b>Nearby:</b> M4 junction 11, Reading town centre</span></div>
+    <a class="pill dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=100+Brook+Drive,+Green+Park,+Reading">Get directions →</a>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section style="background:var(--paper)" class="reveal"><div class="w two" style="display:grid;grid-template-columns:1fr 1.7fr;gap:60px;align-items:start">
- <div><div class="chap"><b>06</b>Who you’d be working with</div><div class="bio" id="bio" style="margin-top:28px"></div></div>
+ <div><div class="chap"><b>07</b>Who you’d be working with</div><div class="bio" id="bio" style="margin-top:28px"></div></div>
  <div class="faces">
   <button class="face on" data-p="0" style="background-image:url(img/vicky-bell.jpg)" aria-label="Vicky Bell"></button>
   <button class="face none" data-p="1" aria-label="Alison Wheeler">AW</button>
@@ -323,11 +363,11 @@ function close(){m.classList.remove('on');b.innerHTML=''}document.getElementById
 
 <!-- 05 How it works (Sonder & Metric) -->
 <section class="reveal" id="talk"><div class="w two" style="display:grid;grid-template-columns:1.4fr 1fr;gap:64px">
- <div><div class="chap" style="color:var(--sm)"><b style="color:var(--sm-orange)">07</b>How it works</div><h2 class="mid" style="margin:14px 0 12px">Four steps, no surprises</h2>
+ <div><div class="chap" style="color:var(--sm)"><b style="color:var(--sm-orange)">08</b>How it works</div><h2 class="mid" style="margin:14px 0 12px">Four steps, no surprises</h2>
   <p style="color:var(--mut);margin-bottom:26px">Conversations run through December, with a pause from 24 December to 2 January. Leep reviews the shortlist in the first week of January and interviews from 18 January.</p>
   <div class="step"><h3>A confidential call<span class="when">December</span></h3><p>30 minutes with Josh. Your questions first, no CV needed.</p></div>
   <div class="step"><h3>Our assessment<span class="when">Before the shortlist</span></h3><p>A structured interview against Leep’s eight-area scorecard.</p></div>
-  <div class="step"><h3>Stage 1 with Leep<span class="when">From 18 January</span></h3><p>60 minutes at Leep’s Salford Quays office with Vicky Bell and Alison Wheeler. Everyone gets the same core questions, scored separately by each of them.</p></div>
+  <div class="step"><h3>Stage 1 with Leep<span class="when">From 18 January</span></h3><p>60 minutes in person, at Salford Quays or Reading depending on your base, with Vicky Bell and Alison Wheeler. Everyone gets the same core questions, scored separately by each of them.</p></div>
   <div class="step" style="border-bottom:1px solid #D8DFE2"><h3>Stage 2<span class="when">Late January</span></h3><p>Your presentation on an audit and risk brief, then questions from Lee Kitchen, CFO. Likely on Teams.</p></div></div>
  <div style="align-self:start"><div class="sm-card"><div style="width:64px;height:64px;border-radius:50%;background:#2A6578;display:grid;place-items:center;font-weight:600">JF</div>
   <h3 style="font-size:30px;margin-top:20px">You talk to us before anyone else.</h3><p style="margin-top:12px;opacity:.85">Nothing about you goes to Leep until you say so.</p>
