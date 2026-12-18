@@ -59,7 +59,7 @@ const fitBar = (n, total, h) => `<div style="display:flex;height:${h}px;border-r
 const fitLegend = (n) => `<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)">${FITO.filter((k) => n[k]).map((k) => `<span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${FITC[k]};${k === "notfit" ? "border:1px solid #C9D6DB;" : ""}margin-right:6px;vertical-align:-1px"></i>${esc(FIT[k][0])} ${n[k]}</span>`).join("")}</div>`;
 function funnel(steps) {
   const top = Math.max(1, ...steps.map((x) => +x.n || 0));
-  return `<div class="mm-fun">${steps.map((x, i) => { const last = i === steps.length - 1; const w = Math.max(14, Math.sqrt((+x.n || 0) / top) * 100); return `<div class="mm-step"><div class="mm-n${last ? " acc" : ""}">${esc(x.n)}</div><div class="mm-k">${esc(x.k)}</div><div class="mm-bar"><span style="width:${w.toFixed(1)}%;background:${last ? "var(--accent)" : `color-mix(in srgb,var(--brand) ${100 - i * 14}%,#fff)`}"></span></div>${x.d ? `<div class="mm-d">${esc(x.d)}</div>` : ""}</div>`; }).join("")}</div>`;
+  return `<div class="mm-fun" style="grid-template-columns:repeat(${Math.max(1, steps.length)},minmax(0,1fr))">${steps.map((x, i) => { const last = i === steps.length - 1; const w = Math.max(14, Math.sqrt((+x.n || 0) / top) * 100); return `<div class="mm-step"><div class="mm-n${last ? " acc" : ""}">${esc(x.n)}</div><div class="mm-k">${esc(x.k)}</div><div class="mm-bar"><span style="width:${w.toFixed(1)}%;background:${last ? "var(--accent)" : `color-mix(in srgb,var(--brand) ${100 - i * 14}%,#fff)`}"></span></div>${x.d ? `<div class="mm-d">${esc(x.d)}</div>` : ""}</div>`; }).join("")}</div>`;
 }
 function rings(o) {
   // One office: inner disc = within an hour, outer ring = 60 to 80 minutes. Disc area scales with headcount.
@@ -82,7 +82,7 @@ function mapView(M, G) {
   const max = Math.max(1, ...secs.map((x) => x[2]));
   const reg = A.regions || {};
   return `
-  <section class="card mm-hero">${head("The search so far", M.headline || A.take, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length} people`])}
+  <section class="card mm-hero">${head("The search so far", M.headline || A.take, Y.editBtn(c, "top") + Y.editBtn(c, "funnel", "Edit numbers") + Y.commentBtn("The search so far"), ["map", `See all ${people.length} people`])}
     ${funnel(A.funnel || [])}</section>
   <div class="cols" style="align-items:stretch">
     <section class="card">${head("Where the talent sits", A.where_title, Y.commentBtn("Where the talent sits"))}
@@ -128,9 +128,9 @@ const MMCSS = `<style>
 .mm-tn{font-size:24px;font-weight:600;color:var(--brand-ink);line-height:1.1}.mm-tn.acc{color:var(--accent-ink)}
 .mm-read{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}.mm-read.first{border-left:4px solid var(--accent)}
 .mm-pbox{display:flex;gap:14px;align-items:center;background:var(--tint);border:1px dashed var(--line2);border-radius:12px;padding:16px}
-@media(max-width:900px){.mm-fun{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-step{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}.mm-row{grid-template-columns:120px minmax(0,1fr) 30px;gap:10px}.mm-offices{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.mm-fun{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mm-step{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}.mm-row{grid-template-columns:120px minmax(0,1fr) 30px;gap:10px}.mm-offices{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.mm-hero .hd{flex-wrap:wrap!important}}
-@media print{.mm-fun{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
 </style>`;
 
 function draw() {
@@ -266,6 +266,7 @@ document.addEventListener("change", async (e) => {
 
 const after = () => { const was = pop; draw(); if (was) openPop(was); };
 Y.editPages(c, "top", "The search so far", "market", [{ k: "headline", label: "Takeaway line (leave blank to use the live counts)", type: "text" }], after);
+Y.editPages(c, "funnel", "The search so far: the numbers", "market.map", [{ k: "funnel", label: "Stages, from the whole market down", type: "items", add: "Add a stage", fields: [{ k: "k", label: "Stage", type: "text" }, { k: "n", label: "Number", type: "number" }, { k: "d", label: "Note under it", type: "text" }] }], after);
 Y.editPages(c, "where", "Where we looked", "market", [{ k: "where_take", label: "Takeaway line", type: "text" }, { k: "origin", label: "Note under the sectors (optional)", type: "textarea" }], after);
 Y.editPages(c, "paytake", "What the market pays", "market.pay", [{ k: "take", label: "Takeaway line", type: "text" }], after);
 Y.editPages(c, "brandtake", "What they think of the client", "market.brand", [{ k: "take", label: "Takeaway line", type: "text" }], after);
