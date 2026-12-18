@@ -7,7 +7,7 @@ await Y.shell(c, { crumb: "Search Rooms · <b>Admin</b>" });
 if (!c.isStaff) { main.innerHTML = `<div class="locked"><h1>Admin is for Sonder &amp; Metric</h1><a class="b" href="${ROOT}client/">Go to your searches</a></div>`; return; }
 
 const STG = ["Identify", "Attract", "Assess", "Appoint"];
-const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "Market Intelligence"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
+const PAGES = [["brief", "The Brief"], ["process", "The Process"], ["candidate", "Candidate Attraction"], ["market", "The search"], ["shortlist", "Shortlist"], ["interviews", "Client Interviews"], ["agreement", "Our agreement (company admins only)"]];
 const BG = [["#FFFFFF", "White"], ["#F7F5F0", "Warm white"], ["#F3F5F6", "Cool grey"], ["#F5F0DC", "Bone"]];
 let clients = [], searches = [], contacts = [], members = [], recent = [], acts = [], seen = [], updates = [], confs = [], decs = [], cands = [];
 let staff = new Set();
@@ -49,7 +49,7 @@ const clientOf = (sid) => clients.find((x) => x.id === (searches.find((s) => s.i
 const short = (name) => (name || "").split(" ")[0];
 const userName = (uid) => (contacts.find((x) => x.user_id === uid) || {}).full_name || "Someone";
 const PAGE_URL = { room: "", brief: "brief/", process: "process/", market: "market/", shortlist: "shortlist/", agreement: "agreement/" };
-const PAGE_NAME = { room: "the search room", brief: "The Brief", process: "The Process", market: "Market Intelligence", shortlist: "the Shortlist", agreement: "Our Agreement" };
+const PAGE_NAME = { room: "the search room", brief: "The Brief", process: "The Process", market: "The search", shortlist: "the Shortlist", agreement: "Our Agreement" };
 const roomUrl = (sid, page) => `${ROOT}role/${PAGE_URL[page] || ""}?id=${esc(sid)}&preview=0`;
 const DEC = { interview: "Interview", hold: "Hold", no: "Not for us" };
 const mono = (cl, size) => `<span class="mono" style="width:${size}px;height:${size}px;background:${esc(cl.brand_primary || "#0F4A5E")}">${esc(Y.initials(cl.name || ""))}</span>`;

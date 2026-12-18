@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612171157">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202612181647">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612171157"></script>
-<script src="/search-rooms/app.js?v=202612171157"></script>
+<script src="/search-rooms/portal.js?v=202612181647"></script>
+<script src="/search-rooms/app.js?v=202612181647"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -22,10 +22,10 @@ const Y = window.YS2;
 const c = await Y.context({ search: true }); if (!c) return;
 const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
-if (c.error) { await Y.shell(c, { back: back(), crumb: "Market Intelligence" }); return Y.showError(c.error); }
-document.title = "Market Intelligence | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "Market Intelligence"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
-if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "Market Intelligence");
+if (c.error) { await Y.shell(c, { back: back(), crumb: "The search" }); return Y.showError(c.error); }
+document.title = "The search | " + c.search.title;
+await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The search"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+if (!Y.pageOpen(c, "market")) return Y.showLocked(c, "The search");
 
 const mix = (p) => `color-mix(in srgb,var(--brand) ${p}%,#fff)`;
 const STG = [
@@ -37,7 +37,7 @@ const SAMPLE = { R: "recommended", P: "presented", E: "assessed", S: "spoken", A
 const FIT = { strong: ["Strong fit", "acc"], call: ["Worth a call", "brand"], step: ["Step-up", ""], adj: ["Adjacent", ""], notfit: ["Not a fit", ""], top: ["Top fit", "acc"], rel: ["Relevant", "brand"], pos: ["Possible", ""], sen: ["Too senior", ""], far: ["Too far", ""], no: ["Ruled out", ""] };
 const FITC = { strong: "var(--accent)", top: "var(--accent)", call: "var(--brand)", rel: "var(--brand)", step: "color-mix(in srgb,var(--brand) 45%,#fff)", pos: "color-mix(in srgb,var(--brand) 45%,#fff)", adj: "#C9D6DB", notfit: "#E6ECEE", sen: "#E6ECEE", far: "#E6ECEE", no: "#E6ECEE" };
 const FITO = ["strong", "call", "step", "adj", "notfit"];
-let pop = new URLSearchParams(location.search).get("tab") || "", fit = "all", q = "", sec = "all";
+let pop = new URLSearchParams(location.search).get("tab") || "", view = new URLSearchParams(location.search).get("view") === "progress" ? "progress" : "market", fit = "all", q = "", sec = "all";
 let people = [], salaries = [], exampleDots = false;
 
 async function load() {
@@ -77,7 +77,7 @@ const fitBar = (n, total, h) => `<div style="display:flex;height:${h}px;border-r
 const fitLegend = (n) => `<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)">${FITO.filter((k) => n[k]).map((k) => `<span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:${FITC[k]};${k === "notfit" ? "border:1px solid #C9D6DB;" : ""}margin-right:6px;vertical-align:-1px"></i>${esc(FIT[k][0])} ${n[k]}</span>`).join("")}</div>`;
 function funnel(steps) {
   const top = Math.max(1, ...steps.map((x) => +x.n || 0));
-  return `<div class="mm-fun">${steps.map((x, i) => { const last = i === steps.length - 1; const w = Math.max(14, Math.sqrt((+x.n || 0) / top) * 100); return `<div class="mm-step"><div class="mm-n${last ? " acc" : ""}">${esc(x.n)}</div><div class="mm-k">${esc(x.k)}</div><div class="mm-bar"><span style="width:${w.toFixed(1)}%;background:${last ? "var(--accent)" : `color-mix(in srgb,var(--brand) ${100 - i * 14}%,#fff)`}"></span></div>${x.d ? `<div class="mm-d">${esc(x.d)}</div>` : ""}</div>`; }).join("")}</div>`;
+  return `<div class="mm-fun" style="grid-template-columns:repeat(${Math.max(1, steps.length)},minmax(0,1fr))">${steps.map((x, i) => { const last = i === steps.length - 1; const w = Math.max(14, Math.sqrt((+x.n || 0) / top) * 100); return `<div class="mm-step"><div class="mm-n${last ? " acc" : ""}">${esc(x.n)}</div><div class="mm-k">${esc(x.k)}</div><div class="mm-bar"><span style="width:${w.toFixed(1)}%;background:${last ? "var(--accent)" : `color-mix(in srgb,var(--brand) ${100 - i * 14}%,#fff)`}"></span></div>${x.d ? `<div class="mm-d">${esc(x.d)}</div>` : ""}</div>`; }).join("")}</div>`;
 }
 function rings(o) {
   // One office: inner disc = within an hour, outer ring = 60 to 80 minutes. Disc area scales with headcount.
@@ -119,6 +119,84 @@ function mapView(M, G) {
   ${(A.reads || []).length ? `<section class="card">${head("What the map tells us", A.reads_title, Y.commentBtn("What the map tells us"))}
     <div class="g3">${A.reads.map((r, i) => `<div class="mm-read${i === 0 ? " first" : ""}"><b style="font-size:14px;line-height:1.35">${esc(r.t)}</b><p style="font-size:13px;line-height:1.55;color:var(--soft);margin:6px 0 0">${esc(r.d)}</p></div>`).join("")}</div></section>` : ""}`;
 }
+
+// "The search": two tabs. Market intelligence is set in the first weeks; Search progress is the weekly view.
+const STCSS = `<style>
+.st-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin:-4px 0 4px}
+.st-tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:12px 18px;font:inherit;font-size:15px;font-weight:500;color:var(--soft);cursor:pointer}
+.st-tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--brand)}
+.st-tab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.st-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+.st-stat{background:color-mix(in srgb,var(--brand) 8%,#fff);border-radius:12px;padding:16px 18px;display:grid;gap:2px;align-content:start}
+.st-stat b{font-size:36px;font-weight:600;line-height:1;color:var(--brand-ink)}.st-stat span{font-size:13.5px;font-weight:500;margin-top:6px}.st-stat small{font-size:12px;color:var(--soft)}
+.st-bar{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px}
+.st-track{height:12px;border-radius:6px;background:#EEF2F4;overflow:hidden;display:flex}.st-track span{display:block;height:100%}
+.st-rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.st-round{display:grid;gap:5px;align-content:start;padding:14px;border-radius:12px;background:#F3F6F8;border:1px solid var(--line)}
+.st-round.thin{background:#F7F4F2;border:1px dashed #D9C8C1}.st-round b{font-size:24px;font-weight:600;line-height:1}
+.st-item{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.st-item:first-child{border-top:0;padding-top:0}.st-item b{font-size:14px}.st-item span{font-size:13px;line-height:1.5;color:var(--soft)}
+.st-upd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+.st-next{display:grid;gap:10px;align-content:start;border-left:1px solid var(--line);padding-left:28px}
+.st-next div{display:flex;gap:10px;font-size:13.5px;line-height:1.5}.st-next i{width:8px;height:8px;border-radius:4px;background:var(--accent);margin-top:7px;flex:none}
+.st-frow{display:grid;grid-template-columns:170px minmax(0,1fr) 280px;gap:18px;align-items:center}
+.st-frow .st-track{height:26px;border-radius:6px}
+.st-atlas{width:100%;height:720px;border:0;display:block;background:#FBFBFA}
+@media(max-width:900px){.st-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st-upd{grid-template-columns:minmax(0,1fr)}.st-next{border-left:0;padding-left:0}.st-frow{grid-template-columns:minmax(0,1fr)}.st-bar{grid-template-columns:120px minmax(0,1fr) 34px}}
+@media print{.st-tabs{display:none}}
+</style>`;
+const card = (label, take, edit, body) => `<section class="card">${head(label, take, edit + Y.commentBtn(label))}${body}</section>`;
+const items = (list) => (list || []).map((x) => `<div class="st-item"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
+
+function marketView(M, P, B) {
+  const A = M.map || {}, reg = A.regions || {};
+  const stats = (M.stats || []).length ? M.stats : [{ n: people.length, k: "People mapped", d: "" }];
+  const secN = {}; people.forEach((p) => { const g = p.area || "Other"; secN[g] = (secN[g] || 0) + 1; });
+  const secs = Object.entries(secN).sort((a, b) => b[1] - a[1]), smax = Math.max(1, ...secs.map((x) => x[1]));
+  const offs = reg.offices || [], omax = Math.max(1, ...offs.map((o) => (+o.in || 0) + (+o.border || 0)));
+  const BC = M.brand_card || {};
+  return `
+  <section class="card">${head(M.market_kick || "The market", M.market_take || A.take, Y.editBtn(c, "mtop") + Y.commentBtn("The market"), ["map", `See all ${people.length} people`])}
+    <div class="st-stats">${stats.map((x) => `<div class="st-stat"><b>${esc(x.n)}</b><span>${esc(x.k)}</span>${x.d ? `<small>${esc(x.d)}</small>` : ""}</div>`).join("")}</div></section>
+  <div class="cols" style="align-items:stretch">
+    ${card("Where the talent sits", M.where_take, Y.editBtn(c, "where"), `<div style="display:grid;gap:10px">${secs.map(([k, n]) => `<div class="st-bar"><span>${esc(k)}</span><div class="st-track"><span style="width:${(n / smax * 100).toFixed(1)}%;background:var(--brand)"></span></div><b style="text-align:right">${n}</b></div>`).join("")}</div>${M.origin ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin)}</p>` : ""}`)}
+    ${card("Within reach of each office", A.where_title, "", `<div style="display:grid;gap:16px">${offs.map((o) => { const t = (+o.in || 0) + (+o.border || 0); return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${esc(o.name)}</b><span class="muted">${t} people</span></div><div class="st-track" style="height:24px"><span style="width:${((+o.in || 0) / omax * 100).toFixed(1)}%;background:var(--brand)"></span><span style="width:${((+o.border || 0) / omax * 100).toFixed(1)}%;background:color-mix(in srgb,var(--brand) 40%,#fff)"></span></div><div class="small muted">${esc(o.in)} within an hour · ${esc(o.border)} at 60 to 80 minutes</div></div>`; }).join("")}</div>
+      <div class="small muted" style="display:flex;gap:16px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)">${reg.check ? `<span>${esc(reg.check)} locations to confirm</span>` : ""}${reg.out ? `<span>${esc(reg.out)} further away, set aside</span>` : ""}</div>`)}
+  </div>
+  ${(M.rounds || []).length ? card("How we searched, and what each round found", M.rounds_take, Y.editBtn(c, "rounds"), `<div class="st-rounds">${M.rounds.map((r) => `<div class="st-round${r.thin ? " thin" : ""}"><div class="small muted">${esc(r.when)}</div><div style="font-size:13px;font-weight:600;line-height:1.3">${esc(r.k)}</div><b>${esc(r.n)}</b><div class="small" style="color:var(--soft);line-height:1.4">${esc(r.d)}</div></div>`).join("")}</div>`) : ""}
+  <div class="cols" style="align-items:stretch">
+    ${card("What worked", "", Y.editBtn(c, "worked"), `<div>${items(M.worked)}</div>`)}
+    ${card("What came up empty", "", Y.editBtn(c, "worked"), `<div>${items(M.empty)}</div>`)}
+  </div>
+  <div class="cols" style="align-items:stretch">
+    ${(P.adverts || []).length ? advertCard(P) : card("What the market pays", P.take, Y.editBtn(c, "paytake"), `<p class="muted">No salary survey yet.</p>`)}
+    ${card("What the market thinks of " + c.client.name, BC.take || B.take, Y.editBtn(c, "bcard"), BC.quote ? `<blockquote style="margin:0;padding:14px 18px;background:color-mix(in srgb,var(--accent) 8%,#fff);border-radius:12px;font-size:14px;line-height:1.55">${esc(BC.quote)}${BC.who ? `<div class="small muted" style="margin-top:6px">${esc(BC.who)}</div>` : ""}</blockquote>${BC.note ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(BC.note)}</p>` : ""}` : `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(A.pending_brand || "Fills in from our first conversations.")}</p>`)}
+  </div>`;
+}
+
+function progressView(M) {
+  const Pr = M.progress || {}, U = Pr.update || {}, F = Pr.funnel || [], R = M.reasons || [];
+  const top = Math.max(1, ...F.map((x) => +x.n || 0));
+  const url = window.YS.safeUrl(Pr.atlas_url || "");
+  return `
+  <section class="card"><div class="st-upd"><div style="display:grid;gap:10px;align-content:start">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="small muted" style="font-weight:500">${esc(U.label || "This week")}</div><span style="display:flex;gap:6px">${Y.editBtn(c, "update", "Edit this week")}${Y.commentBtn("This week")}</span></div>
+      <h2 style="margin:0;font-size:24px;line-height:1.25">${esc(U.title || "")}</h2>
+      ${U.body ? `<p style="margin:0;font-size:14px;line-height:1.65;color:var(--soft)">${esc(U.body)}</p>` : ""}</div>
+    <div class="st-next"><b style="font-size:13px">Next</b>${(U.next || []).map((n) => `<div><i></i><span>${esc(n)}</span></div>`).join("")}${(Pr.history || []).length ? `<button type="button" class="b sm" data-pop="history" style="justify-self:start;margin-top:4px">Earlier updates</button>` : ""}</div></div></section>
+  ${F.length ? card("From the market to a shortlist", "", Y.editBtn(c, "pfunnel", "Edit numbers"), `<div style="display:flex;gap:16px;font-size:12px;color:var(--soft)"><span><i class="dot" style="width:12px;height:12px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Still in play</span><span><i class="dot" style="width:12px;height:12px;border-radius:3px;background:#E7B8A9;margin-right:6px;vertical-align:-1px"></i>Left at this stage</span></div>
+    <div style="display:grid;gap:12px">${F.map((x, i) => { const n = +x.n, last = i === F.length - 1, prev = i ? +F[i - 1].n : NaN, num = Number.isFinite(n) && x.n !== "" && x.n !== null; const lost = i && num && Number.isFinite(prev) ? Math.max(0, prev - n) : 0; return `<div class="st-frow"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:22px;font-weight:600;color:${last ? "var(--accent-ink)" : "var(--ink)"}">${esc(x.n)}</span><span style="font-size:13px;font-weight:500">${esc(x.k)}</span></div><div class="st-track"><span style="width:${num ? (n / top * 100).toFixed(2) : 0}%;background:${last ? "var(--accent)" : "var(--brand)"}"></span><span style="width:${(lost / top * 100).toFixed(2)}%;background:#E7B8A9"></span></div><div style="font-size:12.5px;line-height:1.4;color:var(--soft)">${x.drop ? `<b style="color:#8A3B2E">${esc(x.drop)}</b> ` : ""}${esc(x.why || "")}</div></div>`; }).join("")}</div>`) : ""}
+  ${R.length ? card("Why people said no", M.reasons_title, Y.editBtn(c, "reasons"), `<div style="display:flex;gap:10px 28px;flex-wrap:wrap">${R.map((r) => `<div style="font-size:13.5px">${esc(r.k)} <b>${esc(r.n)}</b></div>`).join("")}</div>`) : ""}
+  <section class="card" style="padding:0;overflow:hidden"><div style="padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)">
+      <div><h2 style="margin:0;font-size:18px">${esc(Pr.atlas_title || "The people in the process")}</h2><div class="small muted">${esc(Pr.atlas_note || "Live from our search system: everyone we are in conversation with, and where they are up to.")}</div></div>
+      <span style="display:flex;gap:6px;align-items:center">${Y.editBtn(c, "atlas")}${url ? `<a class="b" href="${esc(url)}" target="_blank" rel="noopener">Open in a new tab ↗</a>` : ""}</span></div>
+    ${url ? `<iframe class="st-atlas" src="${esc(url)}" title="${esc(Pr.atlas_title || "The people in the process")}" loading="lazy" referrerpolicy="no-referrer"></iframe>` : `<p class="muted" style="padding:20px 24px">The live view of the people in the process appears here once it is linked.</p>`}</section>`;
+}
+
+function historyTab(M) {
+  const H = (M.progress || {}).history || [];
+  return H.map((h) => `<div class="inner" style="padding:16px 18px;display:grid;gap:6px"><div class="small muted" style="font-weight:500">${esc(h.label)}</div><b style="font-size:16px">${esc(h.title)}</b>${h.body ? `<p style="margin:0;font-size:13.5px;line-height:1.6;color:var(--soft)">${esc(h.body)}</p>` : ""}</div>`).join("") || `<p class="muted">No earlier updates yet.</p>`;
+}
+
 function advertCard(P) {
   const ads = P.adverts || [];
   const lo = P.scale_lo || 40, hi = P.scale_hi || 100, sp = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
@@ -166,21 +244,15 @@ function draw() {
   const pos = (v) => hi > lo ? Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)) : 0;
   const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
   const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
-  if (M.map && !people.some((x) => x.stage && x.stage !== "mapped")) {
-    const noReasons = !R.length, noBrand = !tot, noSurvey = !rows.length;
-    main.innerHTML = `${MMCSS}${Y.exampleBanner(c, "market")}
-  ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
-  ${mapView(M, G)}
-  ${noSurvey && (P.adverts || []).length ? advertCard(P) : ""}
-  <div class="cols" style="align-items:stretch">
-    ${noReasons ? pending("Why people said no", "", (M.map || {}).pending_reasons || "Fills in from our first conversations.") : `<section class="card">${head("Why people said no", M.reasons_title, Y.editBtn(c, "reasons") + Y.commentBtn("Why people said no"))}
-      <div style="display:grid;gap:10px">${R.map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding-bottom:10px;border-bottom:1px solid var(--line)"><span>${esc(r.k)}</span><b>${esc(r.n)}</b></div>`).join("")}</div></section>`}
-    ${noBrand ? pending("What they think of " + c.client.name, "", (M.map || {}).pending_brand || "Fills in from our first conversations.") : ""}
-  </div>`;
+  if (M.map) {
+    main.innerHTML = `${MMCSS}${STCSS}${Y.exampleBanner(c, "market")}
+  ${Y.hero(c, { page: "market", kick: "The search", title: c.search.title })}
+  <nav class="st-tabs" aria-label="The search">${[["market", "Market intelligence"], ["progress", "Search progress"]].map(([k, l]) => `<button type="button" class="st-tab${view === k ? " on" : ""}" data-view="${k}" ${view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>
+  ${view === "progress" ? progressView(M) : marketView(M, P, B)}`;
     return;
   }
   main.innerHTML = `${Y.exampleBanner(c, "market")}
-  ${Y.hero(c, { page: "market", kick: "Market Intelligence", title: c.search.title })}
+  ${Y.hero(c, { page: "market", kick: "The search", title: c.search.title })}
   ${exampleDots ? `<div class="note side-note"><span class="chip acc">Example</span> Nobody on the market map has moved past “mapped” yet, so you are seeing example figures. Set each person’s stage in “See all” and the page fills in with the real picture. Clients see the real picture.</div>` : ""}
   <section class="card">${head("The search so far", M.headline || autoTake, Y.editBtn(c, "top") + Y.commentBtn("The search so far"), ["map", `See all ${people.length || all.length} people`])}
     ${all.length ? `<div style="margin-top:6px">${bar(N, all.length, 22)}</div>${legend(N)}` : `<p class="muted">Nobody mapped yet.</p>`}</section>
@@ -204,7 +276,7 @@ function draw() {
 }
 
 // Pop-outs: the full detail for each section, sliding in from the right
-const POPS = { map: ["The search so far", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], pay: ["What the market pays", "Salary survey", "From the people we spoke to: base salary, bonus and notice."], brand: ["What they think of " + c.client.name, "Brand perception", "Gathered in every conversation, using the same questions."] };
+const POPS = { history: ["Search progress", "Earlier updates", "What we reported in earlier weeks."], map: ["The search so far", "Everyone in the pool", "The people we have identified, how well they fit the brief and where they are in the process."], pay: ["What the market pays", "Salary survey", "From the people we spoke to: base salary, bonus and notice."], brand: ["What they think of " + c.client.name, "Brand perception", "Gathered in every conversation, using the same questions."] };
 function openPop(kind) {
   const d = POPS[kind]; if (!d) return;
   const M = c.pages.market || {};
@@ -215,7 +287,7 @@ function openPop(kind) {
   const scrim = document.createElement("div"); scrim.className = "scrim";
   const p = document.createElement("aside"); p.className = "panel wide pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", d[1]);
   p.innerHTML = `<div class="ph" style="padding:22px 28px"><div style="flex:1;min-width:0"><div class="small muted" style="font-weight:500">${esc(d[0])}</div><div style="font-size:22px;font-weight:600">${esc(d[1])}</div><p class="small muted">${esc(d[2])}</p></div>${Y.commentBtn(d[1])}<button type="button" class="x" data-close aria-label="Close">×</button></div>
-    <div class="pb" style="padding:20px 28px 28px;gap:16px">${kind === "map" ? mapTab() : kind === "pay" ? payTab(M.pay || {}) : brandTab(M.brand || {})}</div>`;
+    <div class="pb" style="padding:20px 28px 28px;gap:16px">${kind === "history" ? historyTab(M) : kind === "map" ? mapTab() : kind === "pay" ? payTab(M.pay || {}) : brandTab(M.brand || {})}</div>`;
   document.body.append(scrim, p);
   p.querySelector(".pb").scrollTop = top;
   const close = () => { scrim.remove(); p.remove(); pop = ""; };
@@ -269,6 +341,7 @@ function brandTab(B) {
 }
 
 document.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-view]"); if (v) { view = v.dataset.view; const u = new URL(location.href); if (view === "progress") u.searchParams.set("view", "progress"); else u.searchParams.delete("view"); history.replaceState(null, "", u); draw(); return; }
   const o = e.target.closest("[data-pop]"); if (o) return openPop(o.dataset.pop);
   const ft = e.target.closest(".pop [data-fit]"); if (ft) { fit = ft.dataset.fit; openPop("map"); }
 });
@@ -284,6 +357,13 @@ document.addEventListener("change", async (e) => {
 
 const after = () => { const was = pop; draw(); if (was) openPop(was); };
 Y.editPages(c, "top", "The search so far", "market", [{ k: "headline", label: "Takeaway line (leave blank to use the live counts)", type: "text" }], after);
+Y.editPages(c, "mtop", "The market", "market", [{ k: "market_kick", label: "Small heading", type: "text" }, { k: "market_take", label: "Takeaway line", type: "text" }, { k: "stats", label: "Headline figures", type: "items", add: "Add a figure", fields: [{ k: "n", label: "Number", type: "text" }, { k: "k", label: "Label", type: "text" }, { k: "d", label: "Detail", type: "text" }] }], after);
+Y.editPages(c, "rounds", "How we searched", "market", [{ k: "rounds_take", label: "Takeaway line (optional)", type: "text" }, { k: "rounds", label: "Rounds of research", type: "items", add: "Add a round", fields: [{ k: "when", label: "When", type: "text" }, { k: "k", label: "Round", type: "text" }, { k: "n", label: "People found", type: "number" }, { k: "d", label: "What it found", type: "text" }, { k: "thin", label: "Came up nearly empty", type: "bool" }] }], after);
+Y.editPages(c, "worked", "What worked and what came up empty", "market", [{ k: "worked", label: "What worked", type: "items", add: "Add a point", fields: [{ k: "t", label: "Heading", type: "text" }, { k: "d", label: "Detail", type: "textarea" }] }, { k: "empty", label: "What came up empty", type: "items", add: "Add a point", fields: [{ k: "t", label: "Heading", type: "text" }, { k: "d", label: "Detail", type: "textarea" }] }], after);
+Y.editPages(c, "bcard", "What the market thinks of the client", "market.brand_card", [{ k: "take", label: "Takeaway line (optional)", type: "text" }, { k: "quote", label: "What they said", type: "textarea" }, { k: "who", label: "Who (role and sector, no names)", type: "text" }, { k: "note", label: "Note under it", type: "textarea" }], after);
+Y.editPages(c, "update", "This week", "market.progress", [{ k: "update.label", label: "Week and date", type: "text" }, { k: "update.title", label: "Headline", type: "text" }, { k: "update.body", label: "What moved this week", type: "textarea" }, { k: "update.next", label: "Next", type: "lines" }, { k: "history", label: "Earlier updates (newest first)", type: "items", add: "Add an earlier update", fields: [{ k: "label", label: "Week and date", type: "text" }, { k: "title", label: "Headline", type: "text" }, { k: "body", label: "What moved", type: "textarea" }] }], after, "When a new week starts, copy this week into Earlier updates first, then write the new one.");
+Y.editPages(c, "pfunnel", "From the market to a shortlist", "market.progress", [{ k: "funnel", label: "Stages, from the whole market down", type: "items", add: "Add a stage", fields: [{ k: "k", label: "Stage", type: "text" }, { k: "n", label: "Number (or a target such as 5–6)", type: "text" }, { k: "drop", label: "How many left at this stage", type: "text" }, { k: "why", label: "Why they left, or a note", type: "text" }] }], after);
+Y.editPages(c, "atlas", "The people in the process", "market.progress", [{ k: "atlas_url", label: "Atlas client portal link (https://…)", type: "text" }, { k: "atlas_title", label: "Heading", type: "text" }, { k: "atlas_note", label: "Line under the heading", type: "text" }], after);
 Y.editPages(c, "where", "Where we looked", "market", [{ k: "where_take", label: "Takeaway line", type: "text" }, { k: "origin", label: "Note under the sectors (optional)", type: "textarea" }], after);
 Y.editPages(c, "paytake", "What the market pays", "market.pay", [{ k: "take", label: "Takeaway line", type: "text" }], after);
 Y.editPages(c, "brandtake", "What they think of the client", "market.brand", [{ k: "take", label: "Takeaway line", type: "text" }], after);
@@ -294,7 +374,7 @@ Y.editPages(c, "brand", "Brand perception", "market.brand", [{ k: "aware_pct", l
 await load();
 draw();
 if (pop) openPop(pop);
-Y.initDiscuss(c, "market", "Market Intelligence");
+Y.initDiscuss(c, "market", "The search");
 })();
 
 </script>

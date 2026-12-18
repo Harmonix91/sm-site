@@ -133,7 +133,7 @@
 
   // Page tabs across the top bar: one click to any page, the current one underlined.
   // Pages not open yet show greyed with a padlock; Our Agreement only for company admins.
-  const TABS = [["room", "Home", "Home"], ["brief", "The Brief", "Brief"], ["process", "The Process", "Process"], ["candidate", "Candidate Attraction", "Candidate Attraction"], ["market", "Market Intelligence", "Market"], ["shortlist", "Shortlist", "Shortlist"], ["interviews", "Client Interviews", "Interviews"], ["agreement", "Our Agreement", "Agreement"]];
+  const TABS = [["room", "Home", "Home"], ["brief", "The Brief", "Brief"], ["process", "The Process", "Process"], ["candidate", "Candidate Attraction", "Candidate Attraction"], ["market", "The search", "The search"], ["shortlist", "Shortlist", "Shortlist"], ["interviews", "Client Interviews", "Interviews"], ["agreement", "Our Agreement", "Agreement"]];
   const crumbFor = (c, here) => {
     if (!c.search) return `<b>${esc(here || "")}</b>`;
     const roomTiles = ((c.pages || {}).room || {}).tiles || {};
