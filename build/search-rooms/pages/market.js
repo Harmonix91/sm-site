@@ -131,28 +131,35 @@ const items = (list) => (list || []).map((x) => `<div class="st-item"><b>${esc(x
 
 function marketView(M, P, B) {
   const A = M.map || {}, reg = A.regions || {};
-  const stats = (M.stats || []).length ? M.stats : [{ n: people.length, k: "People mapped", d: "" }];
-  const secN = {}; people.forEach((p) => { const g = p.area || "Other"; secN[g] = (secN[g] || 0) + 1; });
+  const secN = {};
+  if (people.length) people.forEach((p) => { const g = p.area || "Other"; secN[g] = (secN[g] || 0) + 1; });
+  else (M.sectors || []).forEach((g) => { secN[g.name] = (g.cos || []).reduce((t, x) => t + String(x[1] || "").length, 0); });
+  const pool = Object.values(secN).reduce((a, b) => a + b, 0);
+  const stats = (M.stats || []).length ? M.stats : pool ? [{ n: pool, k: "People mapped", d: "" }] : [];
   const secs = Object.entries(secN).sort((a, b) => b[1] - a[1]), smax = Math.max(1, ...secs.map((x) => x[1]));
   const offs = reg.offices || [], omax = Math.max(1, ...offs.map((o) => (+o.in || 0) + (+o.border || 0)));
-  const BC = M.brand_card || {};
+  const BC = M.brand_card || {}, S = B.senti || {}, btot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
+  const brandName = "What the market thinks of " + c.client.name;
+  const payCard = (P.adverts || []).length ? advertCard(P)
+    : (P.rows || []).length || (P.stats || []).length ? `<section class="card">${head("What the market pays", P.take, Y.editBtn(c, "paytake") + Y.commentBtn("What the market pays"), ["pay", "Salary survey"])}<div class="st-stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">${(P.stats || []).slice(0, 4).map((x) => `<div class="st-stat"><b style="font-size:26px">${esc(x.v)}</b><span>${esc(x.k)}</span>${x.d ? `<small>${esc(x.d)}</small>` : ""}</div>`).join("")}</div></section>`
+    : card("What the market pays", P.take, Y.editBtn(c, "paytake"), `<p class="muted">The salary survey fills in from our conversations.</p>`);
+  const brandCard = BC.quote ? card(brandName, BC.take || B.take, Y.editBtn(c, "bcard"), `<blockquote style="margin:0;padding:14px 18px;background:color-mix(in srgb,var(--accent) 8%,#fff);border-radius:12px;font-size:14px;line-height:1.55">${esc(BC.quote)}${BC.who ? `<div class="small muted" style="margin-top:6px">${esc(BC.who)}</div>` : ""}</blockquote>${BC.note ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(BC.note)}</p>` : ""}${btot ? `<button type="button" class="b sm" data-pop="brand" style="justify-self:start">Brand perception →</button>` : ""}`)
+    : btot ? `<section class="card">${head(brandName, B.take, Y.editBtn(c, "brandtake") + Y.commentBtn(brandName), ["brand", "Brand perception"])}<p style="font-size:13px;line-height:1.6;color:var(--soft)">From ${btot} conversations: ${S.pos || 0} positive, ${S.neu || 0} neutral, ${S.neg || 0} negative.</p></section>`
+    : card(brandName, "", Y.editBtn(c, "bcard"), `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(A.pending_brand || "Fills in from our first conversations.")}</p>`);
   return `
-  <section class="card">${head(M.market_kick || "The market", M.market_take || A.take, Y.editBtn(c, "mtop") + Y.commentBtn("The market"), ["map", `See all ${people.length} people`])}
-    <div class="st-stats">${stats.map((x) => `<div class="st-stat"><b>${esc(x.n)}</b><span>${esc(x.k)}</span>${x.d ? `<small>${esc(x.d)}</small>` : ""}</div>`).join("")}</div></section>
-  <div class="cols" style="align-items:stretch">
-    ${card("Where the talent sits", M.where_take, Y.editBtn(c, "where"), `<div style="display:grid;gap:10px">${secs.map(([k, n]) => `<div class="st-bar"><span>${esc(k)}</span><div class="st-track"><span style="width:${(n / smax * 100).toFixed(1)}%;background:var(--brand)"></span></div><b style="text-align:right">${n}</b></div>`).join("")}</div>${M.origin ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin)}</p>` : ""}`)}
-    ${card("Within reach of each office", A.where_title, "", `<div style="display:grid;gap:16px">${offs.map((o) => { const t = (+o.in || 0) + (+o.border || 0); return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${esc(o.name)}</b><span class="muted">${t} people</span></div><div class="st-track" style="height:24px"><span style="width:${((+o.in || 0) / omax * 100).toFixed(1)}%;background:var(--brand)"></span><span style="width:${((+o.border || 0) / omax * 100).toFixed(1)}%;background:color-mix(in srgb,var(--brand) 40%,#fff)"></span></div><div class="small muted">${esc(o.in)} within an hour · ${esc(o.border)} at 60 to 80 minutes</div></div>`; }).join("")}</div>
-      <div class="small muted" style="display:flex;gap:16px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)">${reg.check ? `<span>${esc(reg.check)} locations to confirm</span>` : ""}${reg.out ? `<span>${esc(reg.out)} further away, set aside</span>` : ""}</div>`)}
-  </div>
+  <section class="card">${head(M.market_kick || "The market", M.market_take || A.take || M.headline, Y.editBtn(c, "mtop") + Y.commentBtn("The market"), people.length ? ["map", `See all ${people.length} people`] : null)}
+    ${stats.length ? `<div class="st-stats">${stats.map((x) => `<div class="st-stat"><b>${esc(x.n)}</b><span>${esc(x.k)}</span>${x.d ? `<small>${esc(x.d)}</small>` : ""}</div>`).join("")}</div>` : `<p class="muted">The headline figures appear once the market is mapped.</p>`}</section>
+  ${secs.length || offs.length ? `<div class="cols" style="align-items:stretch">
+    ${secs.length ? card("Where the talent sits", M.where_take, Y.editBtn(c, "where"), `<div style="display:grid;gap:10px">${secs.map(([k, n]) => `<div class="st-bar"><span>${esc(k)}</span><div class="st-track"><span style="width:${(n / smax * 100).toFixed(1)}%;background:var(--brand)"></span></div><b style="text-align:right">${n}</b></div>`).join("")}</div>${M.origin ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(M.origin)}</p>` : ""}`) : ""}
+    ${offs.length ? card(offs.length > 1 ? "Within reach of each office" : "Within reach of the office", A.where_title, "", `<div style="display:grid;gap:16px">${offs.map((o) => { const t = (+o.in || 0) + (+o.border || 0); return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${esc(o.name)}</b><span class="muted">${t} people</span></div><div class="st-track" style="height:24px"><span style="width:${((+o.in || 0) / omax * 100).toFixed(1)}%;background:var(--brand)"></span><span style="width:${((+o.border || 0) / omax * 100).toFixed(1)}%;background:color-mix(in srgb,var(--brand) 40%,#fff)"></span></div><div class="small muted">${esc(o.in)} within an hour · ${esc(o.border)} at 60 to 80 minutes</div></div>`; }).join("")}</div>
+      ${reg.check || reg.out ? `<div class="small muted" style="display:flex;gap:16px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)">${reg.check ? `<span>${esc(reg.check)} locations to confirm</span>` : ""}${reg.out ? `<span>${esc(reg.out)} further away, set aside</span>` : ""}</div>` : ""}`) : ""}
+  </div>` : ""}
   ${(M.rounds || []).length ? card("How we searched, and what each round found", M.rounds_take, Y.editBtn(c, "rounds"), `<div class="st-rounds">${M.rounds.map((r) => `<div class="st-round${r.thin ? " thin" : ""}"><div class="small muted">${esc(r.when)}</div><div style="font-size:13px;font-weight:600;line-height:1.3">${esc(r.k)}</div><b>${esc(r.n)}</b><div class="small" style="color:var(--soft);line-height:1.4">${esc(r.d)}</div></div>`).join("")}</div>`) : ""}
-  <div class="cols" style="align-items:stretch">
-    ${card("What worked", "", Y.editBtn(c, "worked"), `<div>${items(M.worked)}</div>`)}
-    ${card("What came up empty", "", Y.editBtn(c, "worked"), `<div>${items(M.empty)}</div>`)}
-  </div>
-  <div class="cols" style="align-items:stretch">
-    ${(P.adverts || []).length ? advertCard(P) : card("What the market pays", P.take, Y.editBtn(c, "paytake"), `<p class="muted">No salary survey yet.</p>`)}
-    ${card("What the market thinks of " + c.client.name, BC.take || B.take, Y.editBtn(c, "bcard"), BC.quote ? `<blockquote style="margin:0;padding:14px 18px;background:color-mix(in srgb,var(--accent) 8%,#fff);border-radius:12px;font-size:14px;line-height:1.55">${esc(BC.quote)}${BC.who ? `<div class="small muted" style="margin-top:6px">${esc(BC.who)}</div>` : ""}</blockquote>${BC.note ? `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(BC.note)}</p>` : ""}` : `<p style="font-size:13px;line-height:1.6;color:var(--soft)">${esc(A.pending_brand || "Fills in from our first conversations.")}</p>`)}
-  </div>`;
+  ${(M.worked || []).length || (M.empty || []).length ? `<div class="cols" style="align-items:stretch">
+    ${card("What worked", "", Y.editBtn(c, "worked"), `<div>${items(M.worked) || `<p class="muted">Nothing yet.</p>`}</div>`)}
+    ${card("What came up empty", "", Y.editBtn(c, "worked"), `<div>${items(M.empty) || `<p class="muted">Nothing yet.</p>`}</div>`)}
+  </div>` : ""}
+  <div class="cols" style="align-items:stretch">${payCard}${brandCard}</div>`;
 }
 
 function progressView(M) {
@@ -162,7 +169,7 @@ function progressView(M) {
   return `
   <section class="card"><div class="st-upd"><div style="display:grid;gap:10px;align-content:start">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="small muted" style="font-weight:500">${esc(U.label || "This week")}</div><span style="display:flex;gap:6px">${Y.editBtn(c, "update", "Edit this week")}${Y.commentBtn("This week")}</span></div>
-      <h2 style="margin:0;font-size:24px;line-height:1.25">${esc(U.title || "")}</h2>
+      <h2 style="margin:0;font-size:24px;line-height:1.25">${esc(U.title || "The first weekly update appears here once approaches begin.")}</h2>
       ${U.body ? `<p style="margin:0;font-size:14px;line-height:1.65;color:var(--soft)">${esc(U.body)}</p>` : ""}</div>
     <div class="st-next"><b style="font-size:13px">Next</b>${(U.next || []).map((n) => `<div><i></i><span>${esc(n)}</span></div>`).join("")}${(Pr.history || []).length ? `<button type="button" class="b sm" data-pop="history" style="justify-self:start;margin-top:4px">Earlier updates</button>` : ""}</div></div></section>
   ${F.length ? card("From the market to a shortlist", "", Y.editBtn(c, "pfunnel", "Edit numbers"), `<div style="display:flex;gap:16px;font-size:12px;color:var(--soft)"><span><i class="dot" style="width:12px;height:12px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Still in play</span><span><i class="dot" style="width:12px;height:12px;border-radius:3px;background:#E7B8A9;margin-right:6px;vertical-align:-1px"></i>Left at this stage</span></div>
@@ -226,7 +233,7 @@ function draw() {
   const pos = (v) => hi > lo ? Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)) : 0;
   const S = B.senti || {}, tot = (S.pos || 0) + (S.neu || 0) + (S.neg || 0);
   const sen = [["Positive", S.pos || 0, "#237A36"], ["Neutral", S.neu || 0, "#C9D6DB"], ["Negative", S.neg || 0, "#B23A55"]];
-  if (M.map) {
+  {
     main.innerHTML = `${MMCSS}${STCSS}${Y.exampleBanner(c, "market")}
   ${Y.hero(c, { page: "market", kick: "The search", title: c.search.title })}
   <nav class="st-tabs" aria-label="The search">${[["market", "Market intelligence"], ["progress", "Search progress"]].map(([k, l]) => `<button type="button" class="st-tab${view === k ? " on" : ""}" data-view="${k}" ${view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>

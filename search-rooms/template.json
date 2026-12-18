@@ -22,7 +22,8 @@
     },
     "market": {
      "chip": "Updated today",
-     "foot": "90 mapped · 25 spoken to · 8 assessed"
+     "foot": "90 mapped · 25 spoken to · 8 assessed",
+     "desc": "The market we mapped, and how the search is going."
     },
     "shortlist": {
      "chip": "Review w/c 4 Jan",
@@ -643,7 +644,165 @@
     ],
     "take": "68% knew Leep. The chance to build a function is the big pull."
    },
-   "where_take": "Water and energy gave us four of the six."
+   "where_take": "Water and energy gave us four of the six.",
+   "market_kick": "The market · set in weeks one and two",
+   "market_take": "The strongest people sit in regulated businesses beyond water",
+   "stats": [
+    {
+     "n": "90",
+     "k": "People mapped",
+     "d": "Named, with LinkedIn profiles"
+    },
+    {
+     "n": "16",
+     "k": "Companies covered",
+     "d": "Across 6 sectors"
+    },
+    {
+     "n": "71",
+     "k": "Within reach",
+     "d": "Of the office, three days a week"
+    },
+    {
+     "n": "4",
+     "k": "Rounds of research",
+     "d": "Weeks one and two"
+    }
+   ],
+   "map": {
+    "where_title": "Most of the pool is within an hour of the office.",
+    "regions": {
+     "offices": [
+      {
+       "name": "Head office",
+       "in": 52,
+       "border": 19
+      }
+     ],
+     "check": 6,
+     "out": 13
+    }
+   },
+   "rounds": [
+    {
+     "when": "Week 1",
+     "k": "Company map",
+     "n": 58,
+     "d": "Teams in water, energy and other regulated businesses.",
+     "thin": false
+    },
+    {
+     "when": "Week 1",
+     "k": "Title search",
+     "n": 17,
+     "d": "Related titles that hold the same work.",
+     "thin": false
+    },
+    {
+     "when": "Week 1",
+     "k": "Interim and open to work",
+     "n": 3,
+     "d": "Few at the right level.",
+     "thin": true
+    },
+    {
+     "when": "Week 2",
+     "k": "Referrals",
+     "n": 12,
+     "d": "Names from our first conversations.",
+     "thin": false
+    }
+   ],
+   "worked": [
+    {
+     "t": "Looking beyond water",
+     "d": "Financial services and energy hold people who have built functions like this one, and the regulated setting is familiar to them."
+    },
+    {
+     "t": "Referrals from early conversations",
+     "d": "Twelve names came from people we spoke to in week one, several of them strong."
+    }
+   ],
+   "empty": [
+    {
+     "t": "Interim and open-to-work searches",
+     "d": "Few people at the right level. The people who suit this role are mostly settled in permanent jobs."
+    },
+    {
+     "t": "The largest employers' heads of function",
+     "d": "Plenty of them, but most are above the level and package of this role."
+    }
+   ],
+   "brand_card": {
+    "quote": "A chance to build something rather than inherit it. That is rare at this level.",
+    "who": "Audit manager, financial services",
+    "note": "Most people knew the name but not much about the business. The chance to build the function was the strongest pull."
+   },
+   "progress": {
+    "update": {
+     "label": "Week 4 · Friday",
+     "title": "Six people to present, and the role and package look right",
+     "body": "We have now spoken to 25 people and assessed eight. Nobody has pushed back on the scope or the budget. The no’s so far are mostly about timing and relocation, not about the business.",
+     "next": [
+      "Shortlist review with the hiring team",
+      "Client interviews with the first three",
+      "References for the front-runners"
+     ]
+    },
+    "history": [
+     {
+      "label": "Week 3 · Friday",
+      "title": "Eight assessments booked",
+      "body": "Our first conversations turned into eight competency interviews across water, energy and financial services."
+     },
+     {
+      "label": "Week 2 · Friday",
+      "title": "First conversations under way",
+      "body": "The first 40 approaches have gone out and 14 conversations are booked."
+     }
+    ],
+    "funnel": [
+     {
+      "k": "Market mapped",
+      "n": "90",
+      "drop": "",
+      "why": "Four rounds of research."
+     },
+     {
+      "k": "Within reach",
+      "n": "71",
+      "drop": "19",
+      "why": "too far to commute, or to confirm."
+     },
+     {
+      "k": "Approached",
+      "n": "48",
+      "drop": "23",
+      "why": "set aside after reading each profile."
+     },
+     {
+      "k": "Spoken to",
+      "n": "25",
+      "drop": "23",
+      "why": "not interested, or yet to reply."
+     },
+     {
+      "k": "Assessed",
+      "n": "8",
+      "drop": "17",
+      "why": "ruled themselves out, or we did."
+     },
+     {
+      "k": "Shortlist",
+      "n": "6",
+      "drop": "2",
+      "why": "assessed but not put forward."
+     }
+    ],
+    "atlas_url": "",
+    "atlas_title": "The people in the process",
+    "atlas_note": "Live from our search system: everyone we are in conversation with, and where they are up to."
+   }
   },
   "shortlist": {
    "headline": "",
