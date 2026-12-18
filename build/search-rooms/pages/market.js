@@ -116,7 +116,7 @@ const STCSS = `<style>
 .st-rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .st-round{display:grid;gap:5px;align-content:start;padding:14px;border-radius:12px;background:#F3F6F8;border:1px solid var(--line)}
 .st-round.thin{background:#F7F4F2;border:1px dashed #D9C8C1}.st-round b{font-size:24px;font-weight:600;line-height:1}
-.st-item{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.st-item b{font-size:14px}.st-item span{font-size:13px;line-height:1.5;color:var(--soft)}
+.st-item{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.st-item:first-child{border-top:0;padding-top:0}.st-item b{font-size:14px}.st-item span{font-size:13px;line-height:1.5;color:var(--soft)}
 .st-upd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
 .st-next{display:grid;gap:10px;align-content:start;border-left:1px solid var(--line);padding-left:28px}
 .st-next div{display:flex;gap:10px;font-size:13.5px;line-height:1.5}.st-next i{width:8px;height:8px;border-radius:4px;background:var(--accent);margin-top:7px;flex:none}
