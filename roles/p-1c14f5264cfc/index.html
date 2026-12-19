@@ -167,7 +167,19 @@ nav .w{height:72px;display:flex;align-items:center;justify-content:space-between
 @media (max-width:900px){.tl{grid-template-columns:1fr;gap:0}.tl::before,.tl::after{left:6px;right:auto;top:0;bottom:0;width:2px;height:auto}.reveal.in .tl::after{width:2px;height:100%}.tl li{padding:0 0 26px 34px}.tl li::before{top:4px}.tl .y{position:static;display:block;font-size:20px}.next{flex-direction:column;align-items:flex-start;gap:8px}}
 footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 @media (max-width:900px){.two,.hm{grid-template-columns:1fr!important}.stats{grid-template-columns:repeat(2,1fr)}.faces{grid-template-columns:repeat(3,1fr)}.org4{grid-template-columns:1fr 1fr}.org-fork,.cells{display:none}.jd summary,.jd-body{padding:32px 26px}.jd-facts{grid-template-columns:1fr}}
-</style></head><body>
+</style><style id="mobile-fixes">/* Phone-only layout fixes. Desktop is untouched. */
+@media (max-width:640px){
+.hero{height:auto;min-height:min(640px,86vh);display:flex;flex-direction:column}
+.hero .meta{position:relative;top:auto;right:auto;text-align:left;padding:26px 26px 0;font-size:13px;line-height:1.45}
+.hero .meta .logo-slot{justify-content:flex-start;margin-bottom:10px}
+.hero .meta svg,.hero .meta img{height:34px!important;width:auto;margin:0 0 10px 0!important}
+.hero .in{position:relative;inset:auto;flex:1;padding:26px;gap:36px}
+.lines{font-size:19px}
+.hero h1{font-size:clamp(32px,9vw,38px)}
+div:has(> .area){grid-template-columns:1fr!important}
+}
+</style>
+</head><body>
 
 <div class="example"><b>Example page.</b> Tarnwell Energy, its people and this role are fictional. It shows the kind of candidate page Sonder &amp; Metric builds for every search.</div>
 
