@@ -8,6 +8,9 @@
 
   season: 1, 2 ... for Solving Infrastructure episodes.
   role (e.g. "CEO, Fidra Energy") is optional.
+
+  AFTER EDITING: bump the ?v= number where this file is loaded
+  (podcast/index.html and index.html) so browsers fetch the new list.
 */
 window.SI_EPISODES = [
   {
