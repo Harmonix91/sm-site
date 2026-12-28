@@ -211,7 +211,7 @@
     o = o || {};
     const w = week(c).text;
     const sub = `${(c.client && c.client.name) || ""}, with Sonder & Metric.${w ? " " + w + "." : ""}`;
-    return `<section class="rband${o.photo ? " photo" : ""}">${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}<div class="in"><div class="l"><a class="up" href="${o.home ? ROOT + "client/" : esc(searchUrl(c))}">${CHEV}${o.home ? "All searches" : "Overview"}</a><h1>${esc(c.search.title)}</h1><p>${esc(sub)}</p></div>${o.right || ""}</div></section>`;
+    return `<section class="rband${o.photo ? " photo" : ""}">${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}<div class="in"><div class="l"><a class="up" href="${esc(o.home ? clientUrl(c) : searchUrl(c))}">${CHEV}${o.home ? "All searches" : "Overview"}</a><h1>${esc(c.search.title)}</h1><p>${esc(sub)}</p></div>${o.right || ""}</div></section>`;
   }
   // The Brief, The Process and To Do sit together, as three views of the same thing
   function briefTabs(c, on, left, note) {
@@ -235,6 +235,8 @@
     }).join("");
     return `<nav class="ptabs" aria-label="Pages in this search">${items}</nav>`;
   };
+  // The client's own list of searches. Staff belong to no client, so the address has to say which one
+  const clientUrl = (c) => ROOT + "client/" + (c.isStaff && c.search ? "?c=" + encodeURIComponent(c.search.client_id) : "");
   const searchUrl = (c, sub) => `${ROOT}role/${sub ? sub + "/" : ""}?id=${encodeURIComponent(c.search.id)}`;
 
   function showError(msg) {
