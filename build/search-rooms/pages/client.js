@@ -11,7 +11,7 @@ if (!client) { await Y.shell(c, { crumb: "Search Rooms" }); main.innerHTML = `<d
 c.client = client; applyBrand(client);
 if (client.brand_bg) document.documentElement.style.setProperty("--bg", client.brand_bg);
 document.title = client.name + " | Search Rooms";
-await Y.shell(c, { back: c.isStaff ? { href: ROOT + "admin/", label: "All clients" } : null, crumb: `<b>${esc(client.name)}</b>` });
+await Y.shell(c, { back: c.isStaff && !c.preview ? { href: ROOT + "admin/", label: "All clients" } : null, crumb: `<b>${esc(client.name)}</b>` });
 
 const [{ data: searches }, { data: contacts }, { data: staff }, logo] = await Promise.all([
   sb.from("searches").select("id,title,department,location,status,stage,started_on,updated_at,outcome,created_at,pages,page_access").eq("client_id", client.id).order("created_at", { ascending: false }),
