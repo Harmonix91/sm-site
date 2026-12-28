@@ -102,6 +102,7 @@ Q.prototype.then=function(res){
   const tbl=DB[this.t]=DB[this.t]||[];
   if(this.op==='update'){this.rows().forEach(r=>Object.assign(r,this.v));return res({data:null,error:null});}
   if(this.op==='insert'&&this.t==='brief_confirmations'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),user_id:ME,name:ME==='u2'?'Vicky Bell':'Someone',confirmed_at:new Date().toISOString(),snapshot:JSON.parse(JSON.stringify(DB.searches[0].pages.brief))},r)));return res({data:null,error:null});}
+  if((this.op==='upsert'||this.op==='insert')&&[].concat(this.v).some(r=>r.id)&&[].concat(this.v).some(r=>!('id' in r))&&this.t==='search_actions')return res({data:null,error:{message:'null value in column "id" of relation "'+this.t+'" violates not-null constraint'}});
   if(this.op==='upsert'&&[].concat(this.v).every(r=>r.id&&tbl.some(x=>x.id===r.id))){[].concat(this.v).forEach(r=>Object.assign(tbl.find(x=>x.id===r.id),r));return res({data:null,error:null});}
   if(this.op==='insert'||this.op==='upsert'){[].concat(this.v).forEach(r=>tbl.push(Object.assign({id:'n'+Math.random(),created_at:new Date().toISOString(),author:ME,author_name:'Me'},r)));return res({data:null,error:null});}
   if(this.op==='delete'){const keep=tbl.filter(r=>!this.f.every(f=>f(r)));DB[this.t]=keep;return res({data:null,error:null});}
