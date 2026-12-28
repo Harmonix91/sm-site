@@ -9,4 +9,14 @@ The pages under `/search-rooms/` are built from these files. Edit the source, th
   `python3 build/search-rooms/test/run.py '[{"path":"/search-rooms/role/brief/?id=s1","name":"brief"}]'`
   Screenshots go to `$OUT` (default `/tmp`).
 
-Shared code: `search-rooms/app.js`, `app.css`, `portal.js`. Sample content: `search-rooms/template.json`.
+Shared code: `search-rooms/app.js`, `app.css`, `portal.js`. The search room pages (`/role/...`) also load `room.css`, which holds their look; Admin and the client's list of searches do not.
+
+How the room works (Dec 2026 redesign):
+- The week shown is worked out from `searches.started_on`, so `process.current_week` no longer needs moving on (the demo still uses it).
+- The Overview update is `pages.room.update` {title, body, btn, at}. Until one is saved it shows `market.progress.update`, then `process.headline`.
+- A closed stage shows `pages.room.tiles.<page>.opens`, or the date in the plan.
+- To Do is `/role/process/?view=todo`. Search opens on Progress (`?view=market` for Market Intelligence).
+- A held interview time is a booked interview with `pack.held`; the client's confirmation is a comment anchored to "Interview times".
+- `search_offers` and `market.rounds` are kept in the data but not shown.
+
+ Sample content: `search-rooms/template.json`.

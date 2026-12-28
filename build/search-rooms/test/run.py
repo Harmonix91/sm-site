@@ -1,4 +1,4 @@
-import asyncio, sys, json
+import asyncio, sys, json, mimetypes, urllib.parse
 from playwright.async_api import async_playwright
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -19,10 +19,10 @@ async def main():
                 elif 'supabase-js' in url:
                     await route.fulfill(body=pre+open(os.path.join(HERE,'mock.js')).read(), content_type='application/javascript')
                 elif url.startswith('http://local/'):
-                    rel=url[len('http://local'):].split('?')[0].split('#')[0]
+                    rel=urllib.parse.unquote(url[len('http://local'):].split('?')[0].split('#')[0])
                     if rel.endswith('/'): rel+='index.html'
-                    ct='text/css' if rel.endswith('.css') else 'application/javascript' if rel.endswith('.js') else 'application/json' if rel.endswith('.json') else 'text/html'
-                    await route.fulfill(body=open(ROOT+rel,'rb').read(), content_type=ct)
+                    ct=mimetypes.guess_type(rel)[0] if rel.endswith(('.jpg','.png','.svg','.pdf')) else 'text/css' if rel.endswith('.css') else 'application/javascript' if rel.endswith('.js') else 'application/json' if rel.endswith('.json') else 'text/html'
+                    await (route.fulfill(body=open(ROOT+rel,'rb').read(), content_type=ct) if os.path.exists(ROOT+rel) else route.fulfill(status=404, body=''))
                 else:
                     await route.abort()
             await pg.route('**/*', handle)

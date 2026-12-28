@@ -6,62 +6,61 @@ const main = $("main");
 const back = () => ({ href: c.search ? Y.searchUrl(c) : ROOT + "client/", label: "Search room" });
 if (c.error) { await Y.shell(c, { back: back(), crumb: "The Process" }); return Y.showError(c.error); }
 document.title = "The Process | " + c.search.title;
-await Y.shell(c, { back: back(), crumb: Y.crumbFor(c, "The Process"), actions: `${Y.discussButton()}<button type="button" class="b" onclick="window.print()">Download PDF</button>` });
+const todo = window.YS.qs("view") === "todo"; // the To Do tab lives on this page's address
+if (todo) document.title = "To Do | " + c.search.title;
+await Y.shell(c, { page: "process" });
 if (!Y.pageOpen(c, "process")) return Y.showLocked(c, "The Process");
+const short = (c.client && (c.client.demo_short || c.client.name.split(" ")[0])) || "the client";
 
-const KIND = { us: ["var(--brand)", "#fff", "var(--brand)"], leep: ["var(--accent)", "var(--on-accent)", "var(--accent)"], report: ["#fff", "var(--accent-ink)", "#E0A47A"] };
-
-// Client interviews: the stages after the shortlist, kept in process.interviews.
+// The interview stages, kept in process.interviews.
 // Until that is filled in, the stages from the brief (brief.interview) are shown instead.
 const interviewList = (P) => (P.interviews && P.interviews.length) ? P.interviews : ((c.pages.brief || {}).interview || []).map((s) => ({ t: s.t, d: s.d }));
 function interviewsCard(P) {
   const list = interviewList(P);
   if (!list.length && !c.canEdit) return "";
-  const chip = (icon, v) => v ? `<span style="display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--soft)"><b style="font-weight:600;color:var(--ink,inherit)">${icon}</b>${esc(v)}</span>` : "";
-  const rows = list.map((s, i) => `<li style="display:flex;gap:14px;padding:12px 0;${i ? "border-top:1px solid var(--line2,#E8ECEE)" : ""}">
-      <span style="width:30px;height:30px;border-radius:8px;background:${i === 0 ? "var(--accent)" : "var(--brand)"};color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">${i + 1}</span>
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font-size:14px">${esc(s.t || "")}</b>${s.when ? `<span class="small" style="font-weight:600;color:var(--accent-ink,var(--accent))">${esc(s.when)}</span>` : ""}</div>
-        ${(s.where || s.who) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${chip("Where", s.where)}${chip("With", s.who)}</div>` : ""}
-        ${s.d ? `<div style="font-size:13px;color:var(--soft);margin-top:6px">${esc(s.d)}</div>` : ""}
-      </div></li>`).join("");
-  return `<section class="card"><div class="hd"><h2>Client interviews</h2><span style="display:flex;gap:8px;align-items:center">${Y.editBtn(c, "interviews")}${Y.commentBtn("Client interviews")}</span></div>
-    ${list.length ? `<ol class="clean" style="margin:0;padding:0">${rows}</ol>` : `<p class="muted">No interview stages yet.</p>`}</section>`;
+  return `<section class="card"><div class="hd"><h2>Your interviews</h2><span>${Y.editBtn(c, "interviews")}${Y.commentBtn("Client interviews")}</span></div>
+    ${list.length ? `<div class="tops">${list.map((s) => `<div class="${/shortlist/i.test(s.t || "") ? "" : "ac"}"><b>${esc(s.t || "")}</b>${s.when || s.where ? `<span class="w0">${esc([s.when, s.where].filter(Boolean).join(", "))}</span>` : ""}${s.who ? `<span class="h0">${esc(s.who)}</span>` : ""}${s.d ? `<p>${esc(s.d)}</p>` : ""}</div>`).join("")}</div>` : `<p class="muted">No interview stages yet.</p>`}</section>`;
+}
+const byDue = (a, b) => String(a.due_on || "9").localeCompare(String(b.due_on || "9")) || (a.sort || 0) - (b.sort || 0);
+function todoCard(kick, title, list, none) {
+  const open = list.filter((a) => a.status !== "Done").sort(byDue), done = list.filter((a) => a.status === "Done");
+  return `<section class="card"><div class="hd"><h2><span class="k">${esc(kick)}</span>${esc(title)}</h2><span>${Y.editBtn(c, "actions", "Add or edit")}${Y.commentBtn(title)}</span></div>
+    <div>${open.length ? open.map((a) => Y.actionRow(c, a, { hideWho: true })).join("") : `<p class="muted">${esc(none)}</p>`}</div>
+    ${done.length ? `<div><div class="dn">Done</div>${done.map((a) => Y.actionRow(c, a, { hideWho: true })).join("")}</div>` : ""}</section>`;
 }
 
 async function draw() {
   const P = c.pages.process || {};
   const { data: actsAll } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
-  const acts = Y.visibleActs(c, actsAll);
-  const weeks = P.weeks || [];
-  const cur = P.current_week == null ? -1 : P.current_week;
-  const quiet = new Set(P.quiet_weeks || []);
-  const wk = weeks.map((l, i) => `<span style="font-size:11px;padding:4px 6px;border-radius:6px;${i === cur ? "background:var(--accent);color:var(--on-accent);font-weight:600" : quiet.has(i) ? "background:#F3F5F6;color:var(--mut)" : "color:var(--mut)"}">${esc(l)}${i === cur ? " · now" : ""}</span>`).join("");
-  const gantt = (P.gantt || []).map((g) => { const k = KIND[g.kind] || KIND.us; return `<span style="grid-column:1;padding:7px 0">${esc(g.label)}</span><span style="grid-column:${(+g.from || 0) + 2} / ${(+g.to || 1) + 2};height:28px;border-radius:7px;background:${k[0]};color:${k[1]};border:1px solid ${k[2]};font-size:11.5px;font-weight:600;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden">${esc(g.text || "")}</span>`; }).join("");
-  const open = (acts || []).filter((a) => a.status !== "Done").length;
-  main.innerHTML = `${Y.exampleBanner(c, "process")}
-  ${Y.hero(c, { page: "process", kick: `The Process${P.status ? ` <span class="pill">${esc(P.status)}</span>` : ""}`, title: P.headline || "", body: P.sub ? `<p class="sub">${esc(P.sub)}</p>` : "", acts: Y.editBtn(c, "top") })}
+  const acts = Y.visibleActs(c, actsAll).map((a) => Object.assign({}, a, { side: a.side || "us" }));
+  const left = acts.filter((a) => a.side === "client" && a.status !== "Done").length;
+  const W = Y.week(c), staffView = c.isStaff && !c.preview;
+  const head = Y.band(c) + (todo ? "" : Y.exampleBanner(c, "process")) + Y.briefTabs(c, todo ? "todo" : "process", left, todo ? "What each of us needs to do next" : W.text);
+  if (todo) {
+    main.innerHTML = `${head}<div class="two">${todoCard("For " + short, staffView ? "What we need from them" : "What we need from you", acts.filter((a) => a.side === "client"), "Nothing needed right now.")}${todoCard("For Sonder & Metric", "What we’re working on", acts.filter((a) => a.side !== "client"), "Nothing open right now.")}</div>`;
+    return;
+  }
+  const weeks = P.weeks || [], cur = W.cur >= 0 ? W.cur : -1, quiet = new Set(P.quiet_weeks || []), n = Math.max(1, weeks.length);
+  const wk = weeks.map((l, i) => `<span class="wkk${i === cur ? " now" : quiet.has(i) ? " q" : ""}">${esc(l)}${i === cur ? ", now" : ""}</span>`).join("");
+  const gantt = (P.gantt || []).map((g) => { const a = Math.max(0, Math.min(n - 1, +g.from || 0)), z = Math.max(a + 1, Math.min(n, +g.to || 1)); return `<div class="g0"><span>${esc(g.label)}</span><span class="bar0 ${["leep", "report"].includes(g.kind) ? g.kind : ""}" style="grid-column:${a + 2} / ${z + 2}" title="${esc(g.text || "")}">${esc(g.text || "")}</span></div>`; }).join("");
+  main.innerHTML = `${head}
+  ${P.headline || P.sub || c.canEdit ? `<section class="card"><div class="hd"><h2>${esc(P.headline || "")}</h2><span>${Y.editBtn(c, "top")}</span></div>${P.sub ? `<p style="font-size:16px;color:var(--soft);margin-top:-8px;max-width:80ch">${esc(P.sub)}</p>` : ""}</section>` : ""}
   <section class="card">
-    <div class="hd"><h2>The plan, week by week</h2><span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)"><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--brand);margin-right:6px;vertical-align:-1px"></i>Sonder &amp; Metric</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px"></i>With you</span><span><i class="dot" style="width:10px;height:10px;border-radius:3px;border:1px solid #E0A47A;margin-right:6px;vertical-align:-1px"></i>Report for you</span>${Y.editBtn(c, "plan")}${Y.commentBtn("The plan")}</span></div>
-    <div style="overflow-x:auto"><div style="min-width:820px;display:grid;grid-template-columns:200px repeat(${Math.max(1, weeks.length)},minmax(0,1fr));gap:6px 4px;font-size:13px;align-items:center"><span></span>${wk}${gantt}</div></div>
-    ${P.quiet_note ? `<p class="small muted">${esc(P.quiet_note)}</p>` : ""}
+    <div class="hd"><h2>The plan, week by week</h2><span>${Y.editBtn(c, "plan")}${Y.commentBtn("The plan")}</span></div>
+    <div class="gwrap" tabindex="0" role="region" aria-label="The plan, week by week"><div class="gantt" style="--w:${n};grid-template-columns:220px repeat(${n},minmax(0,1fr))"><div class="g0 hd0"><span></span>${wk}</div>${gantt}</div></div>
+    <div class="gkey"><span><i></i>Sonder &amp; Metric</span><span><i class="leep"></i>${staffView ? "With " + esc(short) : "With you"}</span><span><i class="report"></i>Report for you</span>${P.quiet_note ? `<span>${esc(P.quiet_note)}</span>` : ""}</div>
   </section>
   ${interviewsCard(P)}
-  <div class="cols">
-    <section class="card"><div class="hd"><h2>Agreed actions</h2><span style="display:flex;gap:8px;align-items:center"><span class="small muted">${open} open</span>${Y.editBtn(c, "actions")}</span></div>
-      ${(acts || []).length ? [["client", "For " + ((c.client && c.client.name) || "you")], ["us", "For Sonder & Metric"]].map(([side, label]) => { const list = (acts || []).filter((a) => (a.side || "us") === side); return list.length ? `<div><div class="act-group">${esc(label)}</div>${list.map((a) => Y.actionRow(c, Object.assign({ side: "us" }, a), { hideWho: true })).join("")}</div>` : ""; }).join("") : `<p class="muted">No actions yet.</p>`}
-    </section>
-    <section class="card"><div class="hd"><h2>How we keep you updated</h2>${Y.editBtn(c, "updates")}</div><div style="display:grid;gap:10px">${(P.updates || []).map((u) => `<div class="inner"><div style="font-size:13.5px;font-weight:600">${esc(u.k)}</div><div style="font-size:12.5px;color:var(--soft);margin-top:2px">${esc(u.d)}</div></div>`).join("")}</div></section>
-  </div>`;
+  <section class="card"><div class="hd"><h2>How we keep you updated</h2><span>${Y.editBtn(c, "updates")}</span></div><div class="tops">${(P.updates || []).map((u) => `<div><b style="font-size:16px">${esc(u.k)}</b><p>${esc(u.d)}</p></div>`).join("")}</div></section>`;
   Y.hideEmpty(c, main);
 }
 const after = () => draw();
-Y.editPages(c, "top", "Heading", "process", [{ k: "status", label: "Status label", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }], after);
-Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "current_week", label: "Current week (0 is the first)", type: "number" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
+Y.editPages(c, "top", "Heading", "process", [{ k: "status", label: "Status, e.g. Week 4 of 8 · on track (the words after the dot show only in that week)", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }], after);
+Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
 Y.onEdit("interviews", () => {
   const P = c.pages.process || {};
   Y.openEditor({
-    title: "Client interviews", help: "The stages after the shortlist. Use Move up to change the order.",
+    title: "Your interviews", help: "The stages after the shortlist. Use Move up to change the order.",
     fields: [{ k: "interviews", label: "Stages", type: "items", add: "Add a stage", fields: [
       { k: "t", label: "Stage", type: "text" },
       { k: "when", label: "When", type: "text" },
@@ -76,10 +75,10 @@ Y.editPages(c, "updates", "How we keep you updated", "process", [{ k: "updates",
 Y.onEdit("actions", async () => {
   const { data: acts } = await sb.from("search_actions").select("*").eq("search_id", c.search.id).order("sort");
   Y.openEditor({
-    title: "Agreed actions", help: "The owner ticks their own actions off in the portal. You can tick any of them.",
-    fields: [{ k: "items", label: "Actions", type: "items", add: "Add an action", fields: [
-      { k: "action", label: "Action", type: "text" },
-      { k: "side", label: "Whose action", type: "select", options: [["client", (c.client && c.client.name) || "Client"], ["us", "Sonder & Metric"]] },
+    title: "To Do", help: "The owner ticks their own actions off in the portal. You can tick any of them.",
+    fields: [{ k: "items", label: "To-dos", type: "items", add: "Add a to-do", fields: [
+      { k: "action", label: "What", type: "text" },
+      { k: "side", label: "Whose to-do", type: "select", options: [["client", (c.client && c.client.name) || "Client"], ["us", "Sonder & Metric"]] },
       { k: "owner", label: "Person (optional)", type: "text" },
       { k: "due_on", label: "Due (optional)", type: "date" },
       { k: "admin_only", label: "Company admins only (the hiring team will not see it)", type: "bool" }] }],
@@ -102,5 +101,5 @@ main.addEventListener("click", async (e) => {
 });
 function alertBox(err) { const n = document.createElement("div"); n.className = "err"; n.textContent = "Could not save: " + (err.message || err); main.prepend(n); setTimeout(() => n.remove(), 5000); }
 await draw();
-Y.initDiscuss(c, "process", "The Process");
+Y.initDiscuss(c, "process", todo ? "To Do" : "The Process");
 })();

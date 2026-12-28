@@ -53,6 +53,7 @@
       const { data: search, error } = await sb.from("searches").select("*, clients(*)").eq("id", id).maybeSingle();
       if (error || !search) { c.error = "This search could not be found, or you do not have access to it."; return c; }
       c.search = search; c.client = search.clients; c.pages = search.pages || {};
+      c.saved = clone(c.pages) || {}; // what is really saved, with no example content
       const mine = c.contacts.find((x) => x.client_id === search.client_id);
       c.isAdmin = c.isStaff ? !(c.preview && c.previewAs === "hiring") : !!(mine && mine.role === "admin");
       c.contact = mine || null;
@@ -73,7 +74,7 @@
       // Demo account: fill in the loaded prospect's names; the placeholders stay safe because nobody edits a demo room in the browser
       if (c.client && c.client.is_demo) {
         const m = demoMap(c.client);
-        c.pages = demoFill(c.pages, m); c.search.pages = c.pages;
+        c.pages = demoFill(c.pages, m); c.search.pages = c.pages; c.saved = demoFill(c.saved, m);
         ["title", "department", "location"].forEach((k) => { c.search[k] = demoFill(c.search[k], m); });
         c.canEdit = false; c.demo = true; c.examplePaths = [];
       }
@@ -102,6 +103,7 @@
 
   /* ---------- Page shell ---------- */
   async function shell(c, o) {
+    if (c.search) return roomShell(c, o || {});
     // With page tabs showing, "Search room" is a tab, so its back button is not needed
     const tabs = (o.crumb || "").includes('class="ptabs"');
     const back = o.back && !(tabs && o.back.label === "Search room") ? `<a class="b" href="${esc(o.back.href)}">← ${esc(o.back.label)}</a>` : "";
@@ -131,6 +133,92 @@
     if (ps) ps.addEventListener("click", () => { sessionStorage.setItem(PREVIEW_KEY, "0"); reloadClean(); });
   }
 
+  /* ---------- Search room shell (Dec 2026 redesign) ----------
+     Five links, a padlock on anything not open yet, and a More menu for the rest.
+     Staff switch between their own view and the client's with "My view / Client view". Styles: room.css, under body.rm. */
+  const NAV = [["room", "Overview"], ["brief", "Brief"], ["market", "Search"], ["shortlist", "Shortlist"], ["interviews", "Interviews"]];
+  const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5L5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // On a phone the menu and tab rows scroll sideways: keep the chosen one in sight
+  function slideTo(el) { if (el && el.parentElement) el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - el.parentElement.offsetLeft - 40); }
+  function navHtml(c, page) {
+    return NAV.map(([k, label]) => {
+      const on = k === page || (k === "brief" && page === "process");
+      // The Process sits inside Brief, so Brief opens if either of them does
+      const key = k === "brief" && !pageOpen(c, "brief") && pageOpen(c, "process") ? "process" : k;
+      if (k !== "room" && !pageOpen(c, key)) return `<span class="rn off">${ICON.lock}${esc(label)}<span class="sr">, not open yet</span></span>`;
+      // In My view a padlock means the client cannot open it yet; staff still can
+      const shut = k !== "room" && c.isStaff && !c.preview && !(c.search.page_access || {})[key];
+      return `<a class="rn${on ? " on" : ""}" href="${esc(searchUrl(c, k === "room" ? "" : key))}"${on ? ' aria-current="page"' : ""}${shut ? ' title="The client can’t open this yet"' : ""}>${shut ? ICON.lock : ""}${esc(label)}${shut ? '<span class="sr">, locked for the client</span>' : ""}</a>`;
+    }).join("");
+  }
+  function roomShell(c, o) {
+    document.body.classList.add("rm");
+    const page = o.page || "room";
+    const nav = navHtml(c, page);
+    const seg = c.isStaff ? `<div class="vseg" role="group" aria-label="See this page as"><button type="button" data-view-as="0" aria-pressed="${!c.preview}">My view</button><button type="button" data-view-as="1" aria-pressed="${!!c.preview}">Client view</button></div>${c.preview ? `<label class="sr" for="pvwho">Which client view</label><select id="pvwho" class="pvwho" title="Company admins see every page. The hiring team does not see the agreement or admin-only actions."><option value="1"${c.previewAs === "admin" ? " selected" : ""}>Company admin</option><option value="hiring"${c.previewAs === "hiring" ? " selected" : ""}>Hiring team</option></select>` : ""}` : "";
+    const agreement = c.isAdmin && pageOpen(c, "agreement") ? `<a href="${esc(searchUrl(c, "agreement"))}">Our Agreement</a>` : "";
+    const bar = document.createElement("header");
+    bar.className = "bar rbar";
+    bar.innerHTML = `<div class="in"><a class="mono" href="${esc(searchUrl(c))}" aria-label="${esc(((c.client && c.client.name) || "") + " search room")}">${esc(initials(c.client && c.client.name))}</a><nav class="rnav" aria-label="Search room">${nav}</nav>
+      <div class="rtools">${c.client && c.client.is_demo ? `<span class="chip demo" title="A demo search room: the search, people and figures are examples">Demo</span>` : ""}${seg}${o.discuss === false ? "" : `<button type="button" class="b" data-discuss>Discuss<span class="n" data-discuss-count hidden></span></button>`}
+      <div class="me more"><button type="button" class="dots" data-menu="moremenu" aria-haspopup="true" aria-expanded="false" aria-label="More"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h.01M10 10h.01M16 10h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <div class="menu" id="moremenu" hidden><button type="button" onclick="window.print()">Download PDF</button>${agreement}${o.more || ""}</div></div>
+      <div class="me"><button type="button" data-menu="memenu" aria-haspopup="true" aria-expanded="false" aria-label="Account: ${esc(c.name)}">${esc(initials(c.name))}</button>
+        <div class="menu" id="memenu" hidden><div class="who"><b>${esc(c.name)}</b>${esc(c.user.email || "")}</div>${c.isStaff ? `<a href="${ROOT}admin/">Admin</a>` : ""}<button type="button" id="outbtn">Sign out</button></div></div></div></div>`;
+    document.body.prepend(bar);
+    slideTo(bar.querySelector(".rn.on"));
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-menu]");
+      bar.querySelectorAll(".menu").forEach((m) => {
+        const open = !!b && b.dataset.menu === m.id && m.hidden;
+        m.hidden = !open; m.parentElement.querySelector("[data-menu]").setAttribute("aria-expanded", String(open));
+      });
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") bar.querySelectorAll(".menu").forEach((m) => { m.hidden = true; }); });
+    $("outbtn").addEventListener("click", signOut);
+    const viewAs = (v) => { sessionStorage.setItem(PREVIEW_KEY, v); const u = new URL(location.href); u.searchParams.delete("preview"); location.replace(u.toString()); };
+    bar.querySelectorAll("[data-view-as]").forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-pressed") !== "true") viewAs(b.dataset.viewAs); }));
+    const pw = $("pvwho"); if (pw) pw.addEventListener("change", () => viewAs(pw.value));
+  }
+
+  // Which week of the plan it is. Worked out from the start date, so nobody has to move it on each Monday.
+  // The demo keeps the week it was written for.
+  function week(c) {
+    const P = ((c.saved || {}).process) || {}, n = (P.weeks || []).length;
+    let cur = null;
+    if (c.demo) cur = P.current_week == null ? null : +P.current_week;
+    else if (c.search && c.search.started_on) {
+      const d = new Date(c.search.started_on + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      cur = Math.floor(Math.round((t - d) / 864e5) / 7);
+    } else if (P.current_week != null) cur = +P.current_week;
+    if (cur == null || !n) return { cur: -1, text: "" };
+    if (cur < 0) return { cur, text: "Starts " + new Date(c.search.started_on).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) };
+    const st = /week\s+(\d+)[^·]*·\s*(.+)/i.exec(P.status || "");
+    const tail = st && +st[1] === cur + 1 ? ", " + st[2].trim() : "";
+    return { cur, n, text: (cur < n ? `Week ${cur + 1} of ${n}` : `Week ${cur + 1}`) + tail };
+  }
+
+  // "Now" for a search. The demo stays in the week it was written for, so its dates keep making sense.
+  function now(c) {
+    if (c.demo && c.search && c.search.started_on) { const w = week(c).cur; if (w >= 0) return new Date(+new Date(c.search.started_on + "T09:00:00") + w * 7 * 864e5); }
+    return new Date();
+  }
+
+  // The band at the top of every page. Overview has a photo and "Waiting on you"; the other pages stay slim.
+  // o: { photo (address), right (html), home (true on the Overview) }
+  function band(c, o) {
+    o = o || {};
+    const w = week(c).text;
+    const sub = `${(c.client && c.client.name) || ""}, with Sonder & Metric.${w ? " " + w + "." : ""}`;
+    return `<section class="rband${o.photo ? " photo" : ""}">${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}<div class="in"><div class="l"><a class="up" href="${o.home ? ROOT + "client/" : esc(searchUrl(c))}">${CHEV}${o.home ? "All searches" : "Overview"}</a><h1>${esc(c.search.title)}</h1><p>${esc(sub)}</p></div>${o.right || ""}</div></section>`;
+  }
+  // The Brief, The Process and To Do sit together, as three views of the same thing
+  function briefTabs(c, on, left, note) {
+    const t = (k, page, label, q) => pageOpen(c, page) ? `<a href="${esc(searchUrl(c, page) + (q || ""))}"${on === k ? ' aria-current="page"' : ""}>${label}</a>` : "";
+    return `<div class="segrow"><nav class="seg" aria-label="Brief">${t("brief", "brief", "The Brief")}${t("process", "process", "The Process")}${t("todo", "process", `To Do${left ? ` <span class="cnt" aria-label="${left} waiting on ${c.isStaff && !c.preview ? "the client" : "you"}">${left}</span>` : ""}`, "&view=todo")}</nav>${note ? `<span class="segnote">${esc(note)}</span>` : ""}</div>`;
+  }
+
   // Page tabs across the top bar: one click to any page, the current one underlined.
   // Pages not open yet show greyed with a padlock; Our Agreement only for company admins.
   const TABS = [["room", "Home", "Home"], ["brief", "The Brief", "Brief"], ["process", "The Process", "Process"], ["candidate", "Candidate Attraction", "Candidate Attraction"], ["market", "The search", "The search"], ["shortlist", "Shortlist", "Shortlist"], ["interviews", "Client Interviews", "Interviews"], ["agreement", "Our Agreement", "Agreement"]];
@@ -155,7 +243,7 @@
   }
   function showLocked(c, label) {
     const m = document.querySelector("main");
-    m.innerHTML = `<div class="locked"><span class="chip">${ICON.lock} Not open yet</span><h1>${esc(label)} is not open yet</h1><p class="muted">Sonder &amp; Metric will open it when this stage of the search is ready.</p><a class="b" href="${searchUrl(c)}">Back to the search room</a></div>`;
+    m.innerHTML = `<div class="locked"><span class="chip">${ICON.lock} Not open yet</span><h1>${esc(label)} is not open yet</h1><p class="muted">Sonder &amp; Metric will open it when this stage of the search is ready.</p><a class="b" href="${searchUrl(c)}">Back to the Overview</a></div>`;
   }
 
   /* ---------- Saving page content (staff only; enforced by the database) ---------- */
@@ -168,7 +256,7 @@
     const { error: e2 } = await sb.from("searches").update({ pages }).eq("id", c.search.id);
     if (e2) throw e2;
     // keep any example content shown elsewhere on the page; only the saved parts stop being examples
-    sets.forEach(([p, v]) => { setPath(c.pages, p, clone(v)); if (c.examplePaths) c.examplePaths = c.examplePaths.filter((x) => !(x === p || x.startsWith(p + ".") || p.startsWith(x + "."))); });
+    sets.forEach(([p, v]) => { setPath(c.pages, p, clone(v)); if (c.saved) setPath(c.saved, p, clone(v)); if (c.examplePaths) c.examplePaths = c.examplePaths.filter((x) => !(x === p || x.startsWith(p + ".") || p.startsWith(x + "."))); });
     c.search.pages = c.pages;
   }
 
@@ -299,7 +387,7 @@
   function discussButton(count) { return `<button type="button" class="b line" data-discuss>${ICON.chat}Discuss<span class="n" data-discuss-count>${count == null ? "" : count}</span></button>`; }
   async function initDiscuss(c, page, title) {
     const all = await loadComments(c, { page, pageOnly: true });
-    document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(all.length); });
+    document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(all.length); n.hidden = !all.length; });
     const open = async (anchor) => {
       closePanels();
       const ids = await staffIds();
@@ -309,7 +397,7 @@
       let on = anchor || "";
       const draw = async () => {
         const list = await loadComments(c, { page, pageOnly: true });
-        document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(list.length); });
+        document.querySelectorAll("[data-discuss-count]").forEach((n) => { n.textContent = String(list.length); n.hidden = !list.length; });
         p.innerHTML = `<div class="ph"><div style="flex:1"><div class="small muted" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase">Discuss</div><div style="font-size:19px;font-weight:600">${esc(title)}</div><div class="small muted" style="margin-top:3px">${page === "agreement" ? "Seen by company admins and Sonder &amp; Metric only" : "Seen by your hiring team and Sonder &amp; Metric only"}</div></div><button type="button" class="x" aria-label="Close">×</button></div>
           <div class="pb" data-thread>${renderThread(list, ids)}</div>
           <div class="pf">${on ? `<span class="chip brand" style="justify-self:start">On: ${esc(on)} <button type="button" data-clear aria-label="Comment on the whole page instead" style="border:0;background:none;cursor:pointer;color:inherit;font-size:13px">×</button></span>` : ""}
@@ -433,5 +521,5 @@
     await sb.from("last_seen").upsert({ user_id: c.user.id, search_id: c.search.id, seen_at: new Date().toISOString() });
   }
 
-  window.YS2 = { ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick, visibleActs, demoMap, demoFill };
+  window.YS2 = { slideTo, now, navHtml, week, band, briefTabs, CHEV, ICON, initials, fmtWhen, getPath, setPath, clone, context, pageOpen, shell, crumbFor, searchUrl, showError, showLocked, savePages, openEditor, closePanels, editBtn, onEdit, editPages, loadComments, postComment, renderThread, staffIds, discussButton, initDiscuss, commentBtn, markSeen, usesExample, exampleBanner, hideEmpty, upload, fileUrl, pickFile, viewDoc, hero, pageImg, DEFAULT_IMG, actionRow, tickAction, canTick, visibleActs, demoMap, demoFill };
 })();
