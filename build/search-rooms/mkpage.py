@@ -10,6 +10,7 @@ HEAD='''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/search-rooms/app.css?v={v}">
+{room}
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
@@ -25,6 +26,6 @@ HEAD='''<!DOCTYPE html>
 def make(out,title,script_path):
     s=open(script_path).read()
     os.makedirs(os.path.dirname(out),exist_ok=True)
-    import time; open(out,'w').write(HEAD.replace('{title}',title).replace('{v}',time.strftime('%Y%m%d%H%M')).replace('{script}',s))
+    import time; open(out,'w').write(HEAD.replace('{room}\n','<link rel="stylesheet" href="/search-rooms/room.css?v={v}">\n' if '/role/' in out else '').replace('{title}',title).replace('{v}',time.strftime('%Y%m%d%H%M')).replace('{script}',s))
 if __name__=='__main__':
     make(sys.argv[1],sys.argv[2],sys.argv[3])
