@@ -89,7 +89,10 @@ Y.onEdit("actions", async () => {
       const gone = (acts || []).filter((a) => !keep.has(a.id)).map((a) => a.id);
       if (gone.length) { const { error } = await sb.from("search_actions").delete().in("id", gone); if (error) throw error; }
       const rows = items.map((a, i) => Object.assign(a.id ? { id: a.id } : {}, { search_id: c.search.id, action: a.action.trim(), side: a.side === "client" ? "client" : "us", owner: (a.owner || "").trim(), due_on: a.due_on || null, admin_only: !!a.admin_only, sort: i + 1 }));
-      if (rows.length) { const { error } = await sb.from("search_actions").upsert(rows); if (error) throw error; }
+      // Saved and new to-dos go separately: sent together, the database reads a new one as having an empty id and refuses the lot
+      const old = rows.filter((r) => r.id), add = rows.filter((r) => !r.id);
+      if (old.length) { const { error } = await sb.from("search_actions").upsert(old); if (error) throw error; }
+      if (add.length) { const { error } = await sb.from("search_actions").insert(add); if (error) throw error; }
       draw();
     }
   });
