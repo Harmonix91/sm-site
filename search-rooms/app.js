@@ -194,9 +194,17 @@
     } else if (P.current_week != null) cur = +P.current_week;
     if (cur == null || !n) return { cur: -1, text: "" };
     if (cur < 0) return { cur, text: "Starts " + new Date(c.search.started_on).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) };
+    // A named break (process.quiet_label, e.g. "Christmas break") stops the clock: its weeks are not counted, and the plan runs on after it
+    const off = P.quiet_label ? (P.quiet_weeks || []).map(Number) : [], gone = off.filter((i) => i < cur).length, total = n - off.filter((i) => i < n).length;
+    if (off.includes(cur)) {
+      let k = cur; while (off.includes(k)) k++;
+      const b = new Date(c.search.started_on + "T00:00:00"); b.setDate(b.getDate() - ((b.getDay() + 6) % 7) + k * 7);
+      return { cur, n, text: P.quiet_label + ", back on " + b.toLocaleDateString("en-GB", { day: "numeric", month: "long" }) };
+    }
+    const no = cur + 1 - gone;
     const st = /week\s+(\d+)[^·]*·\s*(.+)/i.exec(P.status || "");
-    const tail = st && +st[1] === cur + 1 ? ", " + st[2].trim() : "";
-    return { cur, n, text: (cur < n ? `Week ${cur + 1} of ${n}` : `Week ${cur + 1}`) + tail };
+    const tail = st && +st[1] === no ? ", " + st[2].trim() : "";
+    return { cur, n, text: (cur < n ? `Week ${no} of ${total}` : `Week ${no}`) + tail };
   }
 
   // "Now" for a search. The demo stays in the week it was written for, so its dates keep making sense.

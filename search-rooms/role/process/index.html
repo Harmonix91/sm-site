@@ -8,14 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F4A5E'/%3E%3Ctext x='32' y='46' font-family='Poppins,Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23FFFFFF' text-anchor='middle'%3E%26amp;%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/search-rooms/app.css?v=202612281339">
-<link rel="stylesheet" href="/search-rooms/room.css?v=202612281339">
+<link rel="stylesheet" href="/search-rooms/app.css?v=202701011158">
+<link rel="stylesheet" href="/search-rooms/room.css?v=202701011158">
 </head>
 <body>
 <main class="page" id="main"><p class="loading">Loading…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/search-rooms/portal.js?v=202612281339"></script>
-<script src="/search-rooms/app.js?v=202612281339"></script>
+<script src="/search-rooms/portal.js?v=202701011158"></script>
+<script src="/search-rooms/app.js?v=202701011158"></script>
 <script>
 (async () => {
 const { sb, esc, $, ROOT } = window.YS;
@@ -60,13 +60,18 @@ async function draw() {
     return;
   }
   const weeks = P.weeks || [], cur = W.cur >= 0 ? W.cur : -1, quiet = new Set(P.quiet_weeks || []), n = Math.max(1, weeks.length);
-  const wk = weeks.map((l, i) => `<span class="wkk${i === cur ? " now" : quiet.has(i) ? " q" : ""}">${esc(l)}${i === cur ? ", now" : ""}</span>`).join("");
-  const gantt = (P.gantt || []).map((g) => { const a = Math.max(0, Math.min(n - 1, +g.from || 0)), z = Math.max(a + 1, Math.min(n, +g.to || 1)); return `<div class="g0"><span>${esc(g.label)}</span><span class="bar0 ${["leep", "report"].includes(g.kind) ? g.kind : ""}" style="grid-column:${a + 2} / ${z + 2}" title="${esc(g.text || "")}">${esc(g.text || "")}</span></div>`; }).join("");
+  const wk = weeks.map((l, i) => `<span class="wkk${i === cur ? " now" : quiet.has(i) && !P.quiet_label ? " q" : ""}">${esc(l)}${i === cur ? ", now" : ""}</span>`).join("");
+  // A named break runs down the whole plan, and the bars stop and start again either side of it
+  const off = P.quiet_label ? [...quiet].map(Number).filter((i) => i < n).sort((a, b) => a - b) : [], isOff = new Set(off);
+  const runs = off.reduce((r, i) => { const l = r[r.length - 1]; if (l && l[1] === i) l[1]++; else r.push([i, i + 1]); return r; }, []);
+  const parts = (a, z) => { const out = []; for (let i = a; i < z; i++) { if (isOff.has(i)) continue; const l = out[out.length - 1]; if (l && l[1] === i) l[1]++; else out.push([i, i + 1]); } return out.length ? out : [[a, z]]; };
+  const breaks = runs.map(([a, z]) => `<div class="gq" style="grid-column:${a + 2} / ${z + 2};grid-row:1 / span ${(P.gantt || []).length + 1}"><span>${esc(P.quiet_label)}</span></div>`).join("");
+  const gantt = (P.gantt || []).map((g, r) => { const a = Math.max(0, Math.min(n - 1, +g.from || 0)), z = Math.max(a + 1, Math.min(n, +g.to || 1)); const ps = parts(a, z), big = ps.reduce((m, p, i) => p[1] - p[0] > ps[m][1] - ps[m][0] ? i : m, 0); return `<div class="g0" style="grid-row:${r + 2}"><span>${esc(g.label)}</span>${ps.map(([s, e], i) => `<span class="bar0 ${["leep", "report"].includes(g.kind) ? g.kind : ""}" style="grid-row:1;grid-column:${s + 2} / ${e + 2}" title="${esc(g.text || "")}">${i === big ? esc(g.text || "") : ""}</span>`).join("")}</div>`; }).join("");
   main.innerHTML = `${head}
   ${P.headline || P.sub || c.canEdit ? `<section class="card"><div class="hd"><h2>${esc(P.headline || "")}</h2><span>${Y.editBtn(c, "top")}</span></div>${P.sub ? `<p style="font-size:16px;color:var(--soft);margin-top:-8px;max-width:80ch">${esc(P.sub)}</p>` : ""}</section>` : ""}
   <section class="card">
     <div class="hd"><h2>The plan, week by week</h2><span>${Y.editBtn(c, "plan")}${Y.commentBtn("The plan")}</span></div>
-    <div class="gwrap" tabindex="0" role="region" aria-label="The plan, week by week"><div class="gantt" style="--w:${n};grid-template-columns:220px repeat(${n},minmax(0,1fr))"><div class="g0 hd0"><span></span>${wk}</div>${gantt}</div></div>
+    <div class="gwrap" tabindex="0" role="region" aria-label="The plan, week by week"><div class="gantt" style="--w:${n};grid-template-columns:220px repeat(${n},minmax(0,1fr))">${breaks}<div class="g0 hd0" style="grid-row:1"><span></span>${wk}</div>${gantt}</div></div>
     <div class="gkey"><span><i></i>Sonder &amp; Metric</span><span><i class="leep"></i>${staffView ? "With " + esc(short) : "With you"}</span><span><i class="report"></i>Report for you</span>${P.quiet_note ? `<span>${esc(P.quiet_note)}</span>` : ""}</div>
   </section>
   ${interviewsCard(P)}
@@ -75,7 +80,7 @@ async function draw() {
 }
 const after = () => draw();
 Y.editPages(c, "top", "Heading", "process", [{ k: "status", label: "Status, e.g. Week 4 of 8 · on track (the words after the dot show only in that week)", type: "text" }, { k: "headline", label: "Headline", type: "text" }, { k: "sub", label: "Line under the headline", type: "textarea" }], after);
-Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
+Y.editPages(c, "plan", "The plan", "process", [{ k: "weeks", label: "Week labels", type: "lines" }, { k: "gantt", label: "Rows", type: "items", add: "Add a row", fields: [{ k: "label", label: "Label", type: "text" }, { k: "text", label: "Text on the bar", type: "text" }, { k: "from", label: "Starts in week (0 is the first)", type: "number" }, { k: "to", label: "Ends after week (exclusive)", type: "number" }, { k: "kind", label: "Who", type: "select", options: [["us", "Sonder & Metric"], ["leep", "With the client"], ["report", "Report for the client"]] }] }, { k: "quiet_label", label: "Name of the break, e.g. Christmas break (stops the week count and shows down the plan)", type: "text" }, { k: "quiet_note", label: "Note under the plan", type: "text" }], after);
 Y.onEdit("interviews", () => {
   const P = c.pages.process || {};
   Y.openEditor({
