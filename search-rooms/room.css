@@ -217,7 +217,9 @@ a.rn:hover{color:var(--ink)}
 .gantt .g0.hd0{border-top:0;font-size:13px;color:var(--mut)}
 .gantt .wkk{padding:5px 8px;margin-right:3px}
 .gantt .wkk.q{background:var(--pane)}.gantt .wkk.now{background:var(--ink);color:#fff}
-.gantt .bar0{height:33px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:3px;background:var(--night);color:#fff}
+.gantt .gq{align-self:stretch;margin:38px 3px 0 0;border-radius:8px;background:repeating-linear-gradient(135deg,var(--pane) 0 7px,#fff 7px 12px);display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}.gantt .gq span{background:#fff;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;color:var(--brand-ink);line-height:1.3}
+.gantt .g0>*{position:relative}
+.gantt .bar0{height:33px;line-height:33px;display:block;padding:0 10px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:3px;background:var(--night);color:#fff}
 .gantt .bar0.leep,.gkey .leep{background:color-mix(in srgb,var(--accent) 27%,#fff);color:color-mix(in srgb,var(--accent-ink) 78%,#000)}
 .gantt .bar0.report,.gkey .report{background:#fff;color:var(--brand-ink);border:1px solid var(--night)}
 .gkey{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--mut);align-items:center}

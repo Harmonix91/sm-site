@@ -20,3 +20,5 @@ How the room works (Dec 2026 redesign):
 - `search_offers` and `market.rounds` are kept in the data but not shown.
 
  Sample content: `search-rooms/template.json`.
+
+A named break: `process.quiet_label` (e.g. "Christmas break") with `quiet_weeks` shows down the whole plan, splits the bars either side, and is not counted in "Week N of N".
